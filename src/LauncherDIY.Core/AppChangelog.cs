@@ -17,6 +17,8 @@ public static class AppChangelog
 
     public static IReadOnlyList<Entry> Entries { get; } =
     [
+        V("0.3.119",
+            Changed("«Recibir versiones de prueba» está ahora siempre en Ajustes > Launcher DIY, apagado si no lo has usado. Al encenderlo, el botón «Actualizar» te ofrece cada versión antes que a los demás.")),
         V("0.3.118",
             New("Versiones de prueba: si instalas una a mano, el botón «Actualizar» te ofrece también las siguientes. Puedes dejarlo en Ajustes > Launcher DIY. Quien usa la versión normal no nota ningún cambio."),
             Fixed("La guía y los créditos de la carpeta «Licencias» enlazaban a una página del código que ya no existe.")),

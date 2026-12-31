@@ -13,7 +13,7 @@ internal sealed class SettingsPage : UserControl
 {
     // What the window knows and does. The texts are asked for again each time it is drawn.
     public sealed record Links(Func<Color?> Game, Func<IReadOnlyList<string>> WonThemes, Action<string> ChooseTheme, Func<bool> StartsInSofa, Action<bool> StartInSofa, Func<string> Copy, Action OpenSafety, Func<string> Shared, Action OpenShared, Func<string> Profile, Action OpenProfile,
-        Func<IReadOnlyList<Emulator>> Emulators, Action FindEmulators, Func<string> Version, Action OpenNews, Func<bool?> Tests, Action<bool> SetTests, bool ReadOnly);
+        Func<IReadOnlyList<Emulator>> Emulators, Action FindEmulators, Func<string> Version, Action OpenNews, Func<bool> Tests, Action<bool> SetTests, bool ReadOnly);
 
     // Newer: the version that could be installed, if there is one.
     public sealed record Emulator(PlatformView View, EmulatorStatus Status, string? Newer, Action Set);
@@ -95,10 +95,7 @@ internal sealed class SettingsPage : UserControl
 
         all.Children.Add(Heading("Launcher DIY"));
         var news = Row(links.Version(), "Qué ha cambiado en cada versión.", Go("Novedades", "Novedades de cada versión", links.OpenNews, always: true));
-        // Only for who has ever had one.
-        all.Children.Add(links.Tests() is { } tests
-            ? Group(news, Switch("Recibir versiones de prueba", "Te ofrece cada versión antes que a los demás. Puede traer fallos. Se nota al volver a abrir Launcher DIY.", tests, links.SetTests))
-            : Group(news));
+        all.Children.Add(Group(news, Switch("Recibir versiones de prueba", "Te ofrece cada versión antes que a los demás. Puede traer fallos. Se nota al volver a abrir Launcher DIY.", links.Tests(), links.SetTests)));
 
         (Content, back) = Pieces.Page("Ajustes", Theme.Shade(Color.FromRgb(0x3A, 0x3A, 0x5E)), all);
         back.Click += (_, _) => BackRequested?.Invoke();

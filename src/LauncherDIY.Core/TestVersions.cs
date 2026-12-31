@@ -2,7 +2,7 @@ namespace LauncherDIY.Core;
 
 // The versions that the player and their friends try before anyone else, in a repository of their own. Whoever installs
 // one by hand has a version newer than the public one, and from then on the button «Actualizar» offers the next ones.
-// It can be turned off in the settings, and then only the public ones are offered. The others never see any of this.
+// It can also be turned on in the settings, or off, and then only the public ones are offered.
 public static class TestVersions
 {
     public const string Repository = "DisasterM4S/launcher-diy-pruebas";
@@ -10,7 +10,7 @@ public static class TestVersions
 
     private static string PathIn(string dataRoot) => Path.Combine(dataRoot, "Versiones de prueba.txt");
 
-    // Null when this computer has never had one.
+    // Null when nobody has chosen and this computer has never had one.
     public static bool? Read(string dataRoot)
     {
         try

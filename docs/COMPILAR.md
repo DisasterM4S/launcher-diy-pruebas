@@ -21,7 +21,6 @@ Para la carpeta completa hacen falta además [PokeRandoZX.jar 4.6.1](https://git
 | `src/LauncherDIY.App` | La ventana y las páginas (C# y WPF). |
 | `src/LauncherDIY.App/RandomizadorPokemon` | El adaptador de Universal Pokémon Randomizer ZX. `Boundless` son clases de ZX modificadas en 2026. |
 | `src/LauncherDIY.Core` | Biblioteca, emuladores, partidas y actualizaciones. Lee las partidas con PKHeX.Core. |
-| `src/Puente` | Un ejecutable pequeño para quien viene de las primeras versiones. |
 | `scripts` | Compilar y montar el zip. |
 | `docs` | Esta página, la guía que va en la descarga, las imágenes y las licencias. |
 
