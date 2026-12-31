@@ -13,7 +13,7 @@ Aquí salen las versiones nuevas de Launcher DIY antes que en la [página oficia
 2. Descarga el zip y descomprímelo encima de la carpeta donde lo tienes. Si Windows pregunta, elige **Reemplazar los archivos**. Tus juegos, partidas y ajustes se conservan.
 3. Abre `Launcher DIY.exe`.
 
-A partir de ahí, cada versión de prueba nueva te sale en el botón **Actualizar**, como siempre.
+A partir de ahí, cada versión de prueba nueva te sale en el botón **Actualizar**, como siempre. Para asegurarte, mira que en **Ajustes > Launcher DIY** esté encendido **Recibir versiones de prueba**.
 
 ## Si quieres dejarlo
 
