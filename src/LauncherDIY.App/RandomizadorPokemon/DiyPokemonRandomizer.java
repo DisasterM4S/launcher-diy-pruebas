@@ -48,7 +48,7 @@ public final class DiyPokemonRandomizer {
         "LevelCap", "StartingRareCandies", "Permadeath", "ShowdownExport", "SaveReminder", "BothBikes", "NuzlockeAssist",
         "NuzlockeDuplicates", "HealingAfterOpponent", "FixedBattleStyle", "WonderTrades", "LeagueRules", "PoliticalNpcs",
         "GiftItems", "HeartScales", "MartRareCandies", "ShinyRate", "FasterLevels", "ForgetHms", "FastEggs", "FieldHms",
-        "Vials", "RotatingTeam", "GymWheel", "MedalCards", "QuickBalls", "SsLink"));
+        "Vials", "RotatingTeam", "GymWheel", "MedalCards", "QuickBalls", "SsLink", DiyPokemonEviolite.OPTION));
     // They need Launcher DIY next to the game: they cannot work in SS Link, which brings its own Azahar.
     private static final Set<String> NOT_IN_SS_LINK = new LinkedHashSet<>(Arrays.asList("SaveReminder",
         "BothBikes", "RotatingTeam", "GymWheel", "MedalCards"));
@@ -132,6 +132,7 @@ public final class DiyPokemonRandomizer {
         if (cap3ds != null) {
             available.add("LevelCap");
             available.add("StartingRareCandies");
+            available.add(DiyPokemonEviolite.OPTION);
             // X and Y have the battle style getter too, and Launcher DIY reads their save blocks through Azahar's
             // RPC (Showdown export and save reminder).
             if (DiyPokemonGymRules.supports(rom)) {
@@ -479,6 +480,7 @@ public final class DiyPokemonRandomizer {
         boolean patch3dsLeague = (wonderSupported || kalosSupported) && selected.contains("LeagueRules");
         boolean ssLink = kalosSupported && selected.contains("SsLink");
         boolean patch3dsVials = (wonderSupported || kalosSupported) && selected.contains("Vials");
+        boolean patch3dsEviolite = cap3ds != null && selected.contains(DiyPokemonEviolite.OPTION);
         boolean bossTeams = selected.contains("BossTeams");
         boolean fieldItems = selected.contains("FieldItems");
         boolean fasterLevels = selected.contains("FasterLevels");
@@ -832,6 +834,11 @@ public final class DiyPokemonRandomizer {
                         if (crr != null) writeFile(DiyPokemonLevelCap3ds.CRR, crr);
                         writeCode(sapphire ? DiyPokemonAlphaSapphire.fromOmega(code, original) : code);
                     }
+                    if (patch3dsEviolite) {
+                        byte[] code = readCode();
+                        DiyPokemonEviolite.patch3ds(code);
+                        writeCode(code);
+                    }
                 }
             };
         }
@@ -898,7 +905,7 @@ public final class DiyPokemonRandomizer {
                     rules.saving(this);
                     if (wildMegaStones) DiyPokemonMegaStones.giveWild(this, seed);
                     super.savingROM();
-                    if (patch3dsCap || patch3dsCandies) {
+                    if (patch3dsCap || patch3dsCandies || patch3dsEviolite) {
                         try {
                             byte[] code = readCode();
                             if (patch3dsCap) {
@@ -910,6 +917,7 @@ public final class DiyPokemonRandomizer {
                                 writeFile(DiyPokemonLevelCap3ds.CRR, crr);
                             }
                             if (patch3dsCandies) cap3ds.patchStartingItems(code, patch3dsCap, true, false);
+                            if (patch3dsEviolite) DiyPokemonEviolite.patch3ds(code);
                             writeCode(code);
                         } catch (IOException error) {
                             throw new RandomizerIOException(error);

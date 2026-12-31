@@ -1788,10 +1788,10 @@ public sealed class AzaharGymRun
     }
 
     // Those who came back too early and have nobody to take their place go to a box, unless they are the only ones who can fight.
-    public IReadOnlyList<string> SendBack(int badges, bool champion, AzaharGymSave save)
+    public IReadOnlyList<Rest> SendBack(int badges, bool champion, AzaharGymSave save)
     {
         var resting = Resting(badges, champion);
-        var gone = new List<string>();
+        var gone = new List<Rest>();
         for (int slot = save.Party.Count - 1; slot >= 0; slot--)
         {
             var pokemon = save.Member(slot);
@@ -1799,7 +1799,7 @@ public sealed class AzaharGymRun
             bool others = save.Members.Any(member => !member.IsEgg && member.Stat_HPCurrent > 0 && !resting.Any(rest => Same(rest, member)));
             if (!others || (known.Dead ? save.Grave() : save.Room()) is not { } place) continue;
             save.Shelve(slot, place);
-            gone.Add(Name(pokemon));
+            gone.Add(known with { Name = Name(pokemon) });
         }
         return gone;
     }

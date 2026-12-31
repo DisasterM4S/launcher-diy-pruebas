@@ -44,14 +44,14 @@ final class DiyPokemonBoundless {
         "GymPowerCurve", "TrainerRandomMoves", "BossTeams", "NoStaticLegendaries", "FasterLevels", "WildMegaStones", "GiftItems",
         "PoliticalNpcs", "HeartScales", "MartRareCandies", "QuickBalls", "ShinyRate", "FastEggs", "FixedBattleStyle",
         "HealingAfterOpponent", "Permadeath", "NuzlockeAssist", "NuzlockeDuplicates", "LeagueRules", "Vials", "WonderTrades",
-        "RotatingTeam", "GymWheel", "MedalCards", "SaveReminder", "ShowdownExport"));
+        "RotatingTeam", "GymWheel", "MedalCards", "SaveReminder", "ShowdownExport", DiyPokemonEviolite.OPTION));
 
     // What Black, White, Black 2 and White 2 share with it, and FieldHms, which the patch already has. The rest of its options
     // need Launcher DIY to read the save of the patch.
     static final Set<String> UNOVA_OPTIONS = new LinkedHashSet<>(Arrays.asList(
         "GiftItems", "PoliticalNpcs", "HeartScales", "MartRareCandies", "QuickBalls", "ShinyRate", "FastEggs", "FixedBattleStyle",
         "HealingAfterOpponent", "Permadeath", "NuzlockeAssist", "NuzlockeDuplicates", "LeagueRules", "Vials", "WonderTrades",
-        "FieldHms"));
+        "FieldHms", DiyPokemonEviolite.OPTION));
 
     // What is different in each game: its compiled module, its species, its trades and the places of its program.
     static final class Game {
@@ -243,7 +243,7 @@ final class DiyPokemonBoundless {
         return text.toString();
     }
 
-    private static final String ITEM_DATA = "a/0/2/4";
+    static final String ITEM_DATA = "a/0/2/4";
     // struct DiyConfig of diy.c.
     private static final int OPTIONS_AT = 4, CAPS_AT = 8, STORY_AT = 17, LEAGUE_AT = 117, LEAGUE_ZONES_AT = 122, PLACE_AT = 127,
         OFFER_AT = 128, WILD_ZONES_AT = 129, FIRST_NAME_AT = 130, NAMES_AT = 132, ZONES_AT = 134, PLACES = 176, ZONES = 128,

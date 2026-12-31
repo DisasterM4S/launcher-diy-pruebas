@@ -133,6 +133,7 @@ class DiyPokemonBoundlessRom extends DiyPokemonLevelCapDs {
             installing = true;
             DiyPokemonBoundless.items(this, selected);
             DiyPokemonBoundless.install(this, selected);
+            if (selected.contains(DiyPokemonEviolite.OPTION)) DiyPokemonEviolite.unova(this);
         } catch (IOException error) {
             throw new RandomizerIOException(error);
         }

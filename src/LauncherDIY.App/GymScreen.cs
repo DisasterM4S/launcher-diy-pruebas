@@ -64,6 +64,12 @@ internal sealed class GymScreen(int processId, string executable) : IGymScreen
 
     public Task<IReadOnlyList<AzaharGymRun.Choice>> RotateAsync(AzaharGymRun.Plan plan, CancellationToken cancellation) => Ask(one => one.Rotate(plan), cancellation);
 
+    public Task SentBackAsync(IReadOnlyList<AzaharGymRun.Rest> gone, CancellationToken cancellation) => Ask(async one =>
+    {
+        await one.SentBack(gone);
+        return true;
+    }, cancellation);
+
     public Task CoverAsync() => Ask(_ => Task.FromResult(true), CancellationToken.None);
 
     public async Task CloseAsync(Action? resume = null) => await await screen.InvokeAsync(async () =>

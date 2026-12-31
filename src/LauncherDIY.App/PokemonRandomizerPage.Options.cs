@@ -27,7 +27,7 @@ public partial class PokemonRandomizerPage
              SaveReminder, ShowdownExport]),
         new("Comodidades", SymbolRegular.Sparkle24, "#96D9D6", "Atajos y mejoras de calidad de vida que no cambian la dificultad.",
             [BothBikes, FieldHms, ForgetHms, UniversalHms, FastEggs, ShinyRate, WonderTrades, FastText, IndoorRunning,
-             PoliticalNpcs, SsLink]),
+             EvioliteNoEvolution, PoliticalNpcs, SsLink]),
     ];
 
     // Quick setting: random Pokémon, trainers and items with the balance rules and Nuzlocke help that work best
@@ -39,6 +39,7 @@ public partial class PokemonRandomizerPage
         WildPowerCurve, WildVariety, NoWildLegendaries, TwoEvolutionStarters, SimilarTrainers, BossTeams,
         TrainerRandomMoves, GymPowerCurve, NoTrainerLegendaries, NuzlockeAssist, NuzlockeDuplicates, SaveReminder,
         ShowdownExport, BothBikes, FieldHms, ForgetHms, FastEggs, ShinyRate, WonderTrades, FastText, IndoorRunning,
+        EvioliteNoEvolution,
     ];
 
     // The options that work on top of others. Turning one on also turns on what it needs. Any: one of them is enough.
@@ -68,6 +69,7 @@ public partial class PokemonRandomizerPage
         [GiftItems] = Most, [HeartScales] = Most, [MartRareCandies] = Most, [ShinyRate] = Most, [Vials] = Most, [LeagueRules] = Most, [FieldHms] = "ediciones verificadas, de Game Boy a Nintendo 3DS (Alola no tiene MO)", [ForgetHms] = Machines, [FastEggs] = Most,
         [WonderTrades] = Most, [PoliticalNpcs] = Most, [NuzlockeAssist] = Most, [NuzlockeDuplicates] = Most, [HealingAfterOpponent] = Most, [FixedBattleStyle] = Most, [ShowdownExport] = Full,
         [SaveReminder] = Full, [RotatingTeam] = Full, [GymWheel] = Full, [MedalCards] = Full, [QuickBalls] = Most, [SsLink] = "Pokémon Y (USA)",
+        [EvioliteNoEvolution] = "los juegos que tienen Mineral Evolutivo, de Pokémon Negro y Blanco a Ultrasol y Ultraluna",
     };
 
     // Those that Boundless already brings, whatever is chosen here.
@@ -181,6 +183,7 @@ public partial class PokemonRandomizerPage
             (FastEggs, "Huevos en 100 pasos", "Los huevos se abren a los 100 pasos, o a los 50 con Cuerpo Llama o Escudo Magma en el equipo."),
             (FastText, "Texto rápido", "Los textos salen a la velocidad más alta que permite el juego."),
             (SsLink, "Compatible con SS Link", "Prepara la variante para jugar en cooperativo con SS Link. Se abre allí al pulsar Jugar si lo tienes instalado; si no, actívalo en el menú del juego, «Archivo». Se guarda como .3ds, y los dos necesitáis la misma: comparte tu código. En SS Link, deja apagado su límite de nivel. El Nuzlocke asistido solo funciona jugando en SS Link, y allí avisa sin bloquear las Poké Balls. Los Viales también funcionan. Se desactivan la ruleta, las cartas, el equipo rotatorio y el aviso de guardado incluido. Las Reglas de la Liga se quedan sin tienda especial ni topes por rival."),
+            (EvioliteNoEvolution, "El Mineral Evolutivo evita evolucionar", "Un Pokémon con el Mineral Evolutivo equipado no evoluciona al subir de nivel ni por intercambio, como con la Piedra Eterna: no tienes que cancelar cada vez. Quítaselo para que evolucione. En los juegos de Nintendo DS, las piedras evolutivas siguen funcionando; en los de 3DS, tampoco evoluciona con ellas."),
             (IndoorRunning, "Correr en interiores", "Permite usar las deportivas dentro de edificios."),
         ]);
     }

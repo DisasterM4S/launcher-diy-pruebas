@@ -18,6 +18,8 @@ public interface IGymScreen
     // The key of the one the player chooses, or null to go back.
     Task<string?> AskAsync(AzaharGymRun.Question question, CancellationToken cancellation);
     Task<IReadOnlyList<AzaharGymRun.Choice>> RotateAsync(AzaharGymRun.Plan plan, CancellationToken cancellation);
+    // Who has been sent back to the boxes, until the player has read it.
+    Task SentBackAsync(IReadOnlyList<AzaharGymRun.Rest> gone, CancellationToken cancellation);
     // In front of the game before it stops: a program that is stopped does not give its place away.
     Task CoverAsync();
     // The player goes back to the game. Resume: what makes it go on, between letting the buttons go and giving it the place.
@@ -197,9 +199,14 @@ internal sealed class GymWatch(GymGame game, AzaharGymRun run, IGymScreen screen
                     if (pending is not int alone)
                     {
                         if (run.SendBack(now.Badges, champion, after) is not { Count: > 0 } gone) return;
-                        if (await game.WriteAsync(now, save, after, cancellation).ConfigureAwait(false))
-                            status.Report($"{string.Join(" y ", gone)} no puede{(gone.Count > 1 ? "n" : "")} luchar todavía: vuelve{(gone.Count > 1 ? "n" : "")} a las cajas.");
-                        else failures++;
+                        if (!await game.WriteAsync(now, save, after, cancellation).ConfigureAwait(false))
+                        {
+                            failures++;
+                            continue;
+                        }
+                        status.Report($"{string.Join(" y ", gone.Select(one => one.Name))} no puede{(gone.Count > 1 ? "n" : "")} luchar todavía: vuelve{(gone.Count > 1 ? "n" : "")} a las cajas.");
+                        // What is said in the app stays behind the game.
+                        await screen.SentBackAsync(gone, cancellation).ConfigureAwait(false);
                         continue;
                     }
                     run.Rotated(alone, now.Played, []);

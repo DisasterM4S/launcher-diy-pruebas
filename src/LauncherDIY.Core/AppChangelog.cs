@@ -17,6 +17,10 @@ public static class AppChangelog
 
     public static IReadOnlyList<Entry> Entries { get; } =
     [
+        V("0.3.121",
+            New("Randomizador: opción «El Mineral Evolutivo evita evolucionar». Un Pokémon que lo lleve equipado no evoluciona al subir de nivel ni por intercambio, y ya no tienes que cancelar cada vez. De Pokémon Negro y Blanco a Ultrasol y Ultraluna."),
+            Fixed("Ruleta y cartas de medalla: en melonDS, si sacabas del PC a un Pokémon lesionado, la pantalla podía quedarse en negro y volvía a la caja sin explicación. Ahora un aviso sobre el juego te dice quién ha vuelto y cuándo podrá luchar."),
+            Fixed("La ventana para elegir quién entra en tu equipo aparece al momento, aunque tengas cientos de Pokémon en las cajas.")),
         V("0.3.120",
             Fixed("Fritchii: si se actualizaba desde el propio emulador, Launcher DIY seguía mostrando la versión antigua y ofreciendo la actualización. Ahora muestra la que tienes de verdad.")),
         V("0.3.119",

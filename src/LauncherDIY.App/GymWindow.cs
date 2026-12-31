@@ -31,6 +31,10 @@ internal sealed class GymWindow : Window
         (Width, Height) = (Wide, High);
         SetResourceReference(BackgroundProperty, "CanvasBrush");
         Content = new Viewbox { Child = place, Stretch = Stretch.Uniform };
+        // It is in front before there is anything to ask: empty, it looks like a black screen.
+        var soon = Text("Un momento…", 26, "MutedBrush", align: TextAlignment.Center);
+        soon.VerticalAlignment = VerticalAlignment.Center;
+        place.Child = soon;
         KeyboardNavigation.SetDirectionalNavigation(place, KeyboardNavigationMode.Contained);
         // It cannot be left without an answer, except when the game closes.
         Closing += (_, e) => e.Cancel = !leaving;
@@ -416,6 +420,41 @@ internal sealed class GymWindow : Window
 
     // --- Who rests and who enters ---
 
+    // How many of the boxes are put on the page each time.
+    private const int Together = 20;
+
+    // Somebody came back too early and nobody could take their place.
+    public Task SentBack(IReadOnlyList<AzaharGymRun.Rest> gone)
+    {
+        var done = new TaskCompletionSource();
+        var many = gone.Count > 1;
+        var faces = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 14) };
+        foreach (var one in gone)
+        {
+            var image = new Image { Source = EvolutionPage.Sprite(one.Species), Width = 128, Height = 128, Margin = new Thickness(6, 0, 6, 0) };
+            RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+            faces.Children.Add(image);
+        }
+        var title = Text($"{string.Join(" y ", gone.Select(one => one.Name))} no puede{(many ? "n" : "")} luchar" + (gone.All(one => one.Dead) ? "" : " todavía"), 34, "TextBrush", FontWeights.SemiBold, new Thickness(0, 2, 0, 8), TextAlignment.Center);
+        AutomationProperties.SetLiveSetting(title, AutomationLiveSetting.Assertive);
+        var go = Big("_Seguir jugando");
+        (go.HorizontalAlignment, go.Margin) = (HorizontalAlignment.Center, new Thickness(0, 26, 0, 0));
+        go.Click += (_, _) =>
+        {
+            go.IsEnabled = false;
+            Sounds.Play(Sounds.Kind.Choose);
+            done.TrySetResult();
+        };
+        var page = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { faces, Text("Descanso obligatorio", 17, "MutedBrush", FontWeights.SemiBold, align: TextAlignment.Center), title,
+            Text(many ? "Han vuelto a las cajas." : "Ha vuelto a las cajas.", 20, "MutedBrush", align: TextAlignment.Center) } };
+        foreach (var one in gone)
+            page.Children.Add(Text(one.Dead ? $"{one.Name} murió y no puede volver." : $"{one.Name} podrá volver " + (one.Until > 8 ? "cuando seas Campeón." : $"con la medalla {one.Until}."), 20, "MutedBrush", align: TextAlignment.Center));
+        page.Children.Add(go);
+        Shine(0.5, 0.4, "#34305C", "#1F203A", "#17182A");
+        Turn(page, go);
+        return done.Task;
+    }
+
     public Task<IReadOnlyList<AzaharGymRun.Choice>> Rotate(AzaharGymRun.Plan plan)
     {
         var done = new TaskCompletionSource<IReadOnlyList<AzaharGymRun.Choice>>();
@@ -493,13 +532,21 @@ internal sealed class GymWindow : Window
             team.Children.Add(card);
         }
         var boxes = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2, VerticalAlignment = VerticalAlignment.Top };
-        foreach (var one in plan.Entering)
+        // Hundreds of them at once would leave the window blank for seconds: the first ones now and the rest while it is already in front.
+        void Bring(int from)
         {
-            var card = Card(one);
-            card.Click += (_, _) => Pick(enter, one.Index, 0);
-            in1[one.Index] = card;
-            boxes.Children.Add(card);
+            foreach (var one in plan.Entering.Skip(from).Take(Together))
+            {
+                var card = Card(one);
+                card.Click += (_, _) => Pick(enter, one.Index, 0);
+                Mark(card, one, false, Kind[0], "Entra");
+                in1[one.Index] = card;
+                boxes.Children.Add(card);
+            }
+            if (from + Together < plan.Entering.Count)
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () => { if (!done.Task.IsCompleted && !leaving) Bring(from + Together); });
         }
+        Bring(0);
         UIElement Side(UIElement heading, UIElement body, double left)
         {
             var view = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };

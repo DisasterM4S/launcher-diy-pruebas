@@ -15,7 +15,7 @@ public enum PokemonOption
     TrainerRandomMoves, FixedBattleStyle, WonderTrades, PoliticalNpcs, GiftItems,
     TmCompatibility, BossTeams, HeartScales, MartRareCandies, ShinyRate, WildVariety, SaveReminder, FasterLevels, BothBikes, ForgetHms, FastEggs, FieldHms,
     NoStaticLegendaries, LeagueRules, Vials, RotatingTeam, GymWheel,
-    EasyRivals, HardRivals, ExtremeRivals, MedalCards, QuickBalls, LevelEvolutions, SsLink,
+    EasyRivals, HardRivals, ExtremeRivals, MedalCards, QuickBalls, LevelEvolutions, SsLink, EvioliteNoEvolution,
 }
 
 public sealed record PokemonRandomizerOptions(long Seed, IReadOnlySet<PokemonOption> Selected)
