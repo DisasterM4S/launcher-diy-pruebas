@@ -17,6 +17,8 @@ public static class AppChangelog
 
     public static IReadOnlyList<Entry> Entries { get; } =
     [
+        V("0.3.120",
+            Fixed("Fritchii: si se actualizaba desde el propio emulador, Launcher DIY seguía mostrando la versión antigua y ofreciendo la actualización. Ahora muestra la que tienes de verdad.")),
         V("0.3.119",
             Changed("«Recibir versiones de prueba» está ahora siempre en Ajustes > Launcher DIY, apagado si no lo has usado. Al encenderlo, el botón «Actualizar» te ofrece cada versión antes que a los demás.")),
         V("0.3.118",

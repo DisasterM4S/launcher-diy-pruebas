@@ -1,5 +1,7 @@
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace LauncherDIY.Core;
@@ -116,9 +118,57 @@ public static class EmulatorUpdateCatalog
         if (!File.Exists(Path.Combine(folder, "FRITCHII-ADDITIONAL-TERMS.txt")))
             return null;
 
-        var match = Regex.Match(Path.GetFileName(folder), @"\AFritchii-v(?<version>[0-9]+(?:\.[0-9]+){1,3})\z",
+        // Its updater replaces the files without renaming the folder, so the folder is only trusted when the program does not say it.
+        // In the recent ones lichii.exe is a small file that opens fritchii.exe.
+        var program = Path.Combine(folder, "fritchii.exe");
+        if (ReadFritchiiBuildVersion(File.Exists(program) ? program : executable) is { } built)
+            return built;
+
+        var match = Regex.Match(Path.GetFileName(folder), @"\AFritchii-v(?<version>[0-9]+(?:\.[0-9]+){0,3})\z",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        return match.Success ? ParseVersion(match.Groups["version"].Value) : null;
+        return match.Success ? ParseFritchiiVersion(match.Groups["version"].Value) : null;
+    }
+
+    // Fritchii writes 6.0 as 6.
+    internal static Version? ParseFritchiiVersion(string version) => ParseVersion(version.Contains('.') ? version : version + ".0");
+
+    private static readonly ConcurrentDictionary<string, (long Length, DateTime Written, Version? Version)> FritchiiBuilds = new(StringComparer.OrdinalIgnoreCase);
+
+    // The program has no version resource: it keeps its name as the text "Fritchii v6.5 " between two zeros.
+    private static Version? ReadFritchiiBuildVersion(string program)
+    {
+        const int longest = 40;
+        try
+        {
+            var file = new FileInfo(program);
+            if (FritchiiBuilds.TryGetValue(program, out var known) && known.Length == file.Length && known.Written == file.LastWriteTimeUtc)
+                return known.Version;
+
+            Version? version = null;
+            using (var stream = new FileStream(program, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1))
+            {
+                var buffer = new byte[1 << 20];
+                int kept = 0, read;
+                while (version is null && (read = stream.Read(buffer, kept, buffer.Length - kept)) > 0)
+                {
+                    var block = buffer.AsSpan(0, kept + read);
+                    for (int start = 0, next; version is null && (next = block[start..].IndexOf("\0Fritchii v"u8)) >= 0; start += next + 1)
+                    {
+                        var text = block.Slice(start + next + 1, Math.Min(longest, block.Length - start - next - 1));
+                        if (text.IndexOf((byte)0) is var end and > 0)
+                            version = ParseFritchiiVersion(Encoding.ASCII.GetString(text["Fritchii v".Length..end]).TrimEnd());
+                    }
+                    kept = Math.Min(longest, block.Length);
+                    block[^kept..].CopyTo(buffer);
+                }
+            }
+            FritchiiBuilds[program] = (file.Length, file.LastWriteTimeUtc, version);
+            return version;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     public static string DisplayVersion(Version version) =>

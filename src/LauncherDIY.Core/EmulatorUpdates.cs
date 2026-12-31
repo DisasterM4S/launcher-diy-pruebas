@@ -42,9 +42,9 @@ public static partial class EmulatorUpdates
         if (release is not { Draft: false, Prerelease: false, Tag: { Length: > 0 and <= 100 } tag })
             throw new InvalidDataException("El proyecto no devolvió una publicación estable válida.");
 
-        var versionTag = source.GitHubRepository == EmulatorUpdateCatalog.FritchiiRepository &&
-            tag.StartsWith("fritchii-", StringComparison.OrdinalIgnoreCase) ? tag["fritchii-".Length..] : tag;
-        var version = EmulatorUpdateCatalog.ParseVersion(versionTag);
+        var version = source.GitHubRepository == EmulatorUpdateCatalog.FritchiiRepository
+            ? EmulatorUpdateCatalog.ParseFritchiiVersion(tag.StartsWith("fritchii-v", StringComparison.OrdinalIgnoreCase) ? tag["fritchii-v".Length..] : tag)
+            : EmulatorUpdateCatalog.ParseVersion(tag);
         var package = source.GitHubRepository == EmulatorUpdateCatalog.MelonDsRepository && version is not null
             ? install ? FindNewMelonDs(tag, version, release.Assets ?? []) : FindMelonDsPackage(executable, tag, version, release.Assets ?? [])
             : null;
