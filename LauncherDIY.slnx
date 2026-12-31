@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LauncherDIY.App/LauncherDIY.App.csproj" />
+    <Project Path="src/LauncherDIY.Core/LauncherDIY.Core.csproj" />
+  </Folder>
+</Solution>

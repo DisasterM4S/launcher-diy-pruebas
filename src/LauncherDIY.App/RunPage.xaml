@@ -1,0 +1,208 @@
+<UserControl x:Class="LauncherDIY.App.RunPage"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LauncherDIY.App"
+        AutomationProperties.Name="Mi partida"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Language="es-ES">
+    <UserControl.Resources>
+        <ResourceDictionary Source="RunTemplates.xaml" />
+    </UserControl.Resources>
+    <Grid x:Name="PageBody" Margin="20,18,20,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border x:Name="HeaderCard" CornerRadius="14" Padding="18,14" Margin="0,0,0,12" ClipToBounds="True"
+                Background="{DynamicResource RunHeaderBrush}">
+            <Grid>
+                <Image x:Name="HeaderArt" Height="128" Margin="0,-12,250,-12" HorizontalAlignment="Right"
+                       VerticalAlignment="Center" Opacity="0.9" IsHitTestVisible="False" />
+                <DockPanel>
+                    <StackPanel x:Name="HeaderActions" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                SizeChanged="FitArt">
+                        <Button x:Name="RefreshButton" Content="_Actualizar" Click="RefreshClick" Background="#33FFFFFF"
+                                BorderThickness="0" Foreground="White"
+                                ToolTip="Vuelve a leer la partida. También se actualiza sola al volver a esta ventana." />
+                        <Button x:Name="CopiesButton" Content="Co_pias" Click="GoToCopies" Margin="8,0,0,0" Background="#33FFFFFF"
+                                BorderThickness="0" Foreground="White" Visibility="Collapsed"
+                                ToolTip="Copias de cada guardado, para volver a un momento anterior." />
+                        <Button x:Name="BoxesButton" Content="Ca_jas" Click="OpenBoxes" Margin="8,0,0,0" Background="#33FFFFFF" BorderThickness="0" Foreground="White"
+                                AutomationProperties.Name="Tus cajas" ToolTip="Todos tus Pokémon, con filtros por tipo, naturaleza e IVs." />
+                        <Button x:Name="CatchButton" Content="Cap_tura" Click="OpenCatch" Margin="8,0,0,0" Background="#33FFFFFF" BorderThickness="0" Foreground="White"
+                                AutomationProperties.Name="Calculadora de captura" ToolTip="Qué Ball lanzar y con qué probabilidad lo capturas." />
+                        <Button x:Name="HallButton" Content="Al _salón" Click="PutInHall" Margin="8,0,0,0" Background="#33FFFFFF" BorderThickness="0"
+                                Foreground="White" IsEnabled="False" ToolTip="Guarda cómo acabó esta run en el salón, para compararla con las demás." />
+                        <Button x:Name="ShareButton" Content="_Compartir" Click="OpenShareMenu" Margin="8,0,0,0"
+                                Style="{StaticResource PrimaryButton}" Background="{DynamicResource RunAccentBrush}"
+                                ToolTip="Una imagen con tu equipo, tus medallas y tus caídos.">
+                            <Button.ContextMenu>
+                                <ContextMenu Placement="Bottom" Style="{StaticResource DarkMenu}">
+                                    <MenuItem x:Name="CopyItem" Header="_Copiar imagen" Click="CopyPicture" />
+                                    <MenuItem x:Name="SaveItem" Header="_Guardar imagen…" Click="SavePicture" />
+                                    <Separator />
+                                    <MenuItem x:Name="CopyFinalItem" Header="Copiar el _resumen de la run" Click="CopyFinal" />
+                                    <MenuItem x:Name="SaveFinalItem" Header="Guardar el resu_men de la run…" Click="SaveFinal" />
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </StackPanel>
+                    <Button x:Name="BackButton" DockPanel.Dock="Left" IsCancel="True" Click="GoBack" Margin="0,0,18,0"
+                            VerticalAlignment="Center" Background="#33FFFFFF" BorderThickness="0" Foreground="White"
+                            ToolTip="Volver a la biblioteca (Esc)" AutomationProperties.Name="Volver a la biblioteca">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="←" FontSize="15" Margin="0,-2,7,0" />
+                            <AccessText Text="_Volver" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                        <TextBlock x:Name="PageTitle" Text="Mi partida" FontSize="22" FontWeight="SemiBold" Foreground="White"
+                                   AutomationProperties.HeadingLevel="Level1" />
+                        <TextBlock x:Name="Subtitle" Text="{Binding Name}" Foreground="#E0E4F4" FontSize="13" Margin="0,2,0,0"
+                                   TextTrimming="CharacterEllipsis" />
+                        <ItemsControl x:Name="BadgeRow" ItemsSource="{Binding Badges}" ItemTemplate="{StaticResource BadgePip}"
+                                      ItemsPanel="{StaticResource WrapRow}" Focusable="False" Margin="0,8,0,0"
+                                      AutomationProperties.Name="{Binding BadgeText}" />
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer x:Name="Body" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      CanContentScroll="False" Visibility="Collapsed" AutomationProperties.Name="Contenido de la partida">
+            <StackPanel Margin="0,0,8,0">
+                <ItemsControl ItemsSource="{Binding Facts}" ItemTemplate="{StaticResource FactTile}" Focusable="False"
+                              ItemsPanel="{StaticResource TilePanel}" />
+                <StackPanel x:Name="RivalSection" Margin="0,16,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="RivalHeading" Style="{StaticResource RunHeading}" Margin="4,0,0,2"
+                               AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock x:Name="RivalNote" Margin="4,0,4,6" TextWrapping="Wrap" FontSize="13"
+                               Foreground="{DynamicResource MutedBrush}" />
+                    <ItemsControl x:Name="RivalList" ItemTemplate="{StaticResource RivalCard}" Focusable="False" />
+                </StackPanel>
+                <StackPanel x:Name="TeamSection" Margin="0,16,0,0">
+                    <TextBlock Text="{Binding TeamHeading}" Style="{StaticResource RunHeading}" AutomationProperties.HeadingLevel="Level2" />
+                    <ItemsControl ItemsSource="{Binding Team}" ItemTemplate="{StaticResource TeamCard}" Focusable="False"
+                                  ItemsPanel="{StaticResource TeamPanel}" />
+                </StackPanel>
+                <StackPanel x:Name="MilestoneSection" Margin="0,16,0,0">
+                    <TextBlock Text="Equipo de cada medalla" Style="{StaticResource RunHeading}" AutomationProperties.HeadingLevel="Level2" />
+                    <ItemsControl ItemsSource="{Binding Milestones}" ItemTemplate="{StaticResource MilestoneRow}" Focusable="False"
+                                  ItemsPanel="{StaticResource MilestonePanel}" />
+                </StackPanel>
+                <StackPanel x:Name="ChallengeSection" Margin="0,16,0,0">
+                    <DockPanel Margin="4,0,4,6">
+                        <Button DockPanel.Dock="Right" x:Name="ChallengesButton" Content="Elegir _retos…" Click="ChooseChallenges" VerticalAlignment="Center" />
+                        <StackPanel>
+                            <TextBlock Text="Retos" Style="{StaticResource RunHeading}" Margin="0,0,0,2" AutomationProperties.HeadingLevel="Level2" />
+                            <TextBlock x:Name="ChallengeNote" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,0,14,0"
+                                       Text="Ponte tus reglas, como un solo tipo o ningún legendario, y la app te avisa si rompes alguna." />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Challenges}" Focusable="False" ItemsPanel="{StaticResource ChallengePanel}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource RunCardBorder}" Padding="14,9,12,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" Foreground="{DynamicResource RunAccentBrush}" />
+                                        <TextBlock Text="{Binding Rule}" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                                        <TextBlock x:Name="State" Text="{Binding State}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,5,0,0"
+                                                   Foreground="{DynamicResource TextBrush}" />
+                                        <Button x:Name="Hand" Content="{Binding ButtonText}" Click="MarkChallenge" AutomationProperties.Name="{Binding ButtonName}"
+                                                HorizontalAlignment="Left" Margin="0,7,0,0" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Broken}" Value="True">
+                                        <Setter TargetName="State" Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ByHand}" Value="True">
+                                        <Setter TargetName="Hand" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel x:Name="PendingSection" Margin="0,16,0,0">
+                    <TextBlock Text="{Binding PendingHeading}" Style="{StaticResource RunHeading}" Margin="4,0,0,2" AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock x:Name="PendingNote" Margin="4,0,4,6" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource MutedBrush}" />
+                    <ItemsControl x:Name="PendingList" Focusable="False" ItemsPanel="{StaticResource WrapRow}" Margin="4,0,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Name}" Tag="Pending" Margin="0,0,6,6" Padding="10,4,10,5" FontSize="13" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button x:Name="AllPendingButton" Click="ToggleAllPending" HorizontalAlignment="Left" Margin="4,2,0,0" />
+                </StackPanel>
+                <StackPanel x:Name="PlaceSection" Margin="0,16,0,0">
+                    <TextBlock Text="{Binding PlacesHeading}" Style="{StaticResource RunHeading}" AutomationProperties.HeadingLevel="Level2" />
+                    <ItemsControl ItemsSource="{Binding Places}" ItemTemplate="{StaticResource NoteCard}" Focusable="False"
+                                  ItemsPanel="{StaticResource PlacePanel}" />
+                </StackPanel>
+                <StackPanel x:Name="GraveSection" Margin="0,16,0,0">
+                    <TextBlock Text="{Binding GravesHeading}" Style="{StaticResource RunHeading}" AutomationProperties.HeadingLevel="Level2" />
+                    <ItemsControl ItemsSource="{Binding Graves}" ItemTemplate="{StaticResource NoteCard}" Focusable="False"
+                                  ItemsPanel="{StaticResource PlacePanel}" />
+                </StackPanel>
+                <StackPanel x:Name="CopySection" Margin="0,16,0,8" Visibility="Collapsed">
+                    <TextBlock x:Name="CopyHeading" Style="{StaticResource RunHeading}" Margin="4,0,0,2" AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock Margin="4,0,4,6" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource MutedBrush}"
+                               Text="Launcher DIY guarda una cada vez que guardas dentro del juego. Conserva las 30 últimas y la última de cada medalla." />
+                    <ItemsControl x:Name="CopyList" Focusable="False" ItemsPanel="{StaticResource MilestonePanel}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource RunCardBorder}" Padding="14,8">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Volver a esta" Click="ReturnToCopy" VerticalAlignment="Center"
+                                                IsEnabled="{Binding CanReturn}" AutomationProperties.Name="{Binding ButtonName}" Margin="10,0,0,0" />
+                                        <StackPanel DockPanel.Dock="Left" Width="190" VerticalAlignment="Center" Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource RunAccentBrush}" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                                            <TextBlock Text="{Binding Mark}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource TextBrush}" />
+                                        </StackPanel>
+                                        <ItemsControl ItemsSource="{Binding Team}" ItemTemplate="{StaticResource SmallMember}" Focusable="False"
+                                                      ItemsPanel="{StaticResource WrapRow}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button x:Name="AllCopiesButton" Click="ToggleAllCopies" HorizontalAlignment="Left" Margin="4,6,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid x:Name="EmptyRun" Grid.Row="1" Visibility="Collapsed">
+            <local:GameStage x:Name="EmptyStage" Radius="14" />
+            <Grid Margin="20,14,20,18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <local:LegendBox x:Name="EmptyLegend" MaxWidth="760" MaxHeight="480">
+                    <Image x:Name="EmptyArt" />
+                </local:LegendBox>
+                <Border Grid.Row="1" CornerRadius="14" Background="#B8141628" Padding="26,16" MaxWidth="600" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Tu aventura empieza aquí" FontSize="22" FontWeight="SemiBold" Foreground="White" TextAlignment="Center" />
+                        <TextBlock TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" Foreground="{DynamicResource TextBrush}"
+                                   Text="Juega y guarda dentro del juego: aquí verás tu equipo, tus medallas y las horas jugadas." />
+                        <TextBlock TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource MutedBrush}"
+                                   Text="Tus capturas de cada zona se apuntan solas al guardar, menos en los juegos de Game Boy, Oro y Plata, que no las recuerdan." />
+                        <Button x:Name="StartButton" Content="▶  _Empezar a jugar" Click="StartPlaying" HorizontalAlignment="Center"
+                                Style="{StaticResource PrimaryButton}" Background="{DynamicResource RunAccentBrush}" FontSize="15"
+                                Padding="22,10" Margin="0,14,0,0" AutomationProperties.Name="Empezar a jugar" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <TextBlock x:Name="StatusText" Grid.Row="2" Margin="4,10,4,0" TextWrapping="Wrap" FontSize="12"
+                   Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,182 @@
+LAUNCHER DIY {version}
+==============================================================
+Tus juegos de Nintendo en una sola biblioteca, y randomizador de Pokémon.
+
+QUÉ NECESITAS
+- Windows 10 u 11 de 64 bits. Java y el randomizador ya vienen incluidos.
+- Para Nintendo 3DS (Azahar) y Wii (Dolphin), Visual C++ de Microsoft. Muchos PC ya lo tienen. Si falta, Launcher DIY
+  te avisa al abrir el juego. Es gratis: https://aka.ms/vc14/vc_redist.x64.exe
+- Tus propios juegos. No viene ninguno en el zip y cada uno debe usar los suyos.
+  Los de Nintendo 3DS tienen que estar descifrados.
+
+INSTALACIÓN
+1. Descomprime el zip en una carpeta normal, por ejemplo C:\Juegos\Launcher DIY.
+   Que no sea dentro del propio zip ni en una carpeta protegida como Archivos de programa.
+2. Abre "Launcher DIY.exe".
+   Si Windows muestra "Windows protegió su PC", pulsa "Más información" y después "Ejecutar de todas formas".
+   Sale porque el programa no está firmado.
+
+AÑADIR JUEGOS
+- Arrastra tus juegos, o una carpeta entera, a la ventana: cada uno va a su consola.
+  También puedes pulsar "+ Añadir juegos". Los archivos se quedan donde están.
+- Clic derecho en un juego (o "Más opciones") para ver todo lo que puedes hacer con él.
+- En los juegos de Pokémon, "¿Dónde sale?" (en ese mismo menú) dice en qué zonas aparece cada uno; "Ficha de
+  Pokémon", cómo es cada especie y qué cambia en un randomizado; y "Tus cajas" enseña todos los que tienes en tu
+  último guardado, con filtros por tipo, naturaleza e IVs.
+- "Editar Pokémon de las cajas" (en ese mismo menú) sube y baja los EVs de los de tus cajas y tu equipo. Guarda
+  dentro del juego y cierra el emulador antes. Tu partida de antes queda en las copias de "Mi partida".
+- "Crear acceso directo en el escritorio" deja un icono que abre ese juego. Si mueves la carpeta de Launcher DIY,
+  créalo otra vez.
+- ¿Letras pequeñas? En Ajustes > "Tamaño del texto" puedes agrandarlo todo.
+
+PARCHES DE FANS (HACKS Y TRADUCCIONES)
+- Descarga tú el parche (IPS, BPS, UPS o xdelta, o el zip, 7z o rar en el que venga) y arrástralo a la ventana.
+  Launcher DIY busca en tu biblioteca el juego original que necesita. Si el parche no lo dice, lo eliges tú.
+- Se crea un juego nuevo con su nombre y su carátula. El original no cambia.
+- Cada parche está hecho para una versión exacta del juego. Cuando se puede comprobar, verás un aviso si la tuya
+  no es la que pide.
+- "Usar «Mi partida»" sirve en las traducciones y en los hacks que solo cambian Pokémon, entrenadores o
+  dificultad. En un juego nuevo hecho sobre el original saldrían datos falsos. Se cambia en "Más opciones" >
+  "Archivo".
+
+EMULADORES
+- El de Nintendo 3DS (Azahar) viene incluido y se encuentra solo.
+- melonDS (Nintendo DS y DSi) se instala desde la app: elige la consola y pulsa "Configurar emulador".
+- Para las demás consolas, "Configurar emulador" busca los que ya tengas en el PC o te lleva a su página oficial.
+- En Ajustes ves de un vistazo qué emulador abre cada consola y cuál falta.
+
+CON EL MANDO
+- Toda la aplicación se maneja con un mando de Xbox o de PlayStation. El modo sofá la pone a pantalla completa.
+- Mientras juegas, mantén pulsado un momento el botón Select (el de los dos cuadrados en el de Xbox, SHARE o CREATE
+  en el de PlayStation): el juego se queda en pausa y Launcher DIY se abre delante, para mirar cuándo evoluciona
+  cada uno y qué aprende, qué Ball lanzar, qué rutas te quedan por capturar, qué tienes en las cajas o cómo va tu
+  partida. El mismo botón, o B, vuelve al juego donde lo dejaste.
+  Funciona con cualquier juego que abras con "Jugar", mientras Launcher DIY siga abierto. Se quita en Ajustes.
+- Select y Start a la vez, unos tres segundos, cierran el juego. Guarda antes.
+
+RANDOMIZAR UN POKÉMON
+1. Elige el juego y pulsa "Randomizar". Funciona con los juegos principales de Game Boy a Nintendo 3DS.
+2. Marca las opciones que quieras, o empieza por "Recomendado Nuzlocke". Cada una explica qué hace, y al final
+   de cada lista ves las que solo existen en otros juegos.
+3. Pulsa "Randomizar" y elige dónde guardarlo. Se crea un juego nuevo y el original no cambia.
+- Para que varios juguéis exactamente la misma partida, compartid el código (el botón junto a la semilla).
+- En «Perfiles» puedes guardar las opciones activadas con un nombre y volver a usarlas con otra semilla. Cada perfil
+  indica qué opciones se omiten en el juego elegido.
+- En la biblioteca, pulsa el contador de variantes del juego para abrir su grupo. Puedes cambiar la agrupación en el
+  menú de orden.
+- Los que tienen más opciones son Pokémon Rubí Omega (USA, Rev 2) y Pokémon Y (USA).
+
+JUGAR UN RANDOMIZADO DE RUBÍ OMEGA O POKÉMON Y
+- Ábrelo SIEMPRE con "Jugar" desde Launcher DIY, no directamente desde Azahar.
+- La primera vez, Launcher DIY te pregunta si activa en Azahar lo que necesitan estas opciones. Di que sí.
+  Si prefieres hacerlo a mano: en Azahar, Emulation > Configure... > Debug > "Enable RPC server".
+- Junto al juego se guardan archivos como "... - Nuzlocke.json" o "... - Prodigiosos.json". No los borres.
+
+Nuzlocke asistido
+- Registra el primer encuentro de cada zona y bloquea las Poké Balls donde ya gastaste la oportunidad:
+  vuelves al menú sin perder el turno ni la Poké Ball.
+- En Rubí Omega el cartel de cada ruta indica "Captura disponible" o "Ya capturado". En Pokémon Platino, otro
+  cartel al lado dice "Captura disponible" o "Captura gastada", con captura o sin ella. En Pokémon Y no hay
+  cartel de zona: los avisos salen en Launcher DIY.
+- El estado solo aparece desde que tienes Poké Balls y en zonas con Pokémon salvajes.
+- Las hordas y los combates dobles no gastan la oportunidad de la zona.
+- Con "Perdonar familias repetidas", ante una familia que ya tienes puedes huir sin gastar la zona, o
+  capturarlo, y entonces cuenta como la captura de esa zona.
+
+Muerte permanente
+- Los debilitados van a la caja "Muertos" al acabar el combate y sus objetos vuelven a la mochila.
+- Si cae todo el equipo, el juego vuelve al título y Launcher DIY recupera tu último guardado con un solo
+  superviviente. Requiere una partida nueva.
+
+Intercambios prodigiosos
+- Rubí Omega: habla con el niño de la casa al este del gimnasio de Ciudad Férrica (Rustboro).
+- Pokémon Y: habla con el Montañero de la casa del noroeste de Ciudad Novarte (Santalune) que antes cambiaba
+  un Farfetch'd por un Bunnelby.
+- Cada medalla te da 2 intercambios. Entregas cualquier Pokémon y recibes una especie al azar, nunca
+  legendaria ni singular, al nivel tope actual. No sabes cuál es hasta recibirlo.
+- Si entregas uno de la caja Muertos, el que recibes se queda en Muertos y pierdes el intercambio.
+
+Viales curativos
+- Empiezas con 2 en el Botiquín. Úsalo desde la Bolsa, fuera de combate, en un Pokémon que lo necesite y se
+  cura todo el equipo. Se recargan al curarte en un Centro Pokémon.
+
+Equipo rotatorio
+- Tras cada medalla, el juego se pausa y eliges a dos Pokémon de tu equipo para que descansen y a dos de tus
+  cajas para que entren. Hasta que elijas no sigue la partida.
+- Los que salen no pueden volver hasta que ganes dos medallas más. Los de las dos últimas, hasta que seas
+  Campeón. Si metes a uno antes de tiempo, tendrás que sacarlo.
+- Si solo hay un Pokémon en tus cajas, cambias uno. Si no hay ninguno, esa vez sigues con los mismos.
+
+Ruleta de medallas
+- Tras cada medalla sale una ruleta y eliges si la giras o pasas. Premios: Master Ball, un Huevo misterioso, una MT útil, un objeto
+  potente, PP Máximos, dinero o resucitar a uno de la caja Muertos. A uno de tu equipo puede darle genes
+  perfectos (IV a 31), la naturaleza que mejor le va o una gran habilidad. Con el equipo rotatorio, también puede librarte del cambio de esa medalla.
+- Castigos: muere uno de tu equipo; uno se lesiona y no puede luchar hasta dos medallas después; uno se queda
+  con los genes a 0; a uno le roban el objeto que lleva; uno pasa a tener una naturaleza que le baja su mejor
+  ataque; o pierdes la mitad del dinero.
+- Si la giras, el resultado de esa medalla no cambia aunque vuelvas a cargar la partida, y ya no puedes pasar.
+- Guarda la partida después: si cargas una de antes, la ruleta vuelve a salir.
+
+Reglas de la Liga
+- Con 8 medallas, el tope de nivel es el del próximo rival del Alto Mando o el Campeón +3. En Pokémon Y, el
+  del rival de la sala en la que entras.
+- Restaurar Todo solo se compra en la tienda de la Liga, a 10 ₽, igual que el Elíxir Máximo.
+
+Compatible con SS Link (Pokémon Y)
+- SS Link es otro programa, para jugar en cooperativo por internet. Con esta opción, en «Comodidades», la variante se
+  guarda como .3ds. Si SS Link está instalado, «Jugar» la abre allí.
+- También puedes elegirlo en el menú de un Pokémon X o Y en .3ds: Archivo > «Jugar con SS Link». Funcionan el equipo en
+  directo, tus cajas, las estadísticas, el tiempo de juego, las copias de la partida y exportar a Showdown.
+- La partida de SS Link va aparte de la de Azahar, y «Seguir en otro PC» no la lleva. En «Mi partida» puedes volver a una
+  copia: las hechas con Azahar también sirven en SS Link, y al revés.
+- El Nuzlocke asistido avisa, pero no bloquea las Poké Balls. Los Viales curan al resto del equipo cuando te quedas
+  quieto en el mapa o en la Bolsa, y se recargan en los Centros Pokémon. Lo demás del juego no se cambia.
+- Los dos necesitáis la misma variante: comparte el código, que está junto a la semilla.
+- En SS Link, deja apagado su límite de nivel si usas el de Launcher DIY.
+- No se puede combinar con ruleta, cartas, equipo rotatorio ni aviso de guardado incluido. Las Reglas de la Liga se quedan sin tienda especial ni topes por rival.
+- Con muerte permanente, si cae todo el equipo no se recupera tu último guardado, y los objetos de los que mueren
+  no vuelven a la mochila.
+
+MI PERFIL EN DOS EQUIPOS
+- En el primer equipo abre Ajustes > Mi perfil. Puedes usar tu Realtime Database del torneo.
+  Pulsa «Copiar reglas» y publícalas en Firebase. Incluyen perfiles y torneos. Conserva cualquier
+  regla adicional que hayas creado. Pega la dirección de Datos y pulsa «Crear perfil».
+- Pulsa «Copiar código privado». En el segundo equipo abre Mi perfil, pega el código en la casilla de
+  arriba y pulsa «Vincular este PC». No compartas ese código con los participantes del torneo.
+  Quien lo tenga puede leer y modificar el perfil. Desvincular un PC no invalida el código.
+- «Usar el progreso del perfil» sustituye el gacha del segundo equipo por el del primero. Es la opción
+  marcada al abrir la ventana. Si quieres conservar solo el gacha del portátil, crea el perfil allí.
+- «Combinar progreso» une las colecciones y conserva el saldo mayor de cada tipo sin repetir la bienvenida.
+  Si gastas dos veces la última ficha sin conexión, conservas los premios y se descuenta de la siguiente.
+- Antes de cambiar de equipo, vuelve a Inicio y espera a que diga «Perfil al día». También puedes pulsar
+  «Sincronizar ahora». Si no hay internet, vuelve a abrir el launcher con conexión en ese equipo.
+- «Recuperar copia anterior» desvincula el equipo y recupera su perfil de antes de vincularlo.
+- Para juegos y guardados abre Ajustes > Seguir en otro PC en los dos equipos y usa la misma carpeta
+  de Syncthing. Selecciona los juegos que quieres llevar. Con Syncthing ambos equipos deben coincidir
+  encendidos hasta que llegue la partida. El perfil de Firebase se actualiza aunque el otro esté apagado.
+
+ACTUALIZAR
+- Cuando hay una versión nueva, abajo en la barra lateral aparece el botón "Actualizar a ...". Cierra antes
+  los emuladores y púlsalo: se descarga, se comprueba, se instala y la aplicación se vuelve a abrir.
+- Tus juegos, partidas, ajustes y emuladores se conservan.
+- Lo que trae cada versión está en Ajustes > "Novedades".
+- También puedes bajarlas a mano: https://github.com/DisasterM4S/launcher-diy/releases
+- Hasta la 0.3.43 la aplicación se llamaba Emulador DIY, y esas versiones ya no ven las nuevas. Baja el zip a mano,
+  copia lo que trae en la carpeta que tenías y abre "Launcher DIY.exe": tus juegos, partidas y ajustes se conservan.
+
+CRÉDITOS
+- Randomizador: Universal Pokémon Randomizer ZX. Emulador de 3DS: Azahar. Lectura de partidas: PKHeX.
+  Sprites: PokeAPI. Gritos: Pokémon Showdown. Carátulas: Libretro y LaunchBox.
+- La lista completa y las licencias están en la carpeta "Licencias". El código de Launcher DIY es público:
+  https://github.com/DisasterM4S/launcher-diy
+- Es un proyecto de fans, sin relación con Nintendo, Game Freak ni The Pokémon Company.
+
+PROBLEMAS FRECUENTES
+- Falta MSVCP140.dll, VCRUNTIME140.dll o una parecida al abrir un emulador: instala Visual C++ de Microsoft
+  (https://aka.ms/vc14/vc_redist.x64.exe) y vuelve a abrir el juego.
+- No aparece el estado de la zona en un Nuzlocke asistido: abre el juego con "Jugar" y comprueba en Azahar
+  que "Enable RPC server" está activo (Emulation > Configure... > Debug).
+- "El seguimiento requiere Rubí Omega (EE. UU., rev. 2) o Pokémon Y (EE. UU.)": tu juego es de otra región o revisión.
+- Controles del juego: se cambian dentro de cada emulador. En Azahar, Emulation > Configure... > Controls.
+- Si algo falla, el detalle queda en %LOCALAPPDATA%\Launcher DIY\Registros. Es el archivo que hay que
+  enviar para que se pueda mirar.

@@ -1,0 +1,54 @@
+<Window x:Class="LauncherDIY.App.EngineUpdateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Actualizar emulador" Width="510" SizeToContent="Height" ResizeMode="NoResize"
+        Icon="Assets/Mascota.ico" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource CanvasBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Language="es-ES">
+    <StackPanel Margin="23">
+        <TextBlock x:Name="UpdateTitle" FontSize="24" FontWeight="SemiBold"
+                   AutomationProperties.HeadingLevel="Level1" />
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}"
+                BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,13,0,0">
+            <StackPanel>
+                <TextBlock x:Name="InstalledText" TextWrapping="Wrap" />
+                <TextBlock x:Name="ReleaseText" TextWrapping="Wrap" Margin="0,5,0,0"
+                           Foreground="{DynamicResource MutedBrush}" Visibility="Collapsed" />
+            </StackPanel>
+        </Border>
+        <StackPanel x:Name="ChannelPanel" Visibility="Collapsed" Margin="0,12,0,0">
+            <TextBlock Text="Elige el proyecto de tu instalación" TextWrapping="Wrap" />
+            <ItemsControl x:Name="ChannelChoices" Margin="0,8,0,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <RadioButton Content="{Binding Name}" GroupName="CanalEmulador" Margin="0,0,18,0"
+                                     Foreground="{DynamicResource TextBrush}" Checked="SelectChannel" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+        <TextBlock x:Name="UpdateGuide" TextWrapping="Wrap" Margin="0,13,0,0"
+                   Foreground="{DynamicResource MutedBrush}" />
+        <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" Margin="0,9,0,0"
+                   AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
+        <StackPanel x:Name="ProgressPanel" Margin="0,12,0,0" Visibility="Collapsed">
+            <TextBlock x:Name="ProgressText" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" />
+            <ProgressBar x:Name="UpdateProgressBar" Height="10" Minimum="0" Maximum="100"
+                         Margin="0,6,0,0" Foreground="{DynamicResource MintBrush}" Background="{DynamicResource SurfaceBrush}"
+                         AutomationProperties.Name="{Binding Text, ElementName=ProgressText}" />
+        </StackPanel>
+        <WrapPanel Margin="0,16,0,0">
+            <Button x:Name="CheckButton" Content="_Comprobar versión" Click="CheckVersion" Margin="0,0,8,4" />
+            <Button x:Name="DownloadButton" Content="_Descargas oficiales" Click="OpenOfficial" Margin="0,0,0,4" />
+        </WrapPanel>
+        <DockPanel Margin="0,8,0,0" LastChildFill="False">
+            <Button x:Name="CloseButton" Content="C_errar" IsCancel="True" DockPanel.Dock="Right" />
+            <Button x:Name="LaunchButton" Content="_Abrir emulador" Click="OpenEmulator" Style="{StaticResource PrimaryButton}" />
+            <Button x:Name="InstallButton" Content="_Instalar actualización" Click="InstallUpdate"
+                    Style="{StaticResource PrimaryButton}" />
+        </DockPanel>
+    </StackPanel>
+</Window>

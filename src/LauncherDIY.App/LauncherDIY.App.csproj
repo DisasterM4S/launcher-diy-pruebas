@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Launcher DIY</AssemblyName>
+    <RootNamespace>LauncherDIY.App</RootNamespace>
+    <Version>0.3.118</Version>
+    <ApplicationIcon>Assets/Mascota.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LauncherDIY.Core/LauncherDIY.Core.csproj" />
+    <Resource Include="Assets/Mascota.png" />
+    <Resource Include="Assets/Mascota.ico" />
+    <Resource Include="Assets/Pegatinas/*.png" />
+    <Resource Include="Assets/Sprites/*.png" />
+    <Resource Include="Assets/Sprites/Variocolor/*.png" />
+    <Resource Include="Assets/Leyendas/*.png" />
+    <Resource Include="Assets/Objetos/*.png" />
+    <Resource Include="Assets/Gritos/*.wav" />
+    <Resource Include="Assets/Habilidades.txt" />
+    <Resource Include="Assets/Movimientos.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+  </ItemGroup>
+</Project>
