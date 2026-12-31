@@ -5,7 +5,7 @@ Aquí salen las versiones nuevas de Launcher DIY antes que en la [página oficia
 > [!IMPORTANT]
 > Si no vienes de mi parte, descarga mejor la [versión normal](https://github.com/DisasterM4S/launcher-diy).
 
-### [⬇️ Descargar la última versión de prueba](https://github.com/DisasterM4S/launcher-diy-pruebas/releases/download/v0.3.120/Launcher.DIY.0.3.120.-.Pokemon.Nuzlocke.zip)
+### [⬇️ Descargar la última versión de prueba](https://github.com/DisasterM4S/launcher-diy-pruebas/releases/download/v0.3.121/Launcher.DIY.0.3.121.-.Pokemon.Nuzlocke.zip)
 
 ## La primera vez
 
