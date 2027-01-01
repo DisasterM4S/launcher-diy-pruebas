@@ -40,7 +40,7 @@ public partial class MainWindow
             ShowStatus(null);
             if (patches.Count == 0)
             {
-                if (alone || problem is not null) ShowStatus(problem ?? "Los juegos están comprimidos: extráelos antes y añade el archivo de dentro.", true);
+                if (alone || problem is not null) ShowStatus(problem ?? (files.Count == 1 ? $"En «{Path.GetFileName(files[0])}» no hay juegos ni parches que pueda abrir." : "En esos archivos no hay juegos ni parches que pueda abrir."), true);
                 return;
             }
             // Something else may have been opened meanwhile.

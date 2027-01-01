@@ -19,6 +19,8 @@ INSTALACIÓN
 AÑADIR JUEGOS
 - Arrastra tus juegos, o una carpeta entera, a la ventana: cada uno va a su consola.
   También puedes pulsar "+ Añadir juegos". Los archivos se quedan donde están.
+- También valen los que vengan en zip, 7z o rar: se extraen solos en una carpeta junto al archivo. No borres esa
+  carpeta; el archivo comprimido ya no hace falta. Los que tengan contraseña tienes que extraerlos tú.
 - Clic derecho en un juego (o "Más opciones") para ver todo lo que puedes hacer con él.
 - En los juegos de Pokémon, "¿Dónde sale?" (en ese mismo menú) dice en qué zonas aparece cada uno; "Ficha de
   Pokémon", cómo es cada especie y qué cambia en un randomizado; y "Tus cajas" enseña todos los que tienes en tu
@@ -44,6 +46,10 @@ EMULADORES
 - melonDS (Nintendo DS y DSi) se instala desde la app: elige la consola y pulsa "Configurar emulador".
 - Para las demás consolas, "Configurar emulador" busca los que ya tengas en el PC o te lleva a su página oficial.
 - En Ajustes ves de un vistazo qué emulador abre cada consola y cuál falta.
+
+¿ALGO NO FUNCIONA?
+- En Ajustes > "¿Algo no funciona?", Launcher DIY revisa lo habitual y te dice cómo arreglarlo. "Copiar informe" prepara
+  un texto sin datos personales para enviárselo a quien te ayude.
 
 CON EL MANDO
 - Toda la aplicación se maneja con un mando de Xbox o de PlayStation. El modo sofá la pone a pantalla completa.
@@ -75,7 +81,11 @@ RANDOMIZAR UN POKÉMON
 - Los que tienen más opciones son Pokémon Rubí Omega (USA, Rev 2) y Pokémon Y (USA).
 
 JUGAR UN RANDOMIZADO DE RUBÍ OMEGA O POKÉMON Y
-- Ábrelo SIEMPRE con "Jugar" desde Launcher DIY, no directamente desde Azahar.
+- Ábrelo SIEMPRE con "Jugar" desde Launcher DIY, no directamente desde Azahar: cargaría la partida de la última
+  variante que jugaste. Si te pasa con Launcher DIY abierto, te avisa. No guardes, y cierra Azahar.
+- Guarda desde el menú del juego. Los estados guardados del emulador ("save states") devuelven el juego atrás, pero no
+  lo que Launcher DIY ha apuntado, y el Nuzlocke y la ruleta pueden descuadrarse. Para volver atrás usa las copias de
+  "Mi partida". En Azahar, cada variante tiene sus propios estados.
 - Launcher DIY prepara Azahar la primera vez. Si ya lo usabas, te pregunta si activa lo que necesitan estas opciones: di que
   sí. Si dijiste que no, pulsa «Activar» en la ficha del juego.
   Si prefieres hacerlo a mano: en Azahar, Emulation > Configure... > Debug > "Enable RPC server".

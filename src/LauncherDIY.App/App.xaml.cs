@@ -55,6 +55,15 @@ public partial class App : Application
             return;
         }
 
+        // Inside the zip it would work from a copy that Windows deletes: it would lose its emulators and could not update itself.
+        var place = AppPlace.Of(AppContext.BaseDirectory);
+        if (place == AppPlace.Kind.Compressed)
+        {
+            Dialog.Tell(null, "Launcher DIY", "Extrae antes el zip de Launcher DIY", "Lo has abierto desde dentro del zip o desde una carpeta temporal, y así no funciona bien. Haz clic derecho en el zip, elige «Extraer todo…» y guárdalo en una carpeta normal, por ejemplo en Documentos. Después abre «Launcher DIY» desde allí.");
+            Shutdown();
+            return;
+        }
+
         AppErrors.Watch(this);
         AppFolders.Prepare();
         ForgetOldGuide();
@@ -67,6 +76,7 @@ public partial class App : Application
         window.StartLinks(key, game);
         MainWindow = window;
         MainWindow.Show();
+        if (place == AppPlace.Kind.Locked) TellLocked(window);
     }
 
     // Game: the one it has to open, if any.
@@ -107,6 +117,20 @@ public partial class App : Application
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern IntPtr GetLastActivePopup(IntPtr window);
+
+    // Once for each folder: it can be used there, but not everything.
+    private static void TellLocked(Window window)
+    {
+        var mark = Path.Combine(AppFolders.Root, "Carpeta protegida avisada.txt");
+        try
+        {
+            if (File.Exists(mark) && File.ReadAllText(mark) == AppContext.BaseDirectory) return;
+            Directory.CreateDirectory(AppFolders.Root);
+            File.WriteAllText(mark, AppContext.BaseDirectory);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        Dialog.Tell(window, "Launcher DIY", "Mueve Launcher DIY a otra carpeta", "Está en una carpeta protegida, como Archivos de programa, y Windows no le deja escribir en ella: no podrá actualizarse ni instalar emuladores. Ciérralo y mueve su carpeta entera a otro sitio, por ejemplo a Documentos. Tus juegos y partidas no se pierden.");
+    }
 
     // An update adds files but takes none away: the guide with the old name would stay beside the new one.
     private static void ForgetOldGuide()

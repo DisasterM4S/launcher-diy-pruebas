@@ -21,10 +21,10 @@ public static class SafetyCopy
     private const string ParkedFolder = "Por recolocar", InfoEntry = "copia.json", Library = "biblioteca.json", HallFile = "Salón de runs.json", TimeFile = "Tiempo de juego.json",
         SummaryNote = "Resumen de la partida.txt";
     // Folders named after the key of a game.
-    private static readonly string[] Keyed = [SaveFolder, "Copias de la partida", "Copias antes de una derrota"];
+    private static readonly string[] Keyed = [SaveFolder, "Copias de la partida", "Copias antes de una derrota", AzaharSaves.StatesFolder];
     // The state of a run: one left from another moment would not match the save that is put back.
     private static readonly string[] RunNotes = ["Estadísticas.json", "Nuzlocke.json", "Prodigiosos.json", "Gimnasios.json", RunDiary.FileName, "Retos.json"];
-    private static readonly string[] Skipped = [ProfileSync.Folder, "Actualizacion", "Registros", Folder, AutoCopy.FileName, SharedRuns.FileName, SharedRuns.GamesFolder];
+    private static readonly string[] Skipped = [ProfileSync.Folder, "Actualizacion", "Registros", Folder, AutoCopy.FileName, SharedRuns.FileName, SharedRuns.GamesFolder, AzaharSaves.StatesFolder, GameArchive.Folder];
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     public static void Create(string target, string dataRoot, LibraryState state, Func<string, string?> emulatorOf, string appVersion, IProgress<double>? progress = null,

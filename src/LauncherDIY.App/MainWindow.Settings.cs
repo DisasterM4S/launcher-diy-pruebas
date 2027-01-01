@@ -19,7 +19,7 @@ public partial class MainWindow
             // The consoles, painted again behind, had put their own.
             WindowAppearance.ApplyCaption(this, PageColor);
         }, () => StartsInSofa, on => StartsInSofa = on, CopyWords, OpenSafety, SharedWords, () => OpenShared(), ProfileWords, OpenProfile, EveryEngine, () => FindEmulators(),
-            () => $"Versión {AppUpdates.Current.ToString(3)}", () => ShowChangelog(this, e), () => TestVersions.Read(DataRoot) == true, on => TestVersions.Write(DataRoot, on), initialLoad.IsReadOnly));
+            () => $"Versión {AppUpdates.Current.ToString(3)}", () => ShowChangelog(this, e), OpenCheckup, () => TestVersions.Read(DataRoot) == true, on => TestVersions.Write(DataRoot, on), initialLoad.IsReadOnly));
         page.BackRequested += HidePage;
         ShowPage(page, PageColor);
     }

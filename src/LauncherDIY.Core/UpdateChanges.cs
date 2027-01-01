@@ -7,7 +7,7 @@ namespace LauncherDIY.Core;
 // Only what changes from one version to the next: "Cambios 0.3.45 a 0.3.46.zip". The new files go whole, and those that
 // are big and only change in part, as the pieces of the old one they keep and the bytes that are new.
 // The files that do not change are listed as well, to be sure that this computer has them. The emulators are another
-// matter: each one may have updated its own.
+// matter: each one may have updated its own, so the newer ones in the full zip are only for whoever starts with it.
 public static class UpdateChanges
 {
     private const string Index = "cambios.json", Emulators = "Emuladores/";
@@ -41,13 +41,14 @@ public static class UpdateChanges
         foreach (var entry in newer.Entries.Where(entry => !entry.FullName.EndsWith('/')))
         {
             var name = Inside(entry.FullName);
+            if (name.StartsWith(Emulators, StringComparison.OrdinalIgnoreCase)) continue;
             var bytes = Bytes(entry);
             var hash = Hash(bytes);
             var old = before.TryGetValue(name, out var known) ? Bytes(known) : null;
             var oldHash = old is null ? null : Hash(old);
             // The small ones of the app always go: some computers have old ones that an update left behind, and this puts them right.
-            var own = bytes.Length < Small && !name.StartsWith(Runtime, StringComparison.OrdinalIgnoreCase) && !name.StartsWith(Emulators, StringComparison.OrdinalIgnoreCase);
-            var how = oldHash == hash && !own ? How.Same : old is null || bytes.Length < Small || name.StartsWith(Emulators, StringComparison.OrdinalIgnoreCase) ? How.Whole : How.Pieces;
+            var own = bytes.Length < Small && !name.StartsWith(Runtime, StringComparison.OrdinalIgnoreCase);
+            var how = oldHash == hash && !own ? How.Same : old is null || bytes.Length < Small ? How.Whole : How.Pieces;
             files.Add(new(name, how, bytes.Length, hash, how == How.Pieces ? oldHash : null));
             if (how == How.Same) continue;
             using var output = zip.CreateEntry("archivos/" + name, CompressionLevel.SmallestSize).Open();

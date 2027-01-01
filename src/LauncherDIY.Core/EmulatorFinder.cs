@@ -35,7 +35,7 @@ public static class EmulatorFinder
         PlatformsOf(executable) is not { Count: > 0 } known || known.Contains(platformId);
 
     // The emulator for this console among those that came with the app, or null. The one made for the console goes before
-    // those that also run it, and the newest copy before the others.
+    // those that also run it, the copy with the saves of the player inside before an empty one, and then the newest.
     public static string? Bundled(string platformId, string applicationDirectory)
     {
         var folder = Path.Combine(applicationDirectory, "Emuladores");
@@ -44,7 +44,8 @@ public static class EmulatorFinder
         return Known.Where(known => known.Platforms.Contains(platformId)).OrderBy(known => known.Platforms[0] != platformId)
             .Select(known => Directory.EnumerateFiles(folder, known.File, options)
                 .Where(file => !Path.GetRelativePath(folder, file).Split(Path.DirectorySeparatorChar).Any(part => part.StartsWith('.')))
-                .OrderByDescending(EmulatorUpdateCatalog.InstalledVersion).FirstOrDefault())
+                .OrderByDescending(file => Directory.Exists(Path.Combine(Path.GetDirectoryName(file)!, "user")))
+                .ThenByDescending(EmulatorUpdateCatalog.InstalledVersion).FirstOrDefault())
             .FirstOrDefault(file => file is not null);
     }
 

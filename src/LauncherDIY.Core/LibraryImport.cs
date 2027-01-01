@@ -7,7 +7,7 @@ public static partial class LibraryImport
 {
     public sealed record Group(Platform Platform, IReadOnlyList<string> Files);
 
-    // Groups: in the order of the consoles. Compressed: there was some zip, that has to be extracted first.
+    // Groups: in the order of the consoles. Compressed: there was some zip inside the folders, and those are only opened when they are chosen.
     public sealed record Found(IReadOnlyList<Group> Groups, bool Compressed)
     {
         public int Count => Groups.Sum(group => group.Files.Count);
@@ -17,6 +17,8 @@ public static partial class LibraryImport
 
     // Loose pieces of programs and homebrew: in a whole folder they would be noise. Chosen one by one they are fine.
     private static readonly string[] NotFromFolders = [".elf", ".dol", ".nro"];
+
+    internal static bool IsLoosePiece(string path) => NotFromFolders.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
     // Current: the console on the screen. It keeps everything when it accepts everything, because some formats are of two.
     public static Found Look(IEnumerable<string> paths, Platform? current, CancellationToken cancellation = default)
@@ -35,8 +37,7 @@ public static partial class LibraryImport
             foreach (var file in Directory.EnumerateFiles(path, "*", options))
             {
                 cancellation.ThrowIfCancellationRequested();
-                var extension = Path.GetExtension(file);
-                if (PlatformCatalog.All.Any(platform => platform.Accepts(file)) && !NotFromFolders.Contains(extension, StringComparer.OrdinalIgnoreCase) && !IsUpdate(file))
+                if (PlatformCatalog.All.Any(platform => platform.Accepts(file)) && !IsLoosePiece(file) && !IsUpdate(file))
                     files.Add(Path.GetFullPath(file));
                 compressed |= PatchArchive.Is(file);
             }

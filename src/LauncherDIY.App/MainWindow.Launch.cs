@@ -84,7 +84,7 @@ public partial class MainWindow
         var root = (Grid)Content;
         var curtain = Motion.Enabled ? new LaunchCurtain(row, emulatorName, coverImages.LoadTile(row.Entry) ?? row.View.Drawing(), speed) : null;
         if (curtain is not null) root.Children.Add(curtain);
-        var opened = false;
+        var started = false;
         try
         {
             Action<int>? onStarted = null;
@@ -147,6 +147,12 @@ public partial class MainWindow
             var result = await EmulatorLauncher.StartAsync(platform, row.Entry, executable, processId =>
             {
                 onStarted?.Invoke(processId);
+                if (!link)
+                {
+                    opened[processId] = row.FilePath;
+                    told.RemoveWhere(one => one.Item1 == processId);
+                    WarnOfStates(processId, row, platform, executable!);
+                }
                 _ = Task.Run(() => playTime.WatchAsync(processId, row.Entry.Id, row.Name, platform.Name, showdownCancellation.Token));
                 if (!link) WatchShared(processId, row.Entry, executable);
                 _ = WaitForEnd(processId, row, platform, executable, showdownCancellation.Token);
@@ -168,8 +174,8 @@ public partial class MainWindow
                     _ = Task.Run(() => copies.WatchAsync(processId, status, showdownCancellation.Token));
                 }
             });
-            opened = result.Issue is LaunchIssue.None or LaunchIssue.EndedNormally;
-            if (opened)
+            started = result.Issue is LaunchIssue.None or LaunchIssue.EndedNormally;
+            if (started)
                 RememberPlayed(row.Entry.Id);
             if (Current.Platform.Id != platform.Id)
                 return;
@@ -199,7 +205,7 @@ public partial class MainWindow
             launching = false;
             HoldMusic();
             UpdateActions();
-            if (curtain is not null) await curtain.Leave(root, opened);
+            if (curtain is not null) await curtain.Leave(root, started);
         }
     }
 
@@ -221,6 +227,12 @@ public partial class MainWindow
             runtimeRefused = true;
             return true;
         }
+        DownloadRuntime();
+        return false;
+    }
+
+    private void DownloadRuntime()
+    {
         try
         {
             using var _ = Process.Start(new ProcessStartInfo(VisualRuntime.Download.AbsoluteUri) { UseShellExecute = true });
@@ -230,7 +242,6 @@ public partial class MainWindow
         {
             ShowStatus($"No se pudo abrir el navegador. Descárgalo de {VisualRuntime.Download}", true);
         }
-        return false;
     }
 
     private static bool IsAzahar(string? executable) => string.Equals(Path.GetFileName(executable), "azahar.exe", StringComparison.OrdinalIgnoreCase);

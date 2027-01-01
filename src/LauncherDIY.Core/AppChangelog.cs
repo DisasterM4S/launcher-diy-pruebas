@@ -17,6 +17,14 @@ public static class AppChangelog
 
     public static IReadOnlyList<Entry> Entries { get; } =
     [
+        V("0.3.125",
+            New("Puedes añadir juegos en zip, 7z y rar sin extraerlos antes. Launcher DIY los deja en una carpeta junto al archivo."),
+            New("En Ajustes, «¿Algo no funciona?» revisa los emuladores, Visual C++, Azahar, los permisos y tus juegos, te dice cómo arreglarlo y copia un informe sin datos personales para pedir ayuda."),
+            New("Si abres un juego de 3DS directamente desde Azahar y carga la partida de otra variante, Launcher DIY te avisa para que no guardes. También te avisa si así no funcionan el Nuzlocke, los Viales u otras opciones. Necesita que Launcher DIY esté abierto."),
+            New("Cada variante de 3DS tiene sus propios estados guardados de Azahar, para no cargar por error los de otra. Y si cargas uno en un juego con Nuzlocke o ruleta, te avisa de que pueden descuadrarse."),
+            New("Si abres Launcher DIY desde dentro del zip, te pide extraerlo antes. En una carpeta protegida, como Archivos de programa, te explica cómo moverlo."),
+            New("Al empezar de cero, unos primeros pasos encima de la biblioteca se van marcando solos."),
+            Changed("La descarga trae Azahar 2127.1.1. Si ya tienes Launcher DIY, tu Azahar no se toca.")),
         V("0.3.124",
             New("Azahar se prepara solo antes de tu primer randomizado: el Nuzlocke asistido, los Viales, la ruleta y lo demás funcionan desde la primera vez, sin tener que cerrarlo y volver a abrir el juego."),
             New("Si un juego va a abrirse con opciones apagadas en Azahar, su ficha dice cuáles y tiene un botón «Activar». También te avisa al jugar."),

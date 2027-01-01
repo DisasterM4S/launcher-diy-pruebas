@@ -475,7 +475,17 @@
                 </StackPanel>
             </local:LibraryToolbarPanel>
 
-            <Border x:Name="LibraryPanel" Grid.Row="2" CornerRadius="15"
+            <DockPanel Grid.Row="2">
+            <Border x:Name="FirstSteps" DockPanel.Dock="Top" CornerRadius="12" Background="#33131326" BorderBrush="#33FFFFFF"
+                    BorderThickness="1" Padding="8,5" Margin="0,0,0,9" Visibility="Collapsed" AutomationProperties.Name="Primeros pasos">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Click="CloseSteps" Style="{StaticResource IconButton}" Width="28" Height="28" VerticalAlignment="Center"
+                            ToolTip="Quitar los primeros pasos" AutomationProperties.Name="Quitar los primeros pasos"
+                            Tag="F0 M1,0 L6,5 L11,0 L12,1 L7,6 L12,11 L11,12 L6,7 L1,12 L0,11 L5,6 L0,1 Z" />
+                    <WrapPanel x:Name="FirstStepsList" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <Border x:Name="LibraryPanel" CornerRadius="15"
                     BorderBrush="#33FFFFFF" BorderThickness="1" MinHeight="65">
                 <Border.Style>
                     <Style TargetType="Border">
@@ -536,13 +546,14 @@
                                 Margin="22,6,14,6" MaxWidth="275" IsHitTestVisible="False">
                         <TextBlock Text="Aún no hay juegos" FontSize="18" FontWeight="SemiBold"
                                    TextAlignment="Left" />
-                        <TextBlock Text="Arrastra aquí tus juegos o una carpeta entera, o pulsa «Añadir juegos»." FontSize="13.5"
+                        <TextBlock Text="Arrastra aquí tus juegos, también en zip, 7z o rar, o una carpeta entera. O pulsa «Añadir juegos»." FontSize="13.5"
                                    Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,5,0,0" />
                         <TextBlock x:Name="FormatHint" FontSize="12" Foreground="{DynamicResource MutedBrush}"
                                    TextAlignment="Left" TextWrapping="Wrap" Margin="0,5,0,0" />
                     </StackPanel>
                 </Grid>
             </Border>
+            </DockPanel>
 
             <WrapPanel Grid.Row="3" x:Name="GameActions" Orientation="Horizontal"
                        HorizontalAlignment="Right" Margin="0,4,0,0">

@@ -60,6 +60,7 @@ public partial class MainWindow : Window
         StartCards();
         StartProfile();
         StartBackground();
+        StartOutside();
         Activated += (_, _) =>
         {
             RefreshAvailability();
@@ -101,6 +102,7 @@ public partial class MainWindow : Window
         (PageHost.Content as EvolutionPage)?.Cancel();
         (PageHost.Content as RunPage)?.Cancel();
         StopBackground();
+        outsideTimer.Stop();
         // The game that waits for the player goes on without the app.
         GameBreak.Drop();
         showdownCancellation.Cancel();
@@ -108,6 +110,8 @@ public partial class MainWindow : Window
         updateCancellation.Cancel();
         updateCancellation.Dispose();
         coverCancellation.Cancel();
+        // What was being taken out of an archive does not stay halfway.
+        unpacking?.Wait(TimeSpan.FromSeconds(8));
         coverCancellation.Dispose();
         profileTimer.Stop();
         profileStop.Cancel();
@@ -260,6 +264,7 @@ public partial class MainWindow : Window
         RefreshVisibleGames(selectedId);
         GameCount.Text = rows.Length == 1 ? "1 juego" : $"{rows.Length} juegos";
         EmptyLibrary.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        RefreshSteps();
         UpdateActions();
     }
 

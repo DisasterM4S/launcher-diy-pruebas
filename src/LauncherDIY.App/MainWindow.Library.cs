@@ -26,6 +26,7 @@ public partial class MainWindow
     private async Task ChooseFiles()
     {
         var picker = CreateGamePicker(Current.Platform, "Añadir juegos de " + Current.Platform.Name, multiple: true);
+        picker.Filter = $"{Current.Platform.FileFilter};{string.Join(";", PatchArchive.Extensions.Select(extension => "*" + extension))}";
         if (picker.ShowDialog(this) == true) await Import(picker.FileNames);
     }
 
@@ -35,12 +36,80 @@ public partial class MainWindow
         if (picker.ShowDialog(this) == true) await Import(picker.FolderNames);
     }
 
+    private Task? unpacking;
+
+    // The games of what was downloaded: where they have been left, and the archives that only have patches.
+    private async Task<(List<string> Games, List<string> Others, string? Problem)> Unpack(IReadOnlyList<string> archives)
+    {
+        var (games, others) = (new List<string>(), new List<string>());
+        string? problem = null;
+        foreach (var archive in archives)
+        {
+            var name = Path.GetFileName(archive);
+            ShowStatus($"Abriendo «{name}»…");
+            var open = true;
+            var progress = new Progress<double>(part => { if (open) ShowStatus($"Extrayendo «{name}»… {part:P0}"); });
+            var steps = new Steps(progress);
+            var work = Task.Run(() => GameArchive.ExtractAsync(archive, Path.Combine(DataRoot, GameArchive.Folder), steps, coverCancellation.Token));
+            // Who closes the app waits for it: it cannot fail there.
+            unpacking = work.ContinueWith(_ => { }, TaskScheduler.Default);
+            try
+            {
+                var result = await work;
+                if (result.State == GameArchive.Kind.Ready) games.Add(result.Folder!);
+                else if (result.State == GameArchive.Kind.NoGames) others.Add(archive);
+                else problem ??= result.Problem;
+            }
+            finally
+            {
+                open = false;
+                unpacking = null;
+            }
+        }
+        ShowStatus(null);
+        return (games, others, problem);
+    }
+
+    // Only when the number that is seen changes.
+    private sealed class Steps(IProgress<double> shown) : IProgress<double>
+    {
+        private int last = -1;
+
+        public void Report(double value)
+        {
+            if ((int)(value * 100) is var now && now == last) return;
+            last = now;
+            shown.Report(now / 100.0);
+        }
+    }
+
     // Games go to the library, and patches to their page. The covers can wait.
     private async Task Import(IReadOnlyList<string> paths)
     {
         if (initialLoad.IsReadOnly || paths.Count == 0) return;
-        var patches = paths.Where(path => PatchArchive.Is(path) || RomPatch.IsPatch(path)).ToList();
-        var added = patches.Count == paths.Count ? [] : await AddToLibrary(paths.Except(patches).ToList());
+        if (unpacking is not null)
+        {
+            ShowStatus("Espera a que termine de extraerse el otro juego.", true);
+            return;
+        }
+        var archives = paths.Where(path => PatchArchive.Is(path) && !Directory.Exists(path)).ToList();
+        List<string> unpacked = [], others = [];
+        string? problem = null;
+        try
+        {
+            if (archives.Count > 0) (unpacked, others, problem) = await Unpack(archives);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        var patches = paths.Where(path => others.Contains(path) || !archives.Contains(path) && RomPatch.IsPatch(path)).ToList();
+        var games = paths.Except(patches).Except(archives).ToList();
+        var added = games.Count + unpacked.Count == 0 ? [] : await AddToLibrary(games, unpacked);
+        if (problem is not null)
+        {
+            ShowStatus(added.Count > 0 ? $"{StatusText.Text} {problem}" : problem, true);
+        }
         var covers = FindAll();
         if (patches.Count > 0) await ApplyPatches(patches, alone: patches.Count == paths.Count);
         await covers;
@@ -52,7 +121,8 @@ public partial class MainWindow
     }
 
     // Files and folders, each game to its console. A whole folder is asked about first: it may bring more than expected.
-    private async Task<List<(Platform Platform, GameEntry[] Games)>> AddToLibrary(IReadOnlyList<string> paths)
+    // Unpacked: the folders of what came compressed, that was chosen one by one.
+    private async Task<List<(Platform Platform, GameEntry[] Games)>> AddToLibrary(IReadOnlyList<string> paths, IReadOnlyList<string> unpacked)
     {
         var current = atHome ? null : Current.Platform;
         var folders = paths.Any(Directory.Exists);
@@ -60,7 +130,7 @@ public partial class MainWindow
         LibraryImport.Found found;
         try
         {
-            found = await Task.Run(() => LibraryImport.Look(paths, current, coverCancellation.Token));
+            found = await Task.Run(() => LibraryImport.Look([.. paths, .. unpacked], current, coverCancellation.Token));
         }
         catch (OperationCanceledException)
         {
@@ -84,7 +154,7 @@ public partial class MainWindow
         if (total == 0)
         {
             ShowStatus(found.Count > 0 ? "Esos juegos ya están en la biblioteca."
-                : found.Compressed ? "Los juegos están comprimidos: extráelos antes y añade el archivo de dentro."
+                : found.Compressed ? "Los juegos de esa carpeta están comprimidos. Selecciona los archivos zip, 7z o rar en vez de la carpeta."
                 : folders ? "No hay juegos en esa carpeta." : "Ese formato no es de ninguna de las consolas.", true);
             return [];
         }
@@ -109,7 +179,12 @@ public partial class MainWindow
             _ => $" {encrypted.Count} están cifrados y Azahar no puede abrirlos: {string.Join(", ", encrypted.Take(3).Select(name => $"«{name}»"))}{(encrypted.Count > 3 ? "…" : "")}. Hacen falta copias descifradas de tus cartuchos.",
         };
         ShowStatus($"{(total == 1 ? "Se añadió 1 juego" : $"Se añadieron {total} juegos")}{(added.Count > 1 ? $" en {added.Count} consolas" : current?.Id == shown.Platform.Id ? "" : $" en {shown.Platform.Name}")}." +
-            (repeated > 0 ? $" {(repeated == 1 ? "Otro ya estaba" : $"Otros {repeated} ya estaban")} en la biblioteca." : "") + closed, closed.Length > 0);
+            (repeated > 0 ? $" {(repeated == 1 ? "Otro ya estaba" : $"Otros {repeated} ya estaban")} en la biblioteca." : "") + (unpacked.Count switch
+            {
+                0 => "",
+                1 => $" Está extraído en {unpacked[0]}: no borres esa carpeta.",
+                _ => " Están extraídos en carpetas junto a los archivos comprimidos: no las borres.",
+            }) + closed, closed.Length > 0);
         return added;
     }
 
@@ -154,7 +229,7 @@ public partial class MainWindow
                 Children =
                 {
                     Pieces.Text(patch ? "Suelta para aplicar el parche" : "Suelta para añadir a la biblioteca", 24, "TextBrush", FontWeights.SemiBold, align: TextAlignment.Center),
-                    Pieces.Text(patch ? "Se crea un juego nuevo: el original no se toca." : "Juegos sueltos, carpetas enteras o parches de fans.", 14, "MutedBrush", margin: new Thickness(0, 6, 0, 0), align: TextAlignment.Center),
+                    Pieces.Text(patch ? "Se crea un juego nuevo: el original no se toca." : "Juegos sueltos o comprimidos, carpetas enteras o parches de fans.", 14, "MutedBrush", margin: new Thickness(0, 6, 0, 0), align: TextAlignment.Center),
                 },
             },
         };

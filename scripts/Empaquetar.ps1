@@ -1,5 +1,6 @@
 ﻿# Monta el zip de una versión ya compilada con Publicar.ps1: el programa y el randomizador de la carpeta publicada, la
-# guía de docs y los emuladores del zip anterior, que no cambian de una versión a otra.
+# guía de docs y los emuladores del zip anterior. Azahar es el que dice CREDITOS.md: para cambiarlo, pon allí la versión
+# y deja su zip oficial (azahar-windows-msvc-<versión>.zip) en la carpeta «emuladores» de las herramientas.
 # Antes de darlo por bueno comprueba que la versión es la que se pide, que el randomizador es el del código, y que no
 # lleva juegos, partidas ni datos de este PC.
 # Uso: .\scripts\Empaquetar.ps1 -Version 0.3.51
@@ -60,6 +61,10 @@ function Test-Clean([string]$Name, [byte[]]$Bytes) {
     }
 }
 
+$azahar = [regex]::Match((Get-Content -LiteralPath (Join-Path $repo 'CREDITOS.md') -Raw -Encoding UTF8), 'Azahar (\d+(?:\.\d+)+), sin cambios').Groups[1].Value
+if (-not $azahar) { throw 'CREDITOS.md no dice qué Azahar va dentro.' }
+$azaharFolder = "Emuladores/Azahar/azahar-windows-msvc-$azahar/"
+
 $pending = "$target.tmp"
 if (Test-Path -LiteralPath $pending) { [IO.File]::Delete($pending) }
 $count = 0
@@ -95,13 +100,23 @@ try {
 
         $emulators = @($before.Entries | Where-Object { $_.FullName -like "$($root)Emuladores/*" -and -not $_.FullName.EndsWith('/') })
         if (-not $emulators) { throw "No hay emuladores en $Anterior." }
+        if (-not ($emulators | Where-Object { $_.FullName -eq "$root$($azaharFolder)azahar.exe" })) {
+            $official = Join-Path $env:LOCALAPPDATA "LauncherDIY-herramientas\emuladores\azahar-windows-msvc-$azahar.zip"
+            if (-not (Test-Path -LiteralPath $official)) { throw "Falta el zip oficial de Azahar: $official" }
+            $emulators = @($emulators | Where-Object { $_.FullName -notlike "$($root)Emuladores/Azahar/*" })
+            $new = [IO.Compression.ZipFile]::OpenRead($official)
+            $emulators += @($new.Entries | Where-Object { $_.FullName -notmatch '[\\/]$' })
+        }
         foreach ($entry in $emulators) {
             $memory = New-Object IO.MemoryStream
             $stream = $entry.Open()
             try { $stream.CopyTo($memory) } finally { $stream.Dispose() }
-            Add-Bytes $entry.FullName.Substring($root.Length) $memory.ToArray() $entry.LastWriteTime
+            # El zip oficial de Azahar separa las carpetas con barras de Windows.
+            $name = $entry.FullName.Replace('\', '/')
+            $name = if ($name.StartsWith($root)) { $name.Substring($root.Length) } else { "Emuladores/Azahar/$name" }
+            Add-Bytes $name $memory.ToArray() $entry.LastWriteTime
         }
-    } finally { $before.Dispose(); $zip.Dispose() }
+    } finally { $before.Dispose(); if ($new) { $new.Dispose() }; $zip.Dispose() }
     if (Test-Path -LiteralPath $target) { [IO.File]::Delete($target) }
     [IO.File]::Move($pending, $target)
 } finally {

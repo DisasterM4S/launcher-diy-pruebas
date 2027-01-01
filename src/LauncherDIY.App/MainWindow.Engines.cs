@@ -22,6 +22,7 @@ public partial class MainWindow
         EngineStatus.Foreground = engine.Ready ? new SolidColorBrush(Color.FromRgb(0xE2, 0xE7, 0xF4)) : (Brush)FindResource("WarningBrush");
         ConfigureButton.IsEnabled = !initialLoad.IsReadOnly;
         RefreshUpdateIndicator();
+        RefreshSteps();
     }
 
     // The emulator of each console, for the settings page.

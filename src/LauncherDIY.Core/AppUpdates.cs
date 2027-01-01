@@ -151,6 +151,9 @@ public static class AppUpdates
         {
             await FetchAsync(new(release.Zip, release.Size, release.Checksum, release.Digest), zipPath, progress, cancellation).ConfigureAwait(false);
             await Task.Run(() => ZipFile.ExtractToDirectory(zipPath, unpacked), cancellation).ConfigureAwait(false);
+            // The emulators that are already here stay as they are: with their settings, and maybe the saves inside.
+            foreach (var mine in Directory.Exists(Path.Combine(programFolder, "Emuladores")) ? Directory.GetDirectories(Path.Combine(programFolder, "Emuladores")) : [])
+                if (Path.Combine(program, "Emuladores", Path.GetFileName(mine)) is var extra && Directory.Exists(extra)) Directory.Delete(extra, recursive: true);
         }
         File.Delete(zipPath);
         if (!File.Exists(Path.Combine(program, "Launcher DIY.exe")))

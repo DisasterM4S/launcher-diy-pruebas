@@ -13,6 +13,9 @@ public static class AzaharSaves
     // It keeps the name of before: it tells whose is the save that is in Azahar.
     private const string OwnerFile = "emuladordiy-partida.txt";
 
+    // Beside the store of the saves. They are big, so the safety copies do not take them.
+    internal const string StatesFolder = "Estados 3DS";
+
     public enum Outcome { Unchanged, Restored, Fresh }
 
     public static Outcome Prepare(string executable, string romPath, string storeRoot, bool skipIfRunning = true)
@@ -61,6 +64,12 @@ public static class AzaharSaves
             MoveDirectory(stored, data);
             outcome = Outcome.Restored;
         }
+
+        // The saved states go with it: in another variant they would bring back the game they were made in.
+        var states = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(storeRoot))!, StatesFolder);
+        if (!string.IsNullOrEmpty(owner)) MoveStates(SavedStates.OfAzahar(executable, titleId), Path.Combine(states, owner));
+        if (Directory.Exists(Path.Combine(states, key)))
+            MoveStates(Directory.GetFiles(Path.Combine(states, key), "*.cst"), Path.Combine(new AzaharConfig(executable).UserDirectory, "states"));
 
         Directory.CreateDirectory(titleDir);
         WriteOwner(ownerPath, key, romPath);
@@ -147,6 +156,31 @@ public static class AzaharSaves
         if (!File.Exists(owner) || File.ReadLines(owner).FirstOrDefault()?.Trim() != oldKey) return false;
         WriteOwner(owner, Key(romPath), romPath);
         return true;
+    }
+
+    // Whose is the save that Azahar has now for this game. Null when nobody has noted it.
+    public static (string Key, string? Rom)? OwnerOf(string executable, string romPath)
+    {
+        if (ReadTitleId(romPath) is not { } titleId || Path.Combine(TitleDirectory(executable, titleId), OwnerFile) is var file && !File.Exists(file)) return null;
+        var lines = File.ReadAllLines(file);
+        return lines.FirstOrDefault()?.Trim() is { Length: > 0 } key ? (key, lines.Length > 1 ? lines[1].Trim() : null) : null;
+    }
+
+    // Without them the game can be played all the same.
+    private static void MoveStates(IReadOnlyList<string> states, string folder)
+    {
+        foreach (var state in states)
+        {
+            try
+            {
+                Directory.CreateDirectory(folder);
+                File.Move(state, Path.Combine(folder, Path.GetFileName(state)), overwrite: true);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                System.Diagnostics.Trace.TraceWarning(error.Message);
+            }
+        }
     }
 
     private static DateTime LastWrite(string directory) =>

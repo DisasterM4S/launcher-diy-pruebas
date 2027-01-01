@@ -111,6 +111,8 @@ public sealed class SaveReminderWindow : Window
 
     public static void ShowNotice(string title, string words) => Show("Aviso del Nuzlocke", title, words, 8);
 
+    public static void ShowWarning(string name, string title, string words, int seconds) => Show(name, title, words, seconds);
+
     private static void Show(string name, string title, string words, int seconds)
     {
         current?.Close();
