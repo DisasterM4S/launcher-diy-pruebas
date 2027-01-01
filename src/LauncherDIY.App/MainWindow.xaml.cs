@@ -59,6 +59,7 @@ public partial class MainWindow : Window
         StartDrop();
         StartCards();
         StartProfile();
+        StartBackground();
         Activated += (_, _) =>
         {
             RefreshAvailability();
@@ -99,6 +100,7 @@ public partial class MainWindow : Window
     {
         (PageHost.Content as EvolutionPage)?.Cancel();
         (PageHost.Content as RunPage)?.Cancel();
+        StopBackground();
         // The game that waits for the player goes on without the app.
         GameBreak.Drop();
         showdownCancellation.Cancel();
@@ -118,6 +120,13 @@ public partial class MainWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
+        if (!e.Cancel && StaysForGame)
+        {
+            e.Cancel = true;
+            // A window cannot be hidden while it is closing.
+            Dispatcher.BeginInvoke(GoBackground);
+            return;
+        }
         if (!e.Cancel && !flushed && activeRandomization is null && !initialLoad.IsReadOnly && profile.Active && !((App)Application.Current).OpenAgain)
         {
             e.Cancel = true;

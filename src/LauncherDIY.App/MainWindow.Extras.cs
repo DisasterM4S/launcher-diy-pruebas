@@ -260,7 +260,7 @@ public partial class MainWindow
     // Closed with the controller, the app comes back to the front to go on with it. The sofa already comes back by itself.
     private async Task LeaveWithPad(int processId, string emulator, CancellationToken cancellation)
     {
-        if (!await GameExit.WatchAsync(processId, emulator, cancellation) || sofa is not null) return;
+        if (!await GameExit.WatchAsync(processId, emulator, cancellation) || sofa is not null || InBackground) return;
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
     }
@@ -271,11 +271,16 @@ public partial class MainWindow
     // After a game closes: a League just won goes to the hall.
     private async Task WaitForEnd(int processId, GameRow row, Platform platform, string? executable, CancellationToken cancellation)
     {
-        await FollowToEnd(processId, row, platform, executable, cancellation);
-        // Its time is noted a moment later.
-        try { await Task.Delay(TimeSpan.FromSeconds(3.5), cancellation); }
-        catch (OperationCanceledException) { return; }
-        await CountCards(loud: true, before: StatusText.Text != saidAtEnd ? StatusText.Text : null);
+        endings++;
+        try
+        {
+            await FollowToEnd(processId, row, platform, executable, cancellation);
+            // Its time is noted a moment later.
+            await Task.Delay(TimeSpan.FromSeconds(3.5), cancellation);
+            await CountCards(loud: true, before: StatusText.Text != saidAtEnd ? StatusText.Text : null);
+        }
+        catch (OperationCanceledException) { }
+        finally { endings--; }
     }
 
     private async Task FollowToEnd(int processId, GameRow row, Platform platform, string? executable, CancellationToken cancellation)

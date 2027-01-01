@@ -51,8 +51,16 @@ CON EL MANDO
   en el de PlayStation): el juego se queda en pausa y Launcher DIY se abre delante, para mirar cuándo evoluciona
   cada uno y qué aprende, qué Ball lanzar, qué rutas te quedan por capturar, qué tienes en las cajas o cómo va tu
   partida. El mismo botón, o B, vuelve al juego donde lo dejaste.
-  Funciona con cualquier juego que abras con "Jugar", mientras Launcher DIY siga abierto. Se quita en Ajustes.
+  Funciona con cualquier juego que abras con "Jugar", mientras Launcher DIY siga en marcha. Se quita en Ajustes.
 - Select y Start a la vez, unos tres segundos, cierran el juego. Guarda antes.
+
+MIENTRAS JUEGAS, LAUNCHER DIY SIGUE EN MARCHA
+- El Nuzlocke asistido, los Viales, la ruleta, las copias de la partida, el menú de Select, el tiempo de juego y el
+  envío a tu otro PC necesitan que Launcher DIY esté en marcha mientras juegas.
+- Puedes minimizarlo o cerrar su ventana: si hay un juego abierto, se queda junto al reloj (quizá dentro de la
+  flecha de iconos ocultos) y se cierra solo cuando terminas de jugar.
+- Para volver a verlo, pulsa ese icono o abre Launcher DIY otra vez. Con el botón derecho > "Cerrar del todo" se
+  cierra de verdad, y todo lo de arriba deja de funcionar hasta que vuelvas a abrir el juego con "Jugar".
 
 RANDOMIZAR UN POKÉMON
 1. Elige el juego y pulsa "Randomizar". Funciona con los juegos principales de Game Boy a Nintendo 3DS.

@@ -306,7 +306,7 @@ public partial class MainWindow
             await process.WaitForExitAsync(cancellation);
         }
         catch (Exception error) when (error is ArgumentException or OperationCanceledException or InvalidOperationException) { }
-        if (cancellation.IsCancellationRequested || sofa is not { } page) return;
+        if (cancellation.IsCancellationRequested || InBackground || sofa is not { } page) return;
         var seconds = (DateTime.Now - started).TotalSeconds;
         // What is noted while playing does not count the time the computer slept, and is noted every minute.
         if (playTime.Sessions.Where(session => session.Juego == row.Entry.Id && session.Inicio >= started.AddSeconds(-5)).Select(session => session.Segundos).LastOrDefault() is > 0 and var noted) seconds = Math.Min(seconds, noted + 65);

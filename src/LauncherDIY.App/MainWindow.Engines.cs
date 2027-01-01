@@ -96,6 +96,7 @@ public partial class MainWindow
             var program = await AppUpdates.DownloadAsync(release, CurrentVersion, AppContext.BaseDirectory, AppFolders.Root, progress, updateCancellation.Token);
             AppUpdateButton.Content = "Instalando…";
             AppUpdates.Install(program, AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar), Environment.ProcessId);
+            leaving = true;
             Application.Current.Shutdown();
         }
         catch (Exception error) when (error is not OperationCanceledException)

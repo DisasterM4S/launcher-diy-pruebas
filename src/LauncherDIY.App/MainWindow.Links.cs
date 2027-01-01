@@ -36,6 +36,12 @@ public partial class MainWindow
 
     private nint Listen(nint window, int message, nint first, nint second, ref bool handled)
     {
+        if (message == Shortcuts.Back)
+        {
+            handled = true;
+            Dispatcher.BeginInvoke(ComeBack);
+            return 0;
+        }
         if (Shortcuts.Asked(message, second) is not { } game) return 0;
         handled = true;
         wanted = game;

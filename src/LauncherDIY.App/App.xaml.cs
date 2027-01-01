@@ -77,9 +77,15 @@ public partial class App : Application
         {
             using (other)
             {
-                if (other.Id == mine.Id || other.MainWindowHandle == IntPtr.Zero) continue;
+                if (other.Id == mine.Id) continue;
                 // Another copy of the app can be open with its own library.
                 if (Shortcuts.Window(other.Id, key) is var window && window == 0) continue;
+                // Beside the clock while a game is open.
+                if (Shortcuts.BringBack(window, other.Id))
+                {
+                    if (game is { } asked) Shortcuts.Ask(window, asked);
+                    return true;
+                }
                 if (IsIconic(window)) ShowWindow(window, 9); // SW_RESTORE
                 // Or the one it has over it, waiting for an answer.
                 var shown = SetForegroundWindow(GetLastActivePopup(window));

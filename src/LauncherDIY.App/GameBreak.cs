@@ -135,9 +135,10 @@ internal static class GameBreak
     }
 
     // From the small window to the whole app, with the game still waiting.
-    public static void OpenLibrary(Window main)
+    public static void OpenLibrary(MainWindow main)
     {
         if (waiting is not { Leaving: false } one) return;
+        main.ComeBack();
         if (main.WindowState == WindowState.Minimized) main.WindowState = WindowState.Normal;
         main.Activate();
         one.Window.Leave();

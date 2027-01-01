@@ -142,6 +142,18 @@ internal static class Shortcuts
         return found;
     }
 
+    // What a window that is hidden beside the clock understands as «come back».
+    public static readonly int Back = RegisterWindowMessage("LauncherDIY.Volver");
+
+    // False when it was not hidden.
+    public static bool BringBack(nint window, int process)
+    {
+        if (IsWindowVisible(window)) return false;
+        // This copy has just been opened by the player, and can let the other one go to the front.
+        AllowSetForegroundWindow(process);
+        return PostMessage(window, Back, 0, 0);
+    }
+
     public static void Ask(nint window, Guid game)
     {
         var bytes = game.ToByteArray();
@@ -200,6 +212,18 @@ internal static class Shortcuts
 
     [DllImport("user32.dll")]
     private static extern bool IsWindowEnabled(nint window);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(nint window);
+
+    [DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(int process);
+
+    [DllImport("user32.dll", EntryPoint = "PostMessageW")]
+    private static extern bool PostMessage(nint window, int message, nint first, nint second);
+
+    [DllImport("user32.dll", EntryPoint = "RegisterWindowMessageW", CharSet = CharSet.Unicode)]
+    private static extern int RegisterWindowMessage(string name);
 
     [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
     private class ShellLink;
