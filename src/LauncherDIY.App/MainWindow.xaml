@@ -610,6 +610,10 @@
                             <Button x:Name="CourierButton" Click="OpenCourier" HorizontalAlignment="Center" Margin="0,6,0,0" Visibility="Collapsed" />
                             <TextBlock x:Name="DetailsVariant" FontSize="12" Foreground="{DynamicResource TextBrush}" TextAlignment="Center" TextWrapping="Wrap"
                                        TextTrimming="CharacterEllipsis" MaxHeight="50" Margin="0,6,0,0" Visibility="Collapsed" />
+                            <TextBlock x:Name="RpcNotice" FontSize="12" Foreground="{DynamicResource WarningBrush}" TextAlignment="Center" TextWrapping="Wrap"
+                                       Margin="0,8,0,0" Visibility="Collapsed" />
+                            <Button x:Name="RpcButton" Click="TurnOnRpc" Content="Activar" HorizontalAlignment="Center" Margin="0,6,0,0" Visibility="Collapsed"
+                                    ToolTip="Deja que Launcher DIY siga la partida mientras juegas. Estas opciones lo necesitan." />
                             <StackPanel x:Name="DetailsActions" Margin="0,12,0,0" />
                             <StackPanel x:Name="DetailsRun" Margin="0,8,0,0" Visibility="Collapsed">
                                 <Grid>

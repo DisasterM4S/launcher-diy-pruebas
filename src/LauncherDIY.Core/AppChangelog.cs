@@ -17,6 +17,11 @@ public static class AppChangelog
 
     public static IReadOnlyList<Entry> Entries { get; } =
     [
+        V("0.3.124",
+            New("Azahar se prepara solo antes de tu primer randomizado: el Nuzlocke asistido, los Viales, la ruleta y lo demás funcionan desde la primera vez, sin tener que cerrarlo y volver a abrir el juego."),
+            New("Si un juego va a abrirse con opciones apagadas en Azahar, su ficha dice cuáles y tiene un botón «Activar». También te avisa al jugar."),
+            New("Al añadir un juego de 3DS cifrado, Launcher DIY te lo dice en ese momento, en vez de fallar al abrirlo."),
+            Fixed("Si pulsabas Jugar con Azahar ya abierto en otro juego de 3DS, los dos podían usar la misma partida. Ahora te pide cerrarlo antes.")),
         V("0.3.123",
             Fixed("Mando: con Launcher DIY oculto o detrás de otra ventana, a veces los botones del juego también le llegaban a él. Por ejemplo, Select podía sacarte del modo sofá."),
             Fixed("Si ganabas la Liga con Launcher DIY junto al reloj, la celebración podía perderse. Ahora vuelve a la pantalla para enseñártela.")),

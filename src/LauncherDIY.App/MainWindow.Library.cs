@@ -99,8 +99,17 @@ public partial class MainWindow
         SelectGame(shown.Games[^1]);
         RefreshGames(shown.Games[^1].Id);
         var repeated = found.Count - total;
+        var newest = added.Where(group => group.Platform.Id == "3ds").SelectMany(group => group.Games).ToList();
+        var encrypted = await Task.Run(() => newest.Where(game => AzaharRom.Encrypted(game.FilePath)).Select(game => GameRow.Title(game)).ToList());
+        var closed = encrypted.Count switch
+        {
+            0 => "",
+            1 when total == 1 => " " + EncryptedText,
+            1 => $" «{encrypted[0]}» está cifrado y Azahar no puede abrirlo. Hace falta una copia descifrada de tu cartucho.",
+            _ => $" {encrypted.Count} están cifrados y Azahar no puede abrirlos: {string.Join(", ", encrypted.Take(3).Select(name => $"«{name}»"))}{(encrypted.Count > 3 ? "…" : "")}. Hacen falta copias descifradas de tus cartuchos.",
+        };
         ShowStatus($"{(total == 1 ? "Se añadió 1 juego" : $"Se añadieron {total} juegos")}{(added.Count > 1 ? $" en {added.Count} consolas" : current?.Id == shown.Platform.Id ? "" : $" en {shown.Platform.Name}")}." +
-            (repeated > 0 ? $" {(repeated == 1 ? "Otro ya estaba" : $"Otros {repeated} ya estaban")} en la biblioteca." : ""));
+            (repeated > 0 ? $" {(repeated == 1 ? "Otro ya estaba" : $"Otros {repeated} ya estaban")} en la biblioteca." : "") + closed, closed.Length > 0);
         return added;
     }
 

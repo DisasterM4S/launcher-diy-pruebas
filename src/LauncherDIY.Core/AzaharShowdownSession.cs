@@ -171,7 +171,7 @@ public static partial class AzaharShowdownSession
                 {
                     if (!quiet && !setupMessage && started.Elapsed > TimeSpan.FromSeconds(10))
                     {
-                        status.Report("Activa «Enable RPC server» en Azahar y abre la variante desde Launcher DIY.");
+                        status.Report("Azahar no deja seguir la partida, así que faltan opciones de este randomizado. Ciérralo y pulsa «Activar» en la ficha del juego.");
                         setupMessage = true;
                     }
                     continue;

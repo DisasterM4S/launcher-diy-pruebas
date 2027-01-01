@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>Launcher DIY</AssemblyName>
     <RootNamespace>LauncherDIY.App</RootNamespace>
-    <Version>0.3.123</Version>
+    <Version>0.3.124</Version>
     <ApplicationIcon>Assets/Mascota.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

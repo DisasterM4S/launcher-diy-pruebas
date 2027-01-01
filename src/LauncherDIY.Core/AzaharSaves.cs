@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -18,7 +17,7 @@ public static class AzaharSaves
 
     public static Outcome Prepare(string executable, string romPath, string storeRoot, bool skipIfRunning = true)
     {
-        if (skipIfRunning && Process.GetProcessesByName("azahar").Length > 0)
+        if (skipIfRunning && AzaharRpc.IsOpen())
             return Outcome.Unchanged;
         if (ReadTitleId(romPath) is not { } titleId)
             return Outcome.Unchanged;

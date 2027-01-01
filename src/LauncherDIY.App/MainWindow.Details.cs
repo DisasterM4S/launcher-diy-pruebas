@@ -145,6 +145,7 @@ public partial class MainWindow
         ShowFavorite(row);
         ShowVariant(row);
         ShowShared();
+        ShowRpc(row);
         var hours = playTime.Total(row.Entry.Id);
         DetailsPlayed.Text = LastPlayedText(row.Entry.Id) + (hours >= 60 ? $" · {AzaharRun.Duration(hours)} en la app" : "");
         DetailsPlayed.Visibility = DetailsPlayed.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -220,6 +221,18 @@ public partial class MainWindow
         }
         DetailsHint.Text = !row.Exists || look is null || progress is not null ? "" : "Cuando guardes dentro del juego, aquí verás tu equipo, tus medallas y las horas jugadas.";
         DetailsHint.Visibility = DetailsHint.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // What would spoil the game and can be known before playing.
+    private async void ShowRpc(GameRow row)
+    {
+        RpcNotice.Visibility = RpcButton.Visibility = Visibility.Collapsed;
+        if (row.Entry.PlatformId != "3ds" || !row.Exists || row.Entry.SsLink || EngineOf(row.View.Platform).Executable is not { } engine || !IsAzahar(engine)) return;
+        var (encrypted, missing) = await Task.Run(() => (AzaharRom.Encrypted(row.FilePath), MissingOptions(row, engine)));
+        if (Selected?.Entry.Id != row.Entry.Id || !encrypted && missing is null) return;
+        RpcNotice.Text = encrypted ? EncryptedText : $"Apagado en Azahar: {missing}.";
+        RpcNotice.Visibility = Visibility.Visible;
+        RpcButton.Visibility = encrypted ? Visibility.Collapsed : Visibility.Visible;
     }
 
     // How a randomized copy, or a game with a patch, was made.

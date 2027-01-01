@@ -51,7 +51,9 @@ public partial class MainWindow
         var engine = EngineOf(platform);
         if (!link && !engine.Ready) return;
         var (executable, emulatorName) = link ? (SsLinkApp.Program, SsLinkApp.Name) : (engine.Executable, engine.Name);
-        if (!await HasRuntime(emulatorName, executable!) || !await AllowRpc(row, executable!)) return;
+        if (!await HasRuntime(emulatorName, executable!)) return;
+        var withAzahar = platform.Id == "3ds" && IsAzahar(executable);
+        if (withAzahar && (!await AzaharCanOpen(row) || !await AllowRpc(row, executable!))) return;
 
         // The last save of the other computer, before opening.
         launching = true;
@@ -88,8 +90,7 @@ public partial class MainWindow
             Action<int>? onStarted = null;
             bool wonderTrades = platform.Id == "3ds" && AzaharWonderTrades.HasPool(row.FilePath);
             // Every Azahar game is watched: a Permadeath variant gets its dead Pokémon's items back in the bag.
-            if (platform.Id == "3ds" &&
-                string.Equals(Path.GetFileName(executable), "azahar.exe", StringComparison.OrdinalIgnoreCase))
+            if (withAzahar)
             {
                 // Each ROM file gets its own save: a freshly generated seed must not open an older run.
                 var dataRoot = DataRoot;
@@ -175,6 +176,7 @@ public partial class MainWindow
 
             var message = result.Issue switch
             {
+                LaunchIssue.None when MissingOptions(row, executable) is { } missing => $"«{row.Name}» se ha abierto en {emulatorName}, pero sin: {missing}. Para tenerlo, cierra Azahar y pulsa «Activar» en la ficha del juego.",
                 LaunchIssue.None => $"«{row.Name}» se ha abierto en {emulatorName}.",
                 LaunchIssue.EndedNormally => $"{emulatorName} se ha cerrado enseguida. Comprueba si el juego está en otra ventana.",
                 LaunchIssue.EmulatorMissing when link => "SS Link ya no está donde estaba. Instálalo otra vez desde su página.",
@@ -190,7 +192,7 @@ public partial class MainWindow
                 onStarted is null && (platform.Id == "ds" ? !MelonSession.Supported(executable!) && MelonSession.Needed(row.FilePath, row.Entry.ExportShowdown)
                     : row.Entry.ExportShowdown || row.Entry.NuzlockeAssist || row.Entry.BothBikes || wonderTrades))
                 message = platform.Id == "ds" ? "La ruleta, las cartas, el equipo rotatorio y Showdown necesitan abrir la variante con melonDS." : "El seguimiento de Pokémon necesita abrir la variante con Azahar.";
-            ShowStatus(message, result.Issue is not (LaunchIssue.None or LaunchIssue.EndedNormally));
+            ShowStatus(message, result.Issue is not (LaunchIssue.None or LaunchIssue.EndedNormally) || result.Issue == LaunchIssue.None && MissingOptions(row, executable) is not null);
         }
         finally
         {
@@ -231,20 +233,87 @@ public partial class MainWindow
         return false;
     }
 
+    private static bool IsAzahar(string? executable) => string.Equals(Path.GetFileName(executable), "azahar.exe", StringComparison.OrdinalIgnoreCase);
+
+    // The options of the game that are not going to work, because Azahar does not let the app follow it. Null when they all do.
+    private static string? MissingOptions(GameRow row, string? executable) =>
+        row.Exists && !row.Entry.SsLink && row.Entry.PlatformId == "3ds" && IsAzahar(executable) && AzaharRpc.Options(row.Entry) is { Count: > 0 } options &&
+        AzaharRpc.Of(executable!) == AzaharRpc.Situation.Off ? string.Join(", ", options) : null;
+
+    // With another game in Azahar this one would use its save. And an encrypted one does not open.
+    private async Task<bool> AzaharCanOpen(GameRow row)
+    {
+        if (await Task.Run(() => AzaharRom.Encrypted(row.FilePath)))
+        {
+            ShowStatus(EncryptedText, true);
+            return false;
+        }
+        // It may be closing right now.
+        launching = true;
+        UpdateActions();
+        try
+        {
+            for (var wait = 0; AzaharRpc.IsOpen(); wait++)
+            {
+                if (wait == 12)
+                {
+                    const string question = "Azahar ya está abierto", words = "Guarda dentro del juego, cierra Azahar y pulsa Jugar otra vez. Con los dos abiertos se mezclarían las partidas.";
+                    if (sofa is { } page) await page.Choose(question, words, [new("Entendido")]);
+                    else Dialog.Tell(this, "Azahar", question, words);
+                    return false;
+                }
+                await Task.Delay(250);
+            }
+        }
+        finally
+        {
+            launching = false;
+            UpdateActions();
+        }
+        return true;
+    }
+
+    private const string EncryptedText = "Este juego está cifrado y Azahar no puede abrirlo. Hace falta una copia descifrada de tu cartucho.";
+
+    private async void TurnOnRpc(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } row || GetEngineExecutable(Current.Platform) is not { } azahar) return;
+        if (await TurnOnRpc(azahar, "Azahar está abierto. Ciérralo y pulsa «Activar» otra vez.")) ShowStatus("Activado. Al jugar funcionarán todas las opciones de este randomizado.");
+        ShowRpc(row);
+    }
+
+    // False when it could not be done, and it has been told.
+    private async Task<bool> TurnOnRpc(string executable, string open)
+    {
+        if (await Task.Run(() => EmulatorUpdateCatalog.IsRunning(executable)))
+        {
+            ShowStatus(open, true);
+            return false;
+        }
+        try
+        {
+            new AzaharConfig(executable).EnableRpc();
+            return true;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            ShowStatus($"No se pudo cambiar la configuración de Azahar. {error.Message}", true);
+            return false;
+        }
+    }
+
     // Asks once to turn on what some options of the variant need. False when it is better not to open the game yet.
     // Live: for the window of the team, that has just been asked for.
     private async Task<bool> AllowRpc(GameRow row, string executable, bool live = false)
     {
-        if (rpcRefused && !live || !Path.GetFileName(executable).Equals("azahar.exe", StringComparison.OrdinalIgnoreCase) || !live && !AzaharRpc.Needed(row.Entry) && !(this.live is not null && LiveTeam.Supports(row.FilePath))) return true;
+        if (rpcRefused && !live || !IsAzahar(executable) || !live && !AzaharRpc.Needed(row.Entry) && !(this.live is not null && LiveTeam.Supports(row.FilePath))) return true;
         var situation = AzaharRpc.Of(executable);
         if (situation == AzaharRpc.Situation.Ready) return true;
+        var open = live ? "Azahar está abierto. Ciérralo y elige «Equipo en directo» otra vez." : "Azahar está abierto. Ciérralo y pulsa Jugar otra vez.";
+        // Before its first start there is no choice of the player to respect: it starts already prepared.
         if (situation == AzaharRpc.Situation.NeverOpened)
         {
-            if (live) return true;
-            const string first = "Es la primera vez que se abre Azahar";
-            const string then = "Se abre ahora para que cree su configuración. Después ciérralo y pulsa Jugar otra vez: así funcionarán todas las opciones de este randomizado.";
-            if (sofa is { } place) await place.Choose(first, then, [new("Entendido")]);
-            else Dialog.Tell(this, "Azahar", first, then);
+            await TurnOnRpc(executable, open);
             return true;
         }
         var question = live ? "¿Activar en Azahar lo que necesita el equipo en directo?" : "¿Activar en Azahar lo que necesita este randomizado?";
@@ -256,20 +325,9 @@ public partial class MainWindow
             rpcRefused = true;
             return true;
         }
-        if (EmulatorUpdateCatalog.IsRunning(executable))
-        {
-            ShowStatus(live ? "Azahar está abierto. Ciérralo y elige «Equipo en directo» otra vez." : "Azahar está abierto. Ciérralo y pulsa Jugar otra vez.", true);
-            return false;
-        }
-        try
-        {
-            new AzaharConfig(executable).EnableRpc();
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            ShowStatus($"No se pudo cambiar la configuración de Azahar. {error.Message}", true);
-            rpcRefused = true;
-        }
+        if (await TurnOnRpc(executable, open)) return true;
+        if (EmulatorUpdateCatalog.IsRunning(executable)) return false;
+        rpcRefused = true;
         return true;
     }
 }

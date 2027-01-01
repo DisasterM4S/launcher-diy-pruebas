@@ -41,21 +41,22 @@ public sealed class AzaharConfig(string executable)
     public bool? RpcEnabled => ReadLines() is { Length: > 0 } lines ? Value(lines, RpcSetting) == "true" : null;
 
     // Azahar must be closed: it writes its settings again when it closes. Everything else in the file is left as it was.
+    // Before its first start there is no file: Azahar takes this one and fills in the rest.
     public void EnableRpc()
     {
         var lines = ReadLines().ToList();
-        if (lines.Count == 0) throw new FileNotFoundException("Azahar todavía no ha creado su configuración.", FilePath);
         // Azahar ignores a value marked as "default", so both lines go together.
         lines.RemoveAll(line => line.StartsWith(RpcSetting + "=", StringComparison.Ordinal) ||
             line.StartsWith(RpcSetting + @"\default=", StringComparison.Ordinal));
         var section = lines.FindIndex(line => line.Trim() == "[Debugging]");
         if (section < 0)
         {
-            if (lines[^1].Length > 0) lines.Add("");
+            if (lines.Count > 0 && lines[^1].Length > 0) lines.Add("");
             lines.Add("[Debugging]");
             section = lines.Count - 1;
         }
         lines.InsertRange(section + 1, [RpcSetting + @"\default=false", RpcSetting + "=true"]);
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
         var pending = FilePath + ".launcher-diy";
         File.WriteAllLines(pending, lines, new UTF8Encoding(false));
         File.Move(pending, FilePath, overwrite: true);

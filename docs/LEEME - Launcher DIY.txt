@@ -7,7 +7,7 @@ QUÉ NECESITAS
 - Para Nintendo 3DS (Azahar) y Wii (Dolphin), Visual C++ de Microsoft. Muchos PC ya lo tienen. Si falta, Launcher DIY
   te avisa al abrir el juego. Es gratis: https://aka.ms/vc14/vc_redist.x64.exe
 - Tus propios juegos. No viene ninguno en el zip y cada uno debe usar los suyos.
-  Los de Nintendo 3DS tienen que estar descifrados.
+  Los de Nintendo 3DS tienen que estar descifrados. Si añades uno cifrado, Launcher DIY te avisa.
 
 INSTALACIÓN
 1. Descomprime el zip en una carpeta normal, por ejemplo C:\Juegos\Launcher DIY.
@@ -76,7 +76,8 @@ RANDOMIZAR UN POKÉMON
 
 JUGAR UN RANDOMIZADO DE RUBÍ OMEGA O POKÉMON Y
 - Ábrelo SIEMPRE con "Jugar" desde Launcher DIY, no directamente desde Azahar.
-- La primera vez, Launcher DIY te pregunta si activa en Azahar lo que necesitan estas opciones. Di que sí.
+- Launcher DIY prepara Azahar la primera vez. Si ya lo usabas, te pregunta si activa lo que necesitan estas opciones: di que
+  sí. Si dijiste que no, pulsa «Activar» en la ficha del juego.
   Si prefieres hacerlo a mano: en Azahar, Emulation > Configure... > Debug > "Enable RPC server".
 - Junto al juego se guardan archivos como "... - Nuzlocke.json" o "... - Prodigiosos.json". No los borres.
 
@@ -182,8 +183,8 @@ CRÉDITOS
 PROBLEMAS FRECUENTES
 - Falta MSVCP140.dll, VCRUNTIME140.dll o una parecida al abrir un emulador: instala Visual C++ de Microsoft
   (https://aka.ms/vc14/vc_redist.x64.exe) y vuelve a abrir el juego.
-- No aparece el estado de la zona en un Nuzlocke asistido: abre el juego con "Jugar" y comprueba en Azahar
-  que "Enable RPC server" está activo (Emulation > Configure... > Debug).
+- No aparece el estado de la zona en un Nuzlocke asistido: abre el juego con "Jugar" y mira si su ficha tiene el
+  botón «Activar». También puedes comprobar en Azahar que "Enable RPC server" está activo (Emulation > Configure... > Debug).
 - "El seguimiento requiere Rubí Omega (EE. UU., rev. 2) o Pokémon Y (EE. UU.)": tu juego es de otra región o revisión.
 - Controles del juego: se cambian dentro de cada emulador. En Azahar, Emulation > Configure... > Controls.
 - Si algo falla, el detalle queda en %LOCALAPPDATA%\Launcher DIY\Registros. Es el archivo que hay que
