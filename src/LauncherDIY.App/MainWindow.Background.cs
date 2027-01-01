@@ -76,10 +76,13 @@ public partial class MainWindow
         backgroundTimer.Stop();
         tray!.Dispose();
         tray = null;
+        HoldMusic();
         Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         OverGame.Take(new WindowInteropHelper(this).Handle);
         Activate();
+        // It may have been the active one all the time, and then nothing tells that it is back.
+        if (IsActive && pendingFinale is { } won) PlayFinale(won);
     }
 
     private void OpenTrayMenu()

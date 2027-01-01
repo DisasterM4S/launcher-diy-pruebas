@@ -229,7 +229,8 @@ public partial class MainWindow
     private void PlayFinale(RunHall.Entry run)
     {
         if (finale is not null) return;
-        if (!IsActive)
+        // Hidden, Windows may still have it for the active one.
+        if (!IsActive || !IsVisible)
         {
             pendingFinale = run;
             return;

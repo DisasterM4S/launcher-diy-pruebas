@@ -215,7 +215,7 @@ public partial class MainWindow
     // The music of the sofa is not heard over a game, nor while it opens.
     private int gamesOpen;
 
-    private void HoldMusic() => Music.Held = launching || gamesOpen > 0;
+    private void HoldMusic() => Music.Held = launching || gamesOpen > 0 || InBackground;
 
     // How often, in seconds: the tests cannot wait a quarter of an hour.
     private static readonly TimeSpan SaveEvery = int.TryParse(Environment.GetEnvironmentVariable("LAUNCHER_DIY_GUARDAR"), out var seconds) ? TimeSpan.FromSeconds(seconds) : SaveWatch.Every;

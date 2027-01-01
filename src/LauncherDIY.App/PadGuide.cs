@@ -47,7 +47,8 @@ internal static class PadGuide
         away.Tick += (_, _) => { away.Stop(); if (Ours) Pad.Listen(true); };
         app.Deactivated += (_, _) => { Pad.Listen(false); letters?.Close(); away.Start(); };
         // Not inside the tick of the controller: a dialog opened from there would keep it waiting until it is closed.
-        Pad.Pressed += button => Later(() => Press(button));
+        // Two apps that want the front at once can leave this one believing that it is still active: the buttons are of the one that is really there.
+        Pad.Pressed += button => { if (Ours) Later(() => Press(button)); };
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((window, _) => { if (InUse && window is not MainWindow) Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, Settle); }));
         // What had the focus is gone.
         EventManager.RegisterClassHandler(typeof(Window), Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((window, e) => { if (InUse && e.NewFocus == window) Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, Stay); }));
@@ -75,7 +76,7 @@ internal static class PadGuide
         letters?.Close();
     }
 
-    private static Window? ActiveWindow => Application.Current.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive);
+    private static Window? ActiveWindow => Application.Current.Windows.OfType<Window>().FirstOrDefault(window => window is { IsActive: true, IsVisible: true });
 
     private static void Press(PadButton button)
     {
@@ -467,7 +468,7 @@ internal static class PadGuide
     // The right stick moves what is being read.
     private static void Scroll(double amount)
     {
-        if (ActiveWindow is not { } window || (window as MainWindow)?.PadScreen is not null || letters is not null) return;
+        if (!Ours || ActiveWindow is not { } window || (window as MainWindow)?.PadScreen is not null || letters is not null) return;
         var scope = ScopeOf(window);
         var view = ViewOf(Focused(scope)) ?? Views(scope).OrderByDescending(one => one.ActualHeight * one.ActualWidth).FirstOrDefault();
         if (view is null) return;

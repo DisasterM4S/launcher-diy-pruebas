@@ -17,6 +17,9 @@ public static class AppChangelog
 
     public static IReadOnlyList<Entry> Entries { get; } =
     [
+        V("0.3.123",
+            Fixed("Mando: con Launcher DIY oculto o detrás de otra ventana, a veces los botones del juego también le llegaban a él. Por ejemplo, Select podía sacarte del modo sofá."),
+            Fixed("Si ganabas la Liga con Launcher DIY junto al reloj, la celebración podía perderse. Ahora vuelve a la pantalla para enseñártela.")),
         V("0.3.122",
             New("Si cierras Launcher DIY con un juego abierto, sigue en marcha junto al reloj para que no se paren el Nuzlocke, las copias de la partida, el menú de Select ni lo demás. Se cierra solo cuando terminas de jugar. Para verlo antes, pulsa su icono o ábrelo otra vez; con el botón derecho puedes cerrarlo del todo.")),
         V("0.3.121",
