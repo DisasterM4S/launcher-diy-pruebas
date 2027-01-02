@@ -125,8 +125,8 @@ public static partial class GameArchive
         }
     }
 
-    // The same that a whole folder would bring.
-    public static bool IsGame(string name) => PlatformCatalog.All.Any(platform => platform.Accepts(name)) && !LibraryImport.IsLoosePiece(name) && !LibraryImport.IsUpdate(name);
+    // The same that a whole folder would bring. Of a PC game, the file of its scripts is the sign that it is one.
+    public static bool IsGame(string name) => name[(name.LastIndexOfAny(['/', '\\']) + 1)..].ToLowerInvariant() is "scripts.rxdata" or "game.rgssad" || PlatformCatalog.All.Any(platform => platform.Accepts(name)) && !LibraryImport.IsLoosePiece(name) && !LibraryImport.IsUpdate(name);
 
     private static (string Part, string Place) Room(string archive, string instead)
     {

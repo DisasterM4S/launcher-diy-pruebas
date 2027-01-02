@@ -20,6 +20,7 @@ public sealed record EmulatorStatus(Platform Platform, EmulatorStatus.Kind State
 
     public static EmulatorStatus Of(Platform platform, string? configured, string applicationDirectory)
     {
+        if (platform.RunsAlone) return new(platform, Kind.Ready, platform.Engine, null, null);
         if (EmulatorLauncher.ResolveExecutable(platform, configured, applicationDirectory) is not { } executable)
             return new(platform, Kind.None, platform.Engine, null, null);
         var name = EmulatorFinder.NameOf(executable) ?? Path.GetFileNameWithoutExtension(executable);

@@ -32,12 +32,12 @@ public partial class MainWindow
         FirstStepsList.Children.Clear();
         FirstStepsList.Children.Add(Step(1, "Añade tu juego", added, now: !added, () => ImportGames(this, new RoutedEventArgs())));
         // Without a game it is not known which one.
-        FirstStepsList.Children.Add(Step(2, added ? $"Prepara el emulador de {platform.Name}" : "Prepara su emulador", added && ready, now: added && !ready, !added ? null : () =>
+        FirstStepsList.Children.Add(Step(2, added && platform.RunsAlone ? "Los juegos de PC no necesitan emulador" : added ? $"Prepara el emulador de {platform.Name}" : "Prepara su emulador", added && ready, now: added && !ready, !added ? null : () =>
         {
             ShowEngineSetup(platform);
             RefreshSteps();
         }));
-        FirstStepsList.Children.Add(Step(3, "Elige el juego y pulsa Jugar o Randomizar", false, now: added && ready, null));
+        FirstStepsList.Children.Add(Step(3, platform.RunsAlone ? "Elige el juego y pulsa Jugar" : "Elige el juego y pulsa Jugar o Randomizar", false, now: added && ready, null));
     }
 
     private static FrameworkElement Step(int number, string words, bool done, bool now, Action? press)

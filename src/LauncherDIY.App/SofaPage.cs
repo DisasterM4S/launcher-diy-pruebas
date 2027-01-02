@@ -542,10 +542,10 @@ internal sealed class SofaPage : UserControl, IPadScreen
         var team = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(-10, 2, 0, 0) };
         foreach (var member in progress.Team.Take(6))
         {
-            var sprite = new Image { Source = EvolutionPage.Sprite(member.Species), Width = 96, Height = 96 };
+            var sprite = new Image { Source = PcArt.Sprite(member), Width = 96, Height = 96 };
             RenderOptions.SetBitmapScalingMode(sprite, BitmapScalingMode.HighQuality);
-            AutomationProperties.SetName(sprite, $"{member.Name}, nivel {member.Level}");
-            team.Children.Add(new StackPanel { Children = { sprite, Text($"Nv. {member.Level}", 15.5, "TextBrush", FontWeights.SemiBold, new Thickness(0, -7, 0, 0), TextAlignment.Center) } });
+            AutomationProperties.SetName(sprite, member.Label);
+            team.Children.Add(new StackPanel { Children = { sprite, Text(member.Words, 15.5, "TextBrush", FontWeights.SemiBold, new Thickness(0, -7, 0, 0), TextAlignment.Center) } });
         }
         run.Children.Add(team);
         Motion.Enter(run, 8, 240);

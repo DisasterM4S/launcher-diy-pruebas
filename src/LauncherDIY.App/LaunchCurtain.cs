@@ -28,7 +28,7 @@ internal sealed class LaunchCurtain : Grid
         var legend = new LegendBox { Look = look, Child = picture, MaxWidth = 900, MaxHeight = 540, Margin = new Thickness(30, 30, 30, 0),
             RenderTransform = grow, RenderTransformOrigin = new Point(0.5, 0.7) };
         var name = new TextBlock { Text = game.Name, FontSize = 34, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        var note = new TextBlock { Text = $"Abriendo en {emulator}…", FontSize = 15, Foreground = new SolidColorBrush(Color.FromArgb(0xD0, 255, 255, 255)), TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 5, 0, 0) };
+        var note = new TextBlock { Text = game.View.Platform.RunsAlone ? "Abriendo…" : $"Abriendo en {emulator}…", FontSize = 15, Foreground = new SolidColorBrush(Color.FromArgb(0xD0, 255, 255, 255)), TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 5, 0, 0) };
         var words = new StackPanel { Margin = new Thickness(24, 8, 24, 44) };
         words.Children.Add(name);
         words.Children.Add(note);

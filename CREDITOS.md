@@ -23,7 +23,7 @@ Los textos completos están en la carpeta de licencias (`docs/licencias` en el r
 
 ## Imágenes, sonidos y documentación
 
-- Sprites de Pokémon: recopilados por [PokeAPI](https://github.com/PokeAPI/sprites).
+- Sprites e ilustraciones de Pokémon: recopilados por [PokeAPI](https://github.com/PokeAPI/sprites).
 - Gritos de Pokémon: [Pokémon Showdown](https://pokemonshowdown.com).
 - Carátulas, que se buscan por internet: [Libretro Thumbnails](https://github.com/libretro-thumbnails) y [LaunchBox Games Database](https://gamesdb.launchbox-app.com).
 - Investigación de los juegos: [pret/pokeplatinum](https://github.com/pret/pokeplatinum), [pokebw2](https://github.com/fuddlesworth/pokebw2), [pk3DS](https://github.com/kwsch/pk3DS) y [Bulbapedia](https://bulbapedia.bulbagarden.net).

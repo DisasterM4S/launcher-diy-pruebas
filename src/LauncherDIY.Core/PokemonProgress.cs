@@ -6,7 +6,13 @@ namespace LauncherDIY.Core;
 // What the card of a game shows of its last in-game save: the team, the badges and the time played.
 public sealed record PokemonProgress(IReadOnlyList<PokemonProgress.Member> Team, int BadgeFlags, int BadgeSlots, double Seconds, int Deaths)
 {
-    public sealed record Member(int Species, string Name, int Level);
+    public sealed record Member(int Species, string Name, int Level, string? Icon = null, string? Key = null)
+    {
+        // Icon: the picture of the game itself, when it has species of its own. Level 0: it is not known.
+        // Key: how the game calls the species, in those that do not number them (Species 0).
+        public string Words => Level > 0 ? $"Nv. {Level}" : "";
+        public string Label => Level > 0 ? $"{Name}, nivel {Level}" : Name;
+    }
 
     private const int LargestSave = 0x100000;
 

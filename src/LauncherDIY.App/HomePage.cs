@@ -306,7 +306,7 @@ internal sealed class HomePage : UserControl
         PlayLast = play;
         play.Click += (_, _) => PlayRequested?.Invoke(last);
         actions.Children.Add(play);
-        if (look is not null)
+        if (look is not null || last.HasPcRun)
         {
             var more = new Button { Content = "_Mi partida", MinHeight = 42, Background = Glass(0x2B), BorderThickness = new Thickness(0), Margin = new Thickness(0, 6, 9, 0) };
             more.Click += (_, _) => RunRequested?.Invoke(last);

@@ -289,7 +289,7 @@ public partial class MainWindow : Window
         ImportButton.IsEnabled = !initialLoad.IsReadOnly;
         GameActions.Visibility = MoreButton.Visibility = row is null ? Visibility.Collapsed : Visibility.Visible;
         LocateButton.Visibility = row?.Exists == false && !initialLoad.IsReadOnly ? Visibility.Visible : Visibility.Collapsed;
-        RunButton.Visibility = row is { Exists: true, Game: not null }
+        RunButton.Visibility = row is { Exists: true, Game: not null } or { HasPcRun: true }
             ? Visibility.Visible : Visibility.Collapsed;
         EvolutionButton.Visibility = row is not null && HasEvolutions(row, platform) ? Visibility.Visible : Visibility.Collapsed;
         ShowShared();
@@ -300,8 +300,32 @@ public partial class MainWindow : Window
         if (Selected is { Exists: true } row) OpenRun(row, Current.Platform, Here);
     }
 
+    // Of a game of PC, which is another page.
+    private void OpenPcRun(GameRow row, Host host)
+    {
+        var accent = ((SolidColorBrush)row.Accent).Color;
+        var page = new PcRunPage(row.FilePath, row.Name, new PcSaveCopies(row.FilePath, DataRoot), RunCard.Pieces(), accent, host.Window, initialLoad.IsReadOnly);
+        page.BackRequested += host.Leave;
+        page.PlayRequested += async () =>
+        {
+            if (host.Window != this)
+            {
+                GameBreak.Return();
+                return;
+            }
+            HidePage();
+            await LaunchSelected();
+        };
+        host.Show(page, PageColor);
+    }
+
     private void OpenRun(GameRow row, Platform platform, Host host)
     {
+        if (row.HasPcRun)
+        {
+            OpenPcRun(row, host);
+            return;
+        }
         var page = new RunPage(NewEngine(), platform, row.FilePath, row.Name, EmulatorOf(row.Entry),
             Path.Combine(DataRoot, "Partidas 3DS"), Path.Combine(DataRoot, CopiesFolder), hall);
         page.FinaleRequested += PlayFinale;

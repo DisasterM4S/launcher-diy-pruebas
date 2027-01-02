@@ -8,7 +8,7 @@ namespace LauncherDIY.Core;
 public static class SafetyCopy
 {
     // Clave: that of AzaharSaves.Key in the computer of the copy. Null when the game was not there.
-    public sealed record SavedGame(Guid Id, string PlatformId, string FilePath, string Name, long Size, string? Clave);
+    public sealed record SavedGame(Guid Id, string PlatformId, string FilePath, string Name, long Size, string? Clave, string? Titulo = null);
 
     public sealed record Manifest(int Version, DateTime Fecha, string App, IReadOnlyList<SavedGame> Juegos);
 
@@ -42,7 +42,7 @@ public static class SafetyCopy
                 continue;
             }
             var key = AzaharSaves.Key(game.FilePath);
-            games.Add(new(game.Id, game.PlatformId, game.FilePath, game.Name, new FileInfo(game.FilePath).Length, key));
+            games.Add(new(game.Id, game.PlatformId, game.FilePath, game.Name, new FileInfo(game.FilePath).Length, key, game.PlatformId == PcGame.PlatformId ? PcGame.RawTitle(game.FilePath) : null));
             var root = $"juegos/{game.Id}/";
             if (game.PlatformId == "3ds") ownSaves.Add(Path.Combine(store, key, "data"));
             files.AddRange(PartsOf(game.PlatformId, game.FilePath, emulatorOf(game.PlatformId), store).Select(part => (part.Source, root + part.Entry)));
@@ -92,6 +92,8 @@ public static class SafetyCopy
             else if (Directory.Exists(note))
                 foreach (var file in Directory.GetFiles(note, "*", SearchOption.AllDirectories)) yield return (file, "junto/" + file[stem.Length..].Replace('\\', '/'));
         }
+        if (platformId == PcGame.PlatformId)
+            foreach (var slot in PcGame.SaveFiles(romPath)) yield return (slot, "partida/" + Path.GetFileName(slot));
         if (PokemonSaves.AnySaveFile(PlatformCatalog.Get(platformId), romPath, emulator, store) is not { } save) yield break;
         if (platformId != "3ds")
         {
@@ -127,7 +129,7 @@ public static class SafetyCopy
         var found = new Dictionary<Guid, string>();
         var wanted = new List<SavedGame>();
         foreach (var game in copy.Juegos)
-            if (File.Exists(game.FilePath) && (game.Clave is null || new FileInfo(game.FilePath).Length == game.Size)) found[game.Id] = game.FilePath;
+            if (File.Exists(game.FilePath) && (game.Clave is null || Same(game, game.FilePath))) found[game.Id] = game.FilePath;
             else if (game.Clave is not null) wanted.Add(game);
         if (wanted.Count == 0) return found;
         var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 8 };
@@ -135,9 +137,12 @@ public static class SafetyCopy
         foreach (var folder in folders.Where(Directory.Exists))
             foreach (var file in Directory.EnumerateFiles(folder, "*", options))
                 foreach (var game in names[Path.GetFileName(file)])
-                    if (!found.ContainsKey(game.Id) && new FileInfo(file).Length == game.Size) found[game.Id] = Path.GetFullPath(file);
+                    if (!found.ContainsKey(game.Id) && Same(game, file)) found[game.Id] = Path.GetFullPath(file);
         return found;
     }
+
+    // Many PC games have the same program: what tells them apart is their title, which a newer version keeps.
+    private static bool Same(SavedGame game, string file) => game.Titulo is { } title ? PcGame.RawTitle(file) == title : new FileInfo(file).Length == game.Size;
 
     // What the copy has wins. Games, runs and hours that are only in this computer stay.
     public static Restored Restore(string file, string dataRoot, LibraryState current, IReadOnlyDictionary<Guid, string> places, Func<string, string?> emulatorOf, Action<LibraryState> save)
@@ -217,7 +222,7 @@ public static class SafetyCopy
         if (!File.Exists(info)) return false;
         var game = JsonSerializer.Deserialize<SavedGame>(File.ReadAllText(info), Json);
         // Another version of the game would not understand them.
-        if (game?.Clave is null || new FileInfo(romPath).Length != game.Size) return false;
+        if (game?.Clave is null || !Same(game, romPath)) return false;
         var key = AzaharSaves.Key(romPath);
         Rekey(dataRoot, game.Clave, key, romPath);
         var hall = Path.Combine(dataRoot, HallFile);
@@ -247,6 +252,8 @@ public static class SafetyCopy
         if (Directory.Exists(Path.Combine(notes, "Showdown")) && Directory.Exists(stem + "Showdown")) Directory.Delete(stem + "Showdown", true);
         if (Directory.Exists(notes))
             foreach (var file in Directory.GetFiles(notes, "*", SearchOption.AllDirectories)) CopyFile(file, stem + Path.GetRelativePath(notes, file));
+        if (platformId == PcGame.PlatformId && Directory.Exists(saved) && PcGame.SaveFolder(romPath) is { } folder)
+            foreach (var slot in Directory.GetFiles(saved).Where(PcGame.IsSave)) CopyFile(slot, Path.Combine(folder, Path.GetFileName(slot)));
         if (!Directory.Exists(saved) || PokemonSaves.AnySaveFile(PlatformCatalog.Get(platformId), romPath, emulator, store) is not { } target) return;
         if (platformId != "3ds")
         {

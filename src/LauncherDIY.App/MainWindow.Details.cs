@@ -175,7 +175,8 @@ public partial class MainWindow
             catch (Exception error) when (CoverImages.IsImageError(error)) { }
             try
             {
-                if (look is not null)
+                if (row.HasPcRun) progress = PcSave.Latest(row.FilePath)?.Progress;
+                else if (look is not null)
                 {
                     progress = PokemonProgress.Of(AzaharRun.Load(row.FilePath,
                         PokemonSaves.FindSave(view.Platform, row.FilePath, emulator, Path.Combine(DataRoot, "Partidas 3DS"))));
@@ -209,7 +210,7 @@ public partial class MainWindow
             DetailsBadges.ItemsSource = Enumerable.Range(0, progress.BadgeSlots)
                 .Select(badge => new RunView.Badge((progress.BadgeFlags >> badge & 1) != 0, false)).ToList();
             DetailsTeam.ItemsSource = progress.Team.Select(member =>
-                new DetailMember($"{member.Name}, nivel {member.Level}", $"Nv. {member.Level}", EvolutionPage.Sprite(member.Species))).ToList();
+                new DetailMember(member.Label, member.Words, PcArt.Sprite(member))).ToList();
         }
         DetailsRun.Visibility = progress is null ? Visibility.Collapsed : Visibility.Visible;
         if (arriving)
@@ -219,7 +220,7 @@ public partial class MainWindow
             Motion.Cascade(DetailsBadges);
             Motion.Cascade(DetailsTeam);
         }
-        DetailsHint.Text = !row.Exists || look is null || progress is not null ? "" : "Cuando guardes dentro del juego, aquí verás tu equipo, tus medallas y las horas jugadas.";
+        DetailsHint.Text = !row.Exists || look is null && !row.HasPcRun || progress is not null ? "" : "Cuando guardes dentro del juego, aquí verás tu equipo, tus medallas y las horas jugadas.";
         DetailsHint.Visibility = DetailsHint.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 

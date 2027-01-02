@@ -96,6 +96,7 @@ internal sealed class ConsoleIntro : FrameworkElement
             case "3ds": Depth(on, t, fit); break;
             case "wii": Tiles(on, t, fit); break;
             case "wii-u": Touch(on, t, fit); break;
+            case "pc": Desktop(on, t, fit); break;
             case "switch": Sides(on, t, fit, magnets: false); break;
             default: Sides(on, t, fit, magnets: true); break;
         }
@@ -649,6 +650,27 @@ internal sealed class ConsoleIntro : FrameworkElement
         var press = Between(1.9, 1, Part(t, 0, 0.13));
         on.DrawEllipse(Ink(White, 0.9 * Part(t, 0, 0.08) * (1 - Part(t, 0.2, 0.36))), null, default, 30 * press, 30 * press);
         Console(on, Ink(accent), 400 * fit * Between(0.2, 1, Over(t, 0.24, 0.62)), alpha: Part(t, 0.24, 0.36));
+    }
+
+    // PC: windows open one over another, and the last one is the game.
+    private void Desktop(DrawingContext on, double t, double fit)
+    {
+        Ground(on, Mix(Color.FromRgb(0x1C, 0x22, 0x34), accent, 0.08), Color.FromRgb(0x0A, 0x0C, 0x14));
+        for (var i = 0; i < 6; i++)
+        {
+            var last = i == 5;
+            double open = Over(t, 0.05 + i * 0.075, 0.26 + i * 0.075), seen = Part(t, 0.05 + i * 0.075, 0.13 + i * 0.075) * (last ? 1 : 1 - Part(t, 0.5, 0.66) * 0.75);
+            if (seen <= 0) continue;
+            double width = (last ? 640 : 400) * fit * open, height = (last ? 420 : 250) * fit * open, bar = 34 * fit * open;
+            double x = last ? 0 : (i % 2 == 0 ? -1 : 1) * (250 + i * 22) * fit, y = last ? 0 : (-170 + i * 82) * fit;
+            on.PushOpacity(seen);
+            on.DrawRoundedRectangle(Ink(Color.FromRgb(0x12, 0x15, 0x22)), Line(accent, last ? 0.9 : 0.4, last ? 4 : 2), new Rect(x - width / 2, y - height / 2, width, height), 12, 12);
+            on.DrawRoundedRectangle(Ink(accent, last ? 0.85 : 0.35), null, new Rect(x - width / 2, y - height / 2, width, bar), 12, 12);
+            for (var dot = 0; dot < 3; dot++) on.DrawEllipse(Ink(Color.FromRgb(0x12, 0x15, 0x22), 0.8), null, new(x + width / 2 - (20 + dot * 24) * fit * open, y - height / 2 + bar / 2), 6 * fit * open, 6 * fit * open);
+            on.Pop();
+        }
+        Glow(on, new(0, 20 * fit), 330 * fit, accent, 0.35 * Part(t, 0.55, 0.75));
+        Console(on, Ink(accent), 250 * fit * Between(0.3, 1, Over(t, 0.52, 0.78)), 0, 17 * fit, Part(t, 0.52, 0.62));
     }
 
     // Switch: the two sides slide along the screen until they fit. In the second one they are pulled from afar.

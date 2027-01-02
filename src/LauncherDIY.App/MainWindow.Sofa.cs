@@ -120,7 +120,8 @@ public partial class MainWindow
             try
             {
                 if (row.Game is null) cover = coverImages.LoadTile(row.Entry);
-                else if (row.Exists) progress = PokemonProgress.Of(LoadRun(row.FilePath, row.View.Platform, emulator));
+                if (row.HasPcRun) progress = PcSave.Latest(row.FilePath)?.Progress;
+                else if (row.Game is not null && row.Exists) progress = PokemonProgress.Of(LoadRun(row.FilePath, row.View.Platform, emulator));
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException || CoverImages.IsImageError(error))
             {

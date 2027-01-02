@@ -58,6 +58,7 @@ public static partial class PokemonSaves
 
     public static bool EmulatorOpen(Platform platform)
     {
+        if (platform.RunsAlone) return PcGame.AnyOpen();
         var running = Process.GetProcessesByName(platform.Engine);
         foreach (var process in running) process.Dispose();
         return running.Length > 0;

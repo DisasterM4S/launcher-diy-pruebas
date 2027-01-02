@@ -41,6 +41,12 @@ PARCHES DE FANS (HACKS Y TRADUCCIONES)
   dificultad. En un juego nuevo hecho sobre el original saldrían datos falsos. Se cambia en "Más opciones" >
   "Archivo".
 
+JUEGOS DE PC (POKÉMON HECHOS POR FANS)
+- Extrae el juego y arrastra su carpeta, o su Game.exe, a la ventana. Aparece en "PC" y no necesita emulador.
+- "Mi partida" enseña tu equipo y tus medallas, y guarda una copia cada vez que guardas jugando desde Launcher DIY.
+  "Volver a ella" recupera cualquiera; la que tienes en ese momento también se queda guardada.
+- El randomizador y el Nuzlocke son los del propio juego. Está probado con Pokémon Z y Pokémon Añil.
+
 EMULADORES
 - El de Nintendo 3DS (Azahar) viene incluido y se encuentra solo.
 - melonDS (Nintendo DS y DSi) se instala desde la app: elige la consola y pulsa "Configurar emulador".

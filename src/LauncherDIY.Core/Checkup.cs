@@ -29,7 +29,7 @@ public static partial class Checkup
         if (Free(dataRoot) is { } free)
             items.Add(new("Espacio en el disco", free >= Little ? $"Quedan {free >> 30} GB." : $"Quedan {free / (double)(1L << 30):0.0} GB. Un randomizado de 3DS puede ocupar más de 3 GB.", free >= Little));
 
-        var engines = PlatformCatalog.All.Where(platform => state.Games.Any(game => game.PlatformId == platform.Id))
+        var engines = PlatformCatalog.All.Where(platform => !platform.RunsAlone && state.Games.Any(game => game.PlatformId == platform.Id))
             .Select(platform => EmulatorStatus.Of(platform, state.GetEmulator(platform.Id), appFolder)).ToList();
         foreach (var engine in engines)
             items.Add(new("Emulador de " + engine.Platform.Name, engine.Ready ? engine.FullName + "." : engine.Words + ".", engine.Ready, engine.Ready ? Fix.None : Fix.Emulator, Console: engine.Platform.Id));

@@ -157,7 +157,7 @@ internal sealed class SofaRest : SofaPanel
             var team = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
             foreach (var (member, index) in progress.Team.Take(6).Select((member, index) => (member, index)))
             {
-                var sprite = new Image { Source = EvolutionPage.Sprite(member.Species), Width = 124, Height = 124 };
+                var sprite = new Image { Source = PcArt.Sprite(member), Width = 124, Height = 124 };
                 RenderOptions.SetBitmapScalingMode(sprite, BitmapScalingMode.HighQuality);
                 team.Children.Add(sprite);
                 if (!Motion.Enabled) continue;

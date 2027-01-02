@@ -12,6 +12,9 @@ public sealed record Platform(
     Uri ProjectSite,
     bool IsExperimental = false)
 {
+    // Its games are programs themselves.
+    public bool RunsAlone => Id == PcGame.PlatformId;
+
     public bool Accepts(string path) =>
         Extensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
@@ -55,6 +58,9 @@ public static class PlatformCatalog
         new("switch-2", "Nintendo Switch 2", "2025", "#FF8394", "Eglantine", [".xci", ".nsp", ".nup"], "-g",
             "También sirven Lichii y Fritchii. Completa antes la configuración de sistema dentro del emulador. Para abrir un .nup hace falta una versión compatible.",
             new("https://github.com/Eglantine-Community/Eglantine/releases"), true),
+        new(PcGame.PlatformId, "PC", "Juegos de fans", "#B9C7DD", "el juego de PC", [".exe"], null,
+            "Los juegos de PC se abren solos: no hace falta ningún emulador.",
+            new("https://github.com/DisasterM4S/launcher-diy")),
     ]);
 
     public static Platform Get(string id) => All.First(platform => platform.Id == id);

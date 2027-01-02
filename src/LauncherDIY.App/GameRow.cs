@@ -94,6 +94,10 @@ internal sealed class GameRow(GameEntry entry, PlatformView view, bool exists, C
     public GameLook? ShownLegend => legend is null ? null : look;
     private bool tileRequested;
 
+    // A fan game of PC, whose save can be read or at least copied.
+    public bool HasPcRun => hasPcRun ??= Exists && view.Platform.RunsAlone && PcGame.Is(FilePath);
+    private bool? hasPcRun;
+
     // Shape of the boxes of each console, so covers fill their card.
     public double TileRatio => Entry.PlatformId switch
     {

@@ -53,6 +53,8 @@ public partial class MainWindow
             options.Add(new("Ficha de Pokémon", "Tipos, estadísticas, habilidades y movimientos de cada especie.", BreakWindow.Sheet, () => OpenSheet(row, platform, over.Value)));
         if (row.Game is not null)
             options.Add(new("Tus cajas", "Todos tus Pokémon, y cuáles son de un tipo, tienen una naturaleza o buenos IVs.", BreakWindow.Box, () => OpenBoxes(row, platform, over.Value, live)));
+        if (row.HasPcRun)
+            options.Add(new("Mi partida", "Tu equipo, tus medallas y las copias, de tu último guardado.", BreakWindow.Medal, () => OpenPcRun(row, over.Value)));
         if (row.Game is not null)
             options.Add(new("Mi partida", "Medallas, zonas, caídos y próximos rivales, de tu último guardado.", BreakWindow.Medal, () => OpenRun(row, platform, over.Value)));
         options.Add(new("Todo Launcher DIY", "La biblioteca, el salón de runs y los ajustes. El juego te espera en pausa.", BreakWindow.Tiles, () => GameBreak.OpenLibrary(this)));

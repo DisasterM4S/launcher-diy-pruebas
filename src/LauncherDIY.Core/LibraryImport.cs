@@ -16,7 +16,7 @@ public static partial class LibraryImport
     private const int Depth = 6;
 
     // Loose pieces of programs and homebrew: in a whole folder they would be noise. Chosen one by one they are fine.
-    private static readonly string[] NotFromFolders = [".elf", ".dol", ".nro"];
+    private static readonly string[] NotFromFolders = [".elf", ".dol", ".nro", ".exe"];
 
     internal static bool IsLoosePiece(string path) => NotFromFolders.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
@@ -37,7 +37,7 @@ public static partial class LibraryImport
             foreach (var file in Directory.EnumerateFiles(path, "*", options))
             {
                 cancellation.ThrowIfCancellationRequested();
-                if (PlatformCatalog.All.Any(platform => platform.Accepts(file)) && !IsLoosePiece(file) && !IsUpdate(file))
+                if (PlatformCatalog.All.Any(platform => platform.Accepts(file)) && (!IsLoosePiece(file) || PcGame.Is(file)) && !IsUpdate(file))
                     files.Add(Path.GetFullPath(file));
                 compressed |= PatchArchive.Is(file);
             }

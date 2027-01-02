@@ -67,7 +67,7 @@ public sealed record LibraryState(
 
             var path = Path.GetFullPath(file);
             if (existing.Add(path))
-                games.Add(new GameEntry(Guid.NewGuid(), platform.Id, path, ExportShowdown: exportShowdown,
+                games.Add(new GameEntry(Guid.NewGuid(), platform.Id, path, OwnTitle(platform.Id, path), ExportShowdown: exportShowdown,
                     NuzlockeAssist: nuzlockeAssist, NuzlockeDuplicates: nuzlockeDuplicates, SaveReminder: saveReminder,
                     BothBikes: bothBikes));
         }
@@ -75,6 +75,9 @@ public sealed record LibraryState(
         added = games.Count - Games.Count;
         return added > 0 ? this with { Games = games } : this;
     }
+
+    // The program of a PC game is almost always «Game.exe».
+    private static string? OwnTitle(string platformId, string path) => platformId == PcGame.PlatformId && PcGame.Is(path) ? PcGame.Title(path) : null;
 
     public LibraryState RelocateGame(Platform platform, Guid id, string file)
     {
@@ -104,7 +107,7 @@ public sealed record LibraryState(
 
         var title = name?.ReplaceLineEndings(" ").Trim();
         var customName = string.IsNullOrEmpty(title) || title == Path.GetFileNameWithoutExtension(game.FilePath)
-            ? null
+            ? OwnTitle(game.PlatformId, game.FilePath)
             : title;
         if (game.CustomName == customName)
             return this;

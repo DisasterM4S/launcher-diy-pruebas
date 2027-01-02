@@ -17,16 +17,17 @@ public partial class MainWindow
     private void UpdateEngineStatus()
     {
         var engine = EngineOf(Current.Platform);
-        EngineStatus.Text = engine.Ready ? engine.FullName : engine.Words;
+        EngineStatus.Text = engine.Platform.RunsAlone ? "No necesita emulador" : engine.Ready ? engine.FullName : engine.Words;
         EngineStatus.ToolTip = engine.Executable;
         EngineStatus.Foreground = engine.Ready ? new SolidColorBrush(Color.FromRgb(0xE2, 0xE7, 0xF4)) : (Brush)FindResource("WarningBrush");
+        ConfigureButton.Visibility = engine.Platform.RunsAlone ? Visibility.Collapsed : Visibility.Visible;
         ConfigureButton.IsEnabled = !initialLoad.IsReadOnly;
         RefreshUpdateIndicator();
         RefreshSteps();
     }
 
     // The emulator of each console, for the settings page.
-    private IReadOnlyList<SettingsPage.Emulator> EveryEngine() => Platforms.Items.OfType<PlatformView>().Select(view => new SettingsPage.Emulator(view, EngineOf(view.Platform),
+    private IReadOnlyList<SettingsPage.Emulator> EveryEngine() => Platforms.Items.OfType<PlatformView>().Where(view => !view.Platform.RunsAlone).Select(view => new SettingsPage.Emulator(view, EngineOf(view.Platform),
         NewerEngine(view.Platform) is { } newer ? EmulatorUpdateCatalog.DisplayVersion(newer.Latest) : null, () => ShowEngineSetup(view.Platform))).ToList();
 
     private async void CheckEmulatorUpdatesOnLoad(object sender, RoutedEventArgs e)
@@ -180,7 +181,7 @@ public partial class MainWindow
 
     private bool ShowEngineSetup(Platform platform)
     {
-        if (initialLoad.IsReadOnly)
+        if (initialLoad.IsReadOnly || platform.RunsAlone)
             return false;
 
         var previous = GetEngineExecutable(platform);

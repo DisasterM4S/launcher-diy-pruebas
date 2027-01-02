@@ -26,6 +26,8 @@ public static class EmulatorLauncher
 
     public static LaunchIssue Validate(Platform platform, GameEntry game, string? executable)
     {
+        if (platform.RunsAlone)
+            return !File.Exists(game.FilePath) ? LaunchIssue.GameMissing : platform.Accepts(game.FilePath) ? LaunchIssue.None : LaunchIssue.UnsupportedFile;
         if (!LibraryState.IsExecutable(executable) || !File.Exists(executable))
             return LaunchIssue.EmulatorMissing;
         if (!File.Exists(game.FilePath))
@@ -37,6 +39,7 @@ public static class EmulatorLauncher
 
     public static ProcessStartInfo CreateStartInfo(Platform platform, GameEntry game, string executable)
     {
+        if (platform.RunsAlone) return new(Path.GetFullPath(game.FilePath)) { WorkingDirectory = Path.GetDirectoryName(Path.GetFullPath(game.FilePath))!, UseShellExecute = false };
         if (SsLinkApp.Is(executable)) return SsLinkApp.StartInfo(executable, game.FilePath);
         var start = new ProcessStartInfo
         {
@@ -61,7 +64,7 @@ public static class EmulatorLauncher
         try
         {
             if (SsLinkApp.Is(executable)) SsLinkApp.MakeSaves();
-            using var process = Process.Start(CreateStartInfo(platform, game, executable!));
+            using var process = Process.Start(CreateStartInfo(platform, game, executable ?? game.FilePath));
             if (process is null)
                 return new LaunchResult(LaunchIssue.CannotStart);
             onStarted?.Invoke(process.Id);

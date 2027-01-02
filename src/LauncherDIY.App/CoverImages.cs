@@ -104,7 +104,7 @@ internal sealed class CoverImages(string directory)
                 // An unreadable cover can fall back to another local image.
             }
         }
-        return null;
+        return game.PlatformId == PcGame.PlatformId ? PcArt.Cover(game.FilePath, size) : null;
     }
 
     public static BitmapSource ReadFile(string path) => ReadFile(path, ArtworkSize);

@@ -64,9 +64,9 @@ public partial class MainWindow
             Group("_Pokémon",
             [
                 If(!beside && On(EvolutionButton), "E_voluciones y movimientos", OpenEvolutions),
-                If(On(RunButton), "_Tus cajas", (_, _) => OpenBoxes(row, platform)),
-                If(On(RunButton), "_Editar Pokémon de las cajas", (_, _) => OpenBoxes(row, platform, editing: true)),
-                If(On(RunButton), "¿Qué _Ball lanzo?", (_, _) => OpenCatch(row, platform, null)),
+                If(On(RunButton) && row.Game is not null, "_Tus cajas", (_, _) => OpenBoxes(row, platform)),
+                If(On(RunButton) && row.Game is not null, "_Editar Pokémon de las cajas", (_, _) => OpenBoxes(row, platform, editing: true)),
+                If(On(RunButton) && row.Game is not null, "¿Qué _Ball lanzo?", (_, _) => OpenCatch(row, platform, null)),
                 If(row is { Exists: true, Game: not null } && LiveTeam.Supports(row.FilePath), "E_quipo en directo", (_, _) => OpenLive(row, platform)),
                 If(reads, "¿_Dónde sale?", (_, _) => OpenWhere(row, platform)),
                 If(reads, "_Ficha de Pokémon", (_, _) => OpenSheet(row, platform)),

@@ -50,8 +50,14 @@ public partial class MainWindow
         if (link ? !await CanOpenSsLink() : !EngineOf(platform).Ready && !ShowEngineSetup(platform)) return;
         var engine = EngineOf(platform);
         if (!link && !engine.Ready) return;
-        var (executable, emulatorName) = link ? (SsLinkApp.Program, SsLinkApp.Name) : (engine.Executable, engine.Name);
-        if (!await HasRuntime(emulatorName, executable!)) return;
+        var (executable, emulatorName) = link ? (SsLinkApp.Program, SsLinkApp.Name) : platform.RunsAlone ? (row.FilePath, row.Name) : (engine.Executable, engine.Name);
+        // Two of the same one would write over the save of each other.
+        if (platform.RunsAlone && await Task.Run(() => PcGame.IsOpen(row.FilePath)))
+        {
+            ShowStatus($"«{row.Name}» ya está abierto. Si no ves su ventana, mira en la barra de tareas.", true);
+            return;
+        }
+        if (!platform.RunsAlone && !await HasRuntime(emulatorName, executable!)) return;
         var withAzahar = platform.Id == "3ds" && IsAzahar(executable);
         if (withAzahar && (!await AzaharCanOpen(row) || !await AllowRpc(row, executable!))) return;
 
@@ -132,6 +138,8 @@ public partial class MainWindow
                     }
                 };
             }
+            // A copy of each save, as in the consoles.
+            if (row.HasPcRun) onStarted = processId => _ = Task.Run(() => new PcSaveCopies(row.FilePath, DataRoot).WatchAsync(() => IsRunning(processId), showdownCancellation.Token));
             if (link) onStarted = processId => FollowSsLink(processId, row, executable!);
             // Platinum brings the rest in its ROM; what needs a window, the team for Showdown and the statistics are followed from here.
             if (platform.Id == "ds" && MelonSession.Supported(executable!) && (PokemonGames.IsPlatinum(row.FilePath) || MelonSession.Needed(row.FilePath, row.Entry.ExportShowdown)))
@@ -183,6 +191,9 @@ public partial class MainWindow
             var message = result.Issue switch
             {
                 LaunchIssue.None when MissingOptions(row, executable) is { } missing => $"«{row.Name}» se ha abierto en {emulatorName}, pero sin: {missing}. Para tenerlo, cierra Azahar y pulsa «Activar» en la ficha del juego.",
+                LaunchIssue.None when platform.RunsAlone => $"«{row.Name}» se ha abierto.",
+                LaunchIssue.EarlyExit when platform.RunsAlone => $"«{row.Name}» se cerró nada más abrirse, con el código {result.ExitCode}. Prueba a abrirlo desde su carpeta para ver qué dice.",
+                LaunchIssue.CannotStart when platform.RunsAlone => $"Windows no ha podido abrir «{row.Name}». Mira si tu antivirus lo ha bloqueado.",
                 LaunchIssue.None => $"«{row.Name}» se ha abierto en {emulatorName}.",
                 LaunchIssue.EndedNormally => $"{emulatorName} se ha cerrado enseguida. Comprueba si el juego está en otra ventana.",
                 LaunchIssue.EmulatorMissing when link => "SS Link ya no está donde estaba. Instálalo otra vez desde su página.",
@@ -206,6 +217,19 @@ public partial class MainWindow
             HoldMusic();
             UpdateActions();
             if (curtain is not null) await curtain.Leave(root, started);
+        }
+    }
+
+    private static bool IsRunning(int processId)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            return !process.HasExited;
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or Win32Exception)
+        {
+            return false;
         }
     }
 
