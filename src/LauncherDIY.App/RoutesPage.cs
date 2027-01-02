@@ -69,7 +69,7 @@ internal sealed class RoutesPage : UserControl
         body.Children.Add(Text(NoteOf(run), 13, "MutedBrush", margin: new Thickness(4, 0, 0, 4)));
         var routes = run.Pending.Where(place => place.Name.StartsWith("Ruta ", StringComparison.Ordinal)).ToList();
         var canSpend = run.CanCorrectPlaces && !run.NotSavedYet;
-        if (WildPlaces.Of(PokemonGames.Recognize(romPath)) is { } wild && run.Pending.Any(place => wild.MapOf(place.Number) is not null))
+        if (WildPlaces.OfGame(romPath) is { } wild && run.Pending.Any(place => wild.MapOf(place.Number) is not null))
             foreach (var map in run.Pending.GroupBy(place => wild.MapOf(place.Number))) Group(map.Key ?? "Otros lugares", [.. map], canSpend);
         else
         {

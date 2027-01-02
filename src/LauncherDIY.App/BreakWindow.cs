@@ -48,7 +48,7 @@ internal sealed class BreakWindow : Window
     private bool leaving;
 
     // Facts: the console and the time played, under the name.
-    public BreakWindow(string game, string facts, GameLook? look, ImageSource? cover, Color accent, PadKind kind, IReadOnlyList<Option> options)
+    public BreakWindow(string game, string facts, GameLook? look, ImageSource? cover, Color accent, PadKind kind, IReadOnlyList<Option> options, string? where = null)
     {
         (this.look, this.kind) = (look, kind);
         Title = $"Launcher DIY · {game}";
@@ -62,7 +62,7 @@ internal sealed class BreakWindow : Window
         pill = new Border { CornerRadius = new CornerRadius(14), Padding = new Thickness(13, 5, 15, 6), HorizontalAlignment = HorizontalAlignment.Left, Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { stateMark, state } } };
         Stopped(null);
         chosen = new StackPanel { MaxWidth = 500, Margin = new Thickness(20, 0, 46, 34), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, IsHitTestVisible = false, Children = { chosenTitle, chosenDetail } };
-        menu = new Grid { Children = { Backdrop(look, cover), chosen, Menu(game, facts, options) } };
+        menu = new Grid { Children = { Backdrop(look, cover), chosen, Menu(game, facts, options, where) } };
         bottom = new Border { Child = hints, Padding = new Thickness(0, 9, 0, 11), VerticalAlignment = VerticalAlignment.Bottom };
         // The stage goes on under the help, which a page does not cover.
         var all = new Grid { RowDefinitions = { new RowDefinition(), new RowDefinition { Height = GridLength.Auto } }, Children = { menu, place, bottom } };
@@ -94,6 +94,39 @@ internal sealed class BreakWindow : Window
             var round = 2;
             _ = DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 33, ref round, 4);
         };
+    }
+
+    // Whether there is still a catch where the player is. Its room is kept from the start, so that the list does not move.
+    private readonly TextBlock catchWords = new() { FontSize = 16.5, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White };
+    private readonly TextBlock catchPlace = new() { FontSize = 13.5, Foreground = new SolidColorBrush(Color.FromArgb(0xDC, 255, 255, 255)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 0) };
+    private readonly Path catchMark = new() { Width = 17, Height = 17, Stretch = Stretch.Uniform, StrokeThickness = 2.6, Stroke = Brushes.White, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round, Margin = new Thickness(0, 0, 13, 0), VerticalAlignment = VerticalAlignment.Center };
+    private Border? catchBand;
+
+    private Border CatchBand(string where)
+    {
+        catchPlace.Text = where;
+        catchWords.Text = " ";
+        DockPanel.SetDock(catchMark, Dock.Left);
+        return catchBand = new Border { CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1.5), Padding = new Thickness(14, 8, 14, 10), Margin = new Thickness(0, 0, 0, 13), Visibility = Visibility.Hidden,
+            Child = new DockPanel { Children = { catchMark, new StackPanel { Children = { catchWords, catchPlace } } } } };
+    }
+
+    // Null: nothing is caught there.
+    public void TellCatch(bool? can)
+    {
+        if (catchBand is null) return;
+        var (words, mark, color) = can switch
+        {
+            true => ("Aquí puedes capturar", "M1,8 L6,13 L15,2", Color.FromRgb(0x2F, 0xB3, 0x6B)),
+            false => ("Aquí ya no puedes capturar", "M2,2 L14,14 M14,2 L2,14", Color.FromRgb(0xE0, 0x4F, 0x5C)),
+            _ => ("En este lugar no hay captura", "M2,8 H14", Color.FromRgb(0x8A, 0x90, 0xA6)),
+        };
+        catchWords.Text = words;
+        catchMark.Data = Geometry.Parse(mark);
+        (catchBand.Background, catchBand.BorderBrush) = (new SolidColorBrush(Color.FromArgb(0x5C, color.R, color.G, color.B)), new SolidColorBrush(color));
+        catchBand.Visibility = Visibility.Visible;
+        AutomationProperties.SetName(catchWords, $"{words}: {catchPlace.Text}");
+        Motion.Enter(catchBand, 0, 160);
     }
 
     public event Action? LeaveRequested;
@@ -155,12 +188,13 @@ internal sealed class BreakWindow : Window
 
     private StackPanel? column;
 
-    private ScrollViewer Menu(string game, string facts, IReadOnlyList<Option> options)
+    private ScrollViewer Menu(string game, string facts, IReadOnlyList<Option> options, string? where)
     {
         var name = new TextBlock { Text = game, FontSize = game.Length > 22 ? 30 : 38, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, LineHeight = game.Length > 22 ? 36 : 44, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, MaxHeight = 90, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 9, 0, 0) };
         AutomationProperties.SetHeadingLevel(name, AutomationHeadingLevel.Level1);
         var about = new TextBlock { Text = facts, FontSize = 15, Foreground = new SolidColorBrush(Color.FromArgb(0xC4, 255, 255, 255)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(1, 2, 0, 19) };
         column = new StackPanel { Width = 440, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(46, 24, 0, 18), Children = { pill, name, about } };
+        if (where is not null) column.Children.Add(CatchBand(where));
         foreach (var option in options)
         {
             var row = Row(option.Title, option.Detail, option.Icon);

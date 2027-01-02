@@ -382,7 +382,7 @@ internal sealed class MelonGame(int processId, string romPath, IGymScreen screen
         if (save == 0 || memory.Pointer(FieldSystem) == 0 || MelonGymSave.From((offset, length) => memory.Read(save + Body + (uint)offset, length)) is not { } raw ||
             MelonGymSave.Id(raw.Trainer) == 0 || raw.Everybody() is not { } all) return null;
         var closed = places ? memory.Read(save + Body + Flags + ZoneFlag / 8, Zones / 8) : null;
-        return MelonGymSave.Collect(all, MelonGymSave.Medals(raw.Trainer), closed is null ? null : Enumerable.Range(0, Zones).Where(zone => (closed[zone / 8] >> zone % 8 & 1) != 0).ToHashSet());
+        return MelonGymSave.Collect(all, MelonGymSave.Medals(raw.Trainer), closed is null ? null : Enumerable.Range(0, Zones).Where(zone => (closed[zone / 8] >> zone % 8 & 1) != 0).ToHashSet()) with { Here = PlaceName(memory) };
     }
 
     // Seconds that the game says it has been played, or null when there is none.
@@ -402,11 +402,13 @@ internal sealed class MelonGame(int processId, string romPath, IGymScreen screen
     }
 
     // The name of where the player is, as the game shows it when one arrives.
-    internal override string? PlaceName()
+    internal override string? PlaceName() => PlaceName(Memory);
+
+    private static string? PlaceName(MelonMemory memory)
     {
-        uint field = Memory.Pointer(FieldSystem), location = field == 0 ? 0 : Memory.Pointer(field + 0x1C);
-        if (location == 0 || Memory.Read(location, 4) is not { } map || ReadUInt32LittleEndian(map) >= MapCount) return null;
-        return Memory.Read(Maps + ReadUInt32LittleEndian(map) * MapLength + MapName, 1) is { } name ? PlaceOf(name[0]) : null;
+        uint field = memory.Pointer(FieldSystem), location = field == 0 ? 0 : memory.Pointer(field + 0x1C);
+        if (location == 0 || memory.Read(location, 4) is not { } map || ReadUInt32LittleEndian(map) >= MapCount) return null;
+        return memory.Read(Maps + ReadUInt32LittleEndian(map) * MapLength + MapName, 1) is { } name ? PlaceOf(name[0]) : null;
     }
 
     internal static string? PlaceOf(int name) =>

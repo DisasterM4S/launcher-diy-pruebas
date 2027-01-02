@@ -17,6 +17,10 @@ public static class AppChangelog
 
     public static IReadOnlyList<Entry> Entries { get; } =
     [
+        V("0.3.133",
+            New("Leyendas Pokémon: Arceus: «Juntar lugares cercanos», para un Nuzlocke más difícil. Los lugares vecinos comparten una sola captura y quedan 41 zonas en lugar de 84. Está junto a «Nuzlocke asistido», y hay que crear una versión nueva."),
+            New("El menú de Select dice si puedes capturar donde estás, sin entrar en «Zonas por capturar»: en verde si puedes, en rojo si ya no y en gris si en ese lugar no hay captura. En Arceus, Pokémon X, Y, Rubí Omega, Zafiro Alfa y Platino, con «Nuzlocke asistido»."),
+            Fixed("En Arceus, «Zonas por capturar» daba por gastado un lugar después de capturar un repetido perdonado o un shiny, aunque todavía podías capturar allí.")),
         V("0.3.132",
             New("Leyendas Pokémon: Arceus ya tiene Nuzlocke asistido, muerte permanente, límite de nivel, Viales, equipo rotatorio, ruleta, cartas e intercambios prodigiosos. En lugar de medallas cuentan ocho hitos de la historia: los cinco señoriales y los combates del final."),
             New("También en Arceus: reglas del final, Aero Ball en las tiendas, texto rápido, aviso de guardado y exportar el equipo para Pokémon Showdown. Para las opciones nuevas hay que crear una versión nueva y abrirla desde Launcher DIY."),

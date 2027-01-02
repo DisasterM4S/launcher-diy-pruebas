@@ -34,10 +34,10 @@ public sealed class RunDiary
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
     private static readonly Lock Gate = new();
 
-    private readonly string path;
+    private readonly string path, romPath;
     private State state;
 
-    private RunDiary(string path, State state) => (this.path, this.state) = (path, state);
+    private RunDiary(string romPath, State state) => (this.romPath, path, this.state) = (romPath, PathOf(romPath), state);
 
     public IReadOnlyDictionary<int, Zone> Zones => state.Zonas;
     public IReadOnlyDictionary<string, Fallen> Dead => state.Caidos;
@@ -49,10 +49,10 @@ public sealed class RunDiary
     public static RunDiary Open(string romPath)
     {
         var path = PathOf(romPath);
-        if (!File.Exists(path)) return new(path, Empty(""));
+        if (!File.Exists(path)) return new(romPath, Empty(""));
         var read = JsonSerializer.Deserialize<State>(File.ReadAllText(path), Json);
         return read is { Entrenador: not null, Zonas: not null, Caidos: not null, Fuera: not null, Regalos: not null, Etapas: not null }
-            ? new(path, read) : throw new InvalidDataException("El diario de la partida está dañado.");
+            ? new(romPath, read) : throw new InvalidDataException("El diario de la partida está dañado.");
     }
 
     public static string PathOf(string romPath) =>
@@ -135,9 +135,9 @@ public sealed class RunDiary
         foreach (var (key, fallen) in next.Caidos.ToList())
             if (fallen.EnCaja && living.Contains(key) && !graves.Contains(key)) next.Caidos.Remove(key);
 
-        if (WildPlaces.Of(game) is { } places)
+        if (PlacesOf(game) is { } places)
         {
-            Catch(next, places, met);
+            Catch(next, places, met, Spared(game));
             if (closed is not null) Close(next, places, closed);
         }
         Stagings(next, save, saved, seconds);
@@ -155,25 +155,31 @@ public sealed class RunDiary
     // The places that would be spent if the game were saved now, with these Pokémon in it, and whether it would be another run. Nothing is written down.
     internal (IReadOnlySet<int> Places, bool Another) SpentWith(string game, IReadOnlyList<PKM> owned, IReadOnlySet<int>? closed = null)
     {
-        if (owned.Count == 0 || WildPlaces.Of(game) is not { } places) return (state.Zonas.Keys.ToHashSet(), false);
+        if (owned.Count == 0 || PlacesOf(game) is not { } places) return (state.Zonas.Keys.ToHashSet(), false);
         // Most of them are of the one who plays; another than that of the diary is another run.
         var trainer = owned.GroupBy(TrainerOf).MaxBy(group => group.Count())!.Key;
         var next = Of(trainer);
-        Catch(next, places, owned.Where(pokemon => IsCatch(trainer, pokemon)).ToList());
+        Catch(next, places, owned.Where(pokemon => IsCatch(trainer, pokemon)).ToList(), Spared(game));
         if (closed is not null) Close(next, places, closed);
         return (next.Zonas.Keys.ToHashSet(), IsAnother(trainer));
     }
 
     // The oldest of each place is its encounter. What is already noted stays, although it is released later.
-    private static void Catch(State next, WildPlaces places, List<PKM> met)
+    private WildPlaces? PlacesOf(string game) => game == "Arceus" ? WildPlaces.OfGame(romPath) ?? WildPlaces.Of(game) : WildPlaces.Of(game);
+
+    // What «Nuzlocke asistido» of Arceus said, while it was caught, that spends nothing.
+    private IReadOnlySet<uint> Spared(string game) => game == "Arceus" ? EdenRules.Spared(romPath) : new HashSet<uint>();
+
+    private static void Catch(State next, WildPlaces places, List<PKM> met, IReadOnlySet<uint> spared)
     {
-        foreach (var pokemon in met.OrderBy(pokemon => pokemon.MetDate ?? DateOnly.MinValue).ThenBy(pokemon => pokemon.MetLevel))
+        foreach (var pokemon in met.OrderBy(pokemon => spared.Contains(pokemon.EncryptionConstant)).ThenBy(pokemon => pokemon.MetDate ?? DateOnly.MinValue).ThenBy(pokemon => pokemon.MetLevel))
         {
             int place = places.At(pokemon.MetLocation);
             if (!places.Names.ContainsKey(place)) continue;
             var key = next.First(KeyOf(pokemon));
             if (next.Fuera.Contains(key) || next.Regalos.ContainsValue(key)) continue;
             var known = next.Zonas.GetValueOrDefault(place);
+            if (known is null && spared.Contains(pokemon.EncryptionConstant)) continue;
             if (known is not null && (known.Clave == key || known.Mas.Contains(key))) continue;
             // The first of the right level in a plain Poké Ball: a starter or another gift, which spends nothing.
             if (places.Gifts.Contains((place, pokemon.MetLevel)) && (pokemon.Format < 3 || pokemon.Ball is (byte)Ball.Poke or (byte)Ball.LAPoke) && next.Regalos.TryAdd($"{place}@{pokemon.MetLevel}", key)) continue;

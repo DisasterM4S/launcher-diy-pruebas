@@ -68,8 +68,16 @@ public partial class MainWindow
 
         var facts = platform.Name + (playTime.Total(row.Entry.Id) is >= 60 and var seconds ? $"  ·  {AzaharRun.Duration(seconds)} desde la app" : "");
         var accent = row.Game is null ? ((SolidColorBrush)row.Accent).Color : RunView.AccentOf(row.Game);
-        window = new BreakWindow(row.Name, facts, row.Game, row.Game is null ? coverImages.LoadTile(row.Entry) ?? row.View.Drawing() : null, accent, kind, options);
+        window = new BreakWindow(row.Name, facts, row.Game, row.Game is null ? coverImages.LoadTile(row.Entry) ?? row.View.Drawing() : null, accent, kind, options, live?.Here);
+        if (live?.Here is { } where) _ = TellCatch(window, row, platform, live, where);
         await GameBreak.Begin(processId, game, row.Name, window);
+    }
+
+    // The same that the page of the places says, without opening it.
+    private async Task TellCatch(BreakWindow window, GameRow row, Platform platform, AzaharShowdownSession.Collection live, string where)
+    {
+        var emulator = EmulatorOf(row.Entry);
+        if (await Task.Run(() => ReadRun(row.FilePath, platform, emulator, live).Run) is { PlaceCount: > 0 } run && (run.Pending.Count > 0 || run.Unreadable.Count == 0)) window.TellCatch(run.CanCatchAt(where));
     }
 
     private static bool HasEvolutions(GameRow row, Platform platform) =>

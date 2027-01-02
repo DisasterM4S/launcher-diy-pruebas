@@ -935,6 +935,8 @@ public static partial class AzaharShowdownSession
         public IReadOnlyList<PKHeX.Core.PKM> Owned => Originals ?? [.. Pokemon.Select(one => one.Pokemon), .. Dead];
         // The places that the game itself has closed (Nuzlocke asistido of Platinum). Null: it does not say.
         public IReadOnlySet<int>? Spent { get; init; }
+        // The name of the place where the player is, as in the list of places. Null: it does not say.
+        public string? Here { get; init; }
     }
 
     // Box 1 slot 1 of the live save (Game.BoxesOffset): the boxes are contiguous; in Omega Ruby the Muertos box is box 8.
@@ -1005,7 +1007,9 @@ public static partial class AzaharShowdownSession
                 }
             }
             var badges = await Request(socket, ReadMemoryRequest, save + game.BadgeOffset, 1, cancellation).ConfigureAwait(false);
-            return badges is { Length: 1 } ? new Collection(result, badges[0]) { Dead = dead } : null;
+            if (badges is not { Length: 1 }) return null;
+            var stands = await ReadWhereabouts(socket, game, cancellation).ConfigureAwait(false) as Whereabouts;
+            return new Collection(result, badges[0]) { Dead = dead, Here = stands is null ? null : (game.Hoenn ? AzaharNuzlockeTracker.Locate(stands.Zone) : AzaharNuzlockeTracker.LocateKalos(stands.Zone)).Label };
         }
         catch (SocketException)
         {

@@ -202,11 +202,23 @@ public sealed class AzaharRun
             : PokemonProgress.Open(saveFile, game) is { } save && PokemonProgress.Of(save) is not null ? save : null;
     }
 
+    private HashSet<string> placeNames = [];
+
+    // Whether there is still a catch where the player is, as the list of places says. Null: nothing is caught there, or it is not known.
+    public bool? CanCatchAt(string place)
+    {
+        // The live journal tells the floors of some caves apart.
+        var name = Regex.Replace(place, @" \(\d+\)$", "");
+        if (!placeNames.Contains(name)) return null;
+        return PlacesFromSaves ? Pending.Any(one => one.Name == name) : Places.All(one => one.Lugar != place);
+    }
+
     // What the saves told and the player noted, where the live journal, the graveyard and the badge teams do not reach.
     private void ReadDiary(string romPath, string stem, IReadOnlyList<PKM> now, IReadOnlySet<int>? closed)
     {
         var game = PokemonGames.Recognize(romPath);
-        if (WildPlaces.Of(game) is not { } wild) return;
+        if (WildPlaces.OfGame(romPath) is not { } wild) return;
+        placeNames = wild.Names.Values.ToHashSet();
         PlaceCount = wild.Names.Count;
         var diary = RunDiary.Open(romPath);
         PlacesFromSaves = !File.Exists(stem + " - Nuzlocke.json");

@@ -17,6 +17,34 @@ public sealed class WildPlaces
 
     public string? MapOf(int place) => maps.TryGetValue(place, out var map) ? Names[map] : null;
 
+    // Those of a game or a variant: in Arceus the near ones may count as one (PokemonOption.NearbyPlaces).
+    public static WildPlaces? OfGame(string romPath) => PokemonGames.Recognize(romPath) is not { } game ? null : game == "Arceus" && ArceusRules.Has(romPath, ArceusRules.Nearby) ? Wide.Value : Of(game);
+
+    // The places of Arceus that count as one with «Juntar lugares cercanos»: the nearest to each other in the map of the game, three at most.
+    // The caves that are a map of their own and the rest of each map go on by themselves.
+    internal const string Near = "17,18;24,27;14,13;22,32;20,25,19;16,15,30;26,23;46,106;36,45;34,35;37,147;42,148,43;41,38,39;105;59;50,49;51,53,129;56,55;52,149,150;54,128,151;61,58,60;64;" +
+        "131,77;71,70;75,76;72,73,130;74,80;81,84,79;86;100;99,112,142;102,97,98;94,93;90,88,89;92,101;95";
+
+    private static readonly Lazy<WildPlaces> Wide = new(() =>
+    {
+        var all = Of("Arceus")!;
+        var groups = Near.Split(';').Select(group => group.Split(',').Select(int.Parse).ToArray()).ToList();
+        var first = groups.SelectMany(group => group.Select(place => (Place: place, First: group[0]))).ToDictionary(one => one.Place, one => one.First);
+        int To(int place) => first.GetValueOrDefault(place, place);
+        string Name(int[] group)
+        {
+            var last = all.Names[group[^1]];
+            return group.Length == 1 ? last : $"{string.Join(", ", group[..^1].Select(place => all.Names[place]))} {(last.StartsWith('I') ? "e" : "y")} {last}";
+        }
+        var named = groups.ToDictionary(group => group[0], Name);
+        var wide = new WildPlaces(all.Names.Where(place => To(place.Key) == place.Key).ToDictionary(place => place.Key, place => named.GetValueOrDefault(place.Key, place.Value)),
+            all.Gifts.Select(gift => (To(gift.Place), gift.Level)).ToHashSet());
+        foreach (var (place, map) in all.maps.Where(one => To(one.Key) == one.Key)) wide.maps[place] = map;
+        foreach (var (spot, map) in all.spots) wide.spots[spot] = map;
+        foreach (var (place, to) in first.Where(one => one.Key != one.Value)) wide.spots[place] = to;
+        return wide;
+    });
+
     public static WildPlaces? Of(string? game) => game is null ? null : Games.GetValueOrDefault(game);
 
     private static WildPlaces Read(string names, string gifts) => new(

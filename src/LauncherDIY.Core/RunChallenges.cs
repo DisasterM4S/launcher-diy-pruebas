@@ -96,7 +96,7 @@ public sealed class RunChallenges
         var team = save.PartyData.Where(member => member is { Species: > 0, IsEgg: false }).ToList();
         foreach (var rule in rules.All)
             // With Nuzlocke asistido the game itself refuses the second catch, and each floor of some caves has its own.
-            if (!breaks.ContainsKey(rule.Reto) && !(rule.Reto == Challenge.UnaPorZona && live) && Checks(rule.Reto, changed) && Broken(rule, team, diary, WildPlaces.Of(PokemonGames.Recognize(romPath))) is { } reason)
+            if (!breaks.ContainsKey(rule.Reto) && !(rule.Reto == Challenge.UnaPorZona && live) && Checks(rule.Reto, changed) && Broken(rule, team, diary, WildPlaces.OfGame(romPath)) is { } reason)
                 breaks[rule.Reto] = new(reason, now);
         if (breaks.Count != rules.state.Roturas.Count || breaks.Any(broken => rules.BreakOf(broken.Key) != broken.Value)) rules.Save(rules.state with { Roturas = breaks });
     }

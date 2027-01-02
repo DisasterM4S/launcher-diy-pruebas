@@ -30,7 +30,7 @@ public sealed class EdenRules
     private readonly bool capped, permadeath, nuzlocke, unrepeated, league;
     private readonly AzaharVials? vials;
     private readonly AzaharWonderTrades? trades;
-    private readonly WildPlaces? places = WildPlaces.Of("Arceus");
+    private readonly WildPlaces? places;
     private readonly HashSet<uint> fainting = [], told = [];
     private State state;
     private GymPlace? last;
@@ -48,6 +48,13 @@ public sealed class EdenRules
         lock (Asked) Asked.Add(processId);
     }
 
+    // The catches that did not spend their place (a repeated family, a shiny).
+    internal static IReadOnlySet<uint> Spared(string romPath)
+    {
+        var all = Read(StatePath(romPath)).AllCaught;
+        return all.Where(one => one.Place == 0 || !one.Counts).Select(one => one.Constant).ToHashSet();
+    }
+
     // How many Wonder Trades are left. Null: this variant does not have them.
     public static int? TradesLeft(string romPath, int milestones)
     {
@@ -61,6 +68,7 @@ public sealed class EdenRules
         bool Has(string word) => ArceusRules.Has(game.RomPath, word);
         (capped, permadeath, nuzlocke, unrepeated) = (Has(ArceusRules.Capped), Has(ArceusRules.Dead), Has(ArceusRules.Nuzlocke), Has(ArceusRules.NoRepeats));
         hurry = Has(ArceusRules.Text);
+        places = WildPlaces.OfGame(game.RomPath);
         league = AzaharLevelCaps.Load(game.RomPath)[8] < 100;
         vials = AzaharVials.Load(game.RomPath);
         trades = AzaharWonderTrades.Load(game.RomPath);

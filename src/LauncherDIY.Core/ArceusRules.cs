@@ -9,13 +9,13 @@ internal static class ArceusRules
 {
     public static readonly IReadOnlySet<PokemonOption> Options = new HashSet<PokemonOption>
     {
-        LevelCap, Permadeath, NuzlockeAssist, NuzlockeDuplicates, RotatingTeam, GymWheel, MedalCards, WonderTrades, FastText, ShowdownExport, SaveReminder,
+        LevelCap, Permadeath, NuzlockeAssist, NuzlockeDuplicates, RotatingTeam, GymWheel, MedalCards, WonderTrades, FastText, ShowdownExport, SaveReminder, NearbyPlaces,
     };
 
     // The words of the note of the badges.
-    public const string Capped = "tope", Dead = "muertos", Nuzlocke = "nuzlocke", NoRepeats = "repetidos", Text = "texto";
+    public const string Capped = "tope", Dead = "muertos", Nuzlocke = "nuzlocke", NoRepeats = "repetidos", Text = "texto", Nearby = "juntas";
     private static readonly (PokemonOption Option, string Word)[] Words =
-        [(LevelCap, Capped), (Permadeath, Dead), (RotatingTeam, "rotatorio"), (GymWheel, "ruleta"), (MedalCards, "cartas"), (NuzlockeAssist, Nuzlocke), (NuzlockeDuplicates, NoRepeats), (FastText, Text)];
+        [(LevelCap, Capped), (Permadeath, Dead), (RotatingTeam, "rotatorio"), (GymWheel, "ruleta"), (MedalCards, "cartas"), (NuzlockeAssist, Nuzlocke), (NuzlockeDuplicates, NoRepeats), (FastText, Text), (NearbyPlaces, Nearby)];
 
     // Strongest: of each milestone of the story and of its end. Species: GameReport.Species of the variant.
     public static void Write(string variant, IReadOnlySet<PokemonOption> options, IReadOnlyList<int> strongest, IReadOnlyList<string> species)

@@ -4,6 +4,12 @@ Lo que ha traído cada versión, de la más nueva a la más antigua. Es la misma
 
 Algunas versiones solo salieron en pruebas: lo que traían viene también en la siguiente. Para descargar la última, ve a la [página principal](README.md).
 
+## 0.3.133
+
+- **Nuevo:** Leyendas Pokémon: Arceus: «Juntar lugares cercanos», para un Nuzlocke más difícil. Los lugares vecinos comparten una sola captura y quedan 41 zonas en lugar de 84. Está junto a «Nuzlocke asistido», y hay que crear una versión nueva.
+- **Nuevo:** El menú de Select dice si puedes capturar donde estás, sin entrar en «Zonas por capturar»: en verde si puedes, en rojo si ya no y en gris si en ese lugar no hay captura. En Arceus, Pokémon X, Y, Rubí Omega, Zafiro Alfa y Platino, con «Nuzlocke asistido».
+- **Arreglado:** En Arceus, «Zonas por capturar» daba por gastado un lugar después de capturar un repetido perdonado o un shiny, aunque todavía podías capturar allí.
+
 ## 0.3.132
 
 - **Nuevo:** Leyendas Pokémon: Arceus ya tiene Nuzlocke asistido, muerte permanente, límite de nivel, Viales, equipo rotatorio, ruleta, cartas e intercambios prodigiosos. En lugar de medallas cuentan ocho hitos de la historia: los cinco señoriales y los combates del final.

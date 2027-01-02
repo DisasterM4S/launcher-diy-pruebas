@@ -31,7 +31,7 @@ public static class PokemonOptionNames
         [PokemonOption.LeagueRules] = "Reglas de la Liga", [PokemonOption.Vials] = "Viales",
         [PokemonOption.RotatingTeam] = "Equipo rotatorio", [PokemonOption.GymWheel] = "Ruleta de medallas", [PokemonOption.MedalCards] = "Cartas de medalla",
         [PokemonOption.EasyRivals] = "Rivales suaves", [PokemonOption.HardRivals] = "Rivales difíciles", [PokemonOption.ExtremeRivals] = "Rivales extremos",
-        [PokemonOption.QuickBalls] = "Veloz Ball en tiendas", [PokemonOption.SsLink] = "Compatible con SS Link",
+        [PokemonOption.QuickBalls] = "Veloz Ball en tiendas", [PokemonOption.SsLink] = "Compatible con SS Link", [PokemonOption.NearbyPlaces] = "Zonas juntas",
         [PokemonOption.EvioliteNoEvolution] = "Mineral Evolutivo sin evolucionar",
     };
 

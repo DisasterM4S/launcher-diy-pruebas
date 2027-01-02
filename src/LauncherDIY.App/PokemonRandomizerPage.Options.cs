@@ -23,7 +23,7 @@ public partial class PokemonRandomizerPage
              TwoEvolutionStarters, SimilarTrainers, BossTeams, TrainerRandomMoves, GymPowerCurve, NoTrainerLegendaries,
              NoStaticLegendaries, LeagueRules, RivalStarter, EasierCatching]),
         new("Nuzlocke", SymbolRegular.HeartPulse24, "#C86BC6", "Reglas y ayudas para jugar un Nuzlocke.",
-            [NuzlockeAssist, NuzlockeDuplicates, Permadeath, HealingAfterOpponent, Vials, RotatingTeam, GymWheel, MedalCards, FixedBattleStyle,
+            [NuzlockeAssist, NuzlockeDuplicates, NearbyPlaces, Permadeath, HealingAfterOpponent, Vials, RotatingTeam, GymWheel, MedalCards, FixedBattleStyle,
              SaveReminder, ShowdownExport]),
         new("Comodidades", SymbolRegular.Sparkle24, "#96D9D6", "Atajos y mejoras de calidad de vida que no cambian la dificultad.",
             [BothBikes, FieldHms, ForgetHms, UniversalHms, FastEggs, ShinyRate, WonderTrades, FastText, IndoorRunning,
@@ -51,7 +51,7 @@ public partial class PokemonRandomizerPage
         [WildVariety] = new(false, WildEncounters), [NoWildLegendaries] = new(false, WildEncounters), [TwoEvolutionStarters] = new(false, Starters),
         [SimilarTrainers] = new(false, Trainers), [GymPowerCurve] = new(false, Trainers), [TrainerRandomMoves] = new(false, Trainers),
         [BossTeams] = new(false, Trainers), [NoTrainerLegendaries] = new(false, Trainers), [FasterLevels] = new(false, WildEncounters, Trainers),
-        [NuzlockeDuplicates] = new(false, NuzlockeAssist), [LeagueRules] = new(false, LevelCap), [RivalStarter] = new(true, Starters, Trainers),
+        [NuzlockeDuplicates] = new(false, NuzlockeAssist), [NearbyPlaces] = new(false, NuzlockeAssist), [LeagueRules] = new(false, LevelCap), [RivalStarter] = new(true, Starters, Trainers),
     };
 
     // What comes on with each of the main ones, because it plays better so. It can be turned off.
@@ -69,7 +69,7 @@ public partial class PokemonRandomizerPage
         [GiftItems] = "Leyendas Pokémon: Arceus, " + Most, [HeartScales] = Most, [MartRareCandies] = "Leyendas Pokémon: Arceus, " + Most, [ShinyRate] = "Leyendas Pokémon: Arceus (con su actualización 1.1.1), " + Most, [Vials] = "Leyendas Pokémon: Arceus, " + Most, [LeagueRules] = "Leyendas Pokémon: Arceus, " + Most, [FieldHms] = "ediciones verificadas, de Game Boy a Nintendo 3DS (Alola no tiene MO)", [ForgetHms] = Machines, [FastEggs] = Most,
         [WonderTrades] = "Leyendas Pokémon: Arceus, " + Most, [PoliticalNpcs] = "Leyendas Pokémon: Arceus, " + Most, [NuzlockeAssist] = "Leyendas Pokémon: Arceus, " + Most, [NuzlockeDuplicates] = "Leyendas Pokémon: Arceus, " + Most, [HealingAfterOpponent] = Most, [FixedBattleStyle] = Most, [ShowdownExport] = "Leyendas Pokémon: Arceus, " + Full,
         [SaveReminder] = "Leyendas Pokémon: Arceus, " + Full, [RotatingTeam] = "Leyendas Pokémon: Arceus, " + Full, [GymWheel] = "Leyendas Pokémon: Arceus, " + Full, [MedalCards] = "Leyendas Pokémon: Arceus, " + Full, [QuickBalls] = "Leyendas Pokémon: Arceus, " + Most, [SsLink] = "Pokémon Y (USA)",
-        [EvioliteNoEvolution] = "los juegos que tienen Mineral Evolutivo, de Pokémon Negro y Blanco a Ultrasol y Ultraluna",
+        [NearbyPlaces] = "Leyendas Pokémon: Arceus", [EvioliteNoEvolution] = "los juegos que tienen Mineral Evolutivo, de Pokémon Negro y Blanco a Ultrasol y Ultraluna",
     };
 
     // Those that Boundless already brings, whatever is chosen here.
@@ -162,6 +162,7 @@ public partial class PokemonRandomizerPage
             (FixedBattleStyle, "Estilo de combate Fijo obligatorio", "No se ofrece cambiar de Pokémon cuando debilitas al del rival." + (boundless ? " En Normal y Desafío el juego ya es así; con esta opción, también en Fácil." : "")),
             (HealingAfterOpponent, "Curaciones tras el rival", "En combate solo puedes usar un objeto curativo después de que el rival use uno, y de su mismo nivel o inferior (tras una Superpoción, una Poción o una Superpoción)." + (boundless ? " También cuentan las bayas curativas que se coma: en este juego los entrenadores no llevan pociones. Una Zidra permite hasta una Superpoción. En Normal y Desafío, donde el juego no deja abrir la mochila contra entrenadores, se abre solo para esto." : "")),
             (ShinyRate, boundless ? "Más shiny en regalos y Huevos" : $"Probabilidad de shiny 1/{(unova ? 512 : 1024)}", boundless ? "Los Huevos y los Pokémon que te regalan salen shiny 1 de cada 512 veces, como ya hacen los salvajes en este juego." : $"Los shiny salen 1 de cada {(unova ? 512 : 1024)} veces en lugar de 1 de cada {(ds ? 8192 : 4096)}."),
+            (NearbyPlaces, "Juntar lugares cercanos", "Los lugares que están cerca comparten una sola captura."),
             (NuzlockeDuplicates, "Perdonar familias repetidas", "Encontrar una familia que ya tienes no gasta la oportunidad de la zona: puedes huir sin perderla o capturarlo, y entonces cuenta como la captura de la zona."),
             (NoWildLegendaries, "Excluir legendarios y singulares de encuentros salvajes", "No salen legendarios ni singulares en estado salvaje. Sin esta opción, aparecen en muy pocas zonas."),
             (NoTrainerLegendaries, "Excluir legendarios de entrenadores", "Ningún entrenador lleva legendarios ni singulares, tampoco en la Liga. Sin esta opción, son raros, sobre todo al principio."),

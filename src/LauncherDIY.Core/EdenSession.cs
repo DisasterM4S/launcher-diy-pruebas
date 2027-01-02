@@ -25,7 +25,7 @@ public static class EdenSession
                 using var memory = EdenMemory.Open(id);
                 if (memory?.Find() != true) continue;
                 for (int tries = 0; tries < 12; tries++, Thread.Sleep(25))
-                    if (new EdenGame(id, romPath, null!, memory).Collect() is { } read) return read;
+                    if (new EdenGame(id, romPath, null!, memory) is var game && game.Collect() is { } read) return read with { Here = game.Here() };
             }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException) { }
@@ -151,7 +151,13 @@ internal sealed class EdenGame(int processId, string romPath, IGymScreen screen,
     // Null when nobody is walking. What is open over the world does not let them move.
     internal Spot? Where()
     {
-        if (Fighting || Now() is not { } now) return null;
+        return Fighting ? null : Stands();
+    }
+
+    // Also in a battle.
+    private Spot? Stands()
+    {
+        if (Now() is not { } now) return null;
         long at = memory.Part(Coordinates);
         if (at == 0 || memory.Read(at + AreaOffset, 0x20) is not { } area || memory.Read(at + PositionOffset, 12) is not { } place || Party() == 0) return null;
         int end = Array.IndexOf(area, (byte)0);
@@ -265,7 +271,20 @@ internal sealed class EdenGame(int processId, string romPath, IGymScreen screen,
     internal AzaharShowdownSession.Collection? Collect() => Now() is { } now && Raw()?.Everybody() is { } all ? ArceusStory.Collect(all, now.Badges) : null;
 
     // The shapes of its places take a moment to read.
-    internal void LoadMap() => map = PokemonRandomizer.ReadArceus(RomPath, GameReport.Map);
+    internal void LoadMap()
+    {
+        lock (Maps)
+            if (!Maps.TryGetValue(RomPath, out map) && PokemonRandomizer.ReadArceus(RomPath, GameReport.Map) is { } read) Maps[RomPath] = map = read;
+    }
+
+    private static readonly Dictionary<string, NamedMap> Maps = [];
+
+    // The place whose catch would be spent here, with the near ones if they count as one.
+    internal string? Here()
+    {
+        if (map is null) LoadMap();
+        return Stands() is { } now && map?.At(now.Area, now.X, now.Y, now.Z) is > 0 and var number && WildPlaces.OfGame(RomPath) is { } places ? places.Names.GetValueOrDefault(places.At(number)) : null;
+    }
 
     internal override string? PlaceName() => Where() is { } now && map?.At(now.Area, now.X, now.Y, now.Z) is > 0 and var number && WildPlaces.Of("Arceus") is { } places ? places.Names.GetValueOrDefault(places.At(number)) : null;
 }
