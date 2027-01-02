@@ -73,8 +73,34 @@ internal static class SofaGlyphs
         return line;
     }
 
+    // The ones that are held at once.
+    public static StackPanel Together(IReadOnlyList<PadButton> buttons, PadKind kind)
+    {
+        var line = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        foreach (var button in buttons)
+        {
+            if (line.Children.Count > 0) line.Children.Add(Text("+", 18, "MutedBrush", margin: new Thickness(7, 0, 7, 0)));
+            line.Children.Add(Of(button, kind));
+        }
+        AutomationProperties.SetName(line, Words(buttons, kind));
+        return line;
+    }
+
+    public static string Words(IReadOnlyList<PadButton> buttons, PadKind kind)
+    {
+        var names = buttons.Select(button => NameOf(button, kind)).ToList();
+        return names.Count < 2 ? string.Concat(names) : string.Join(", ", names.SkipLast(1)) + " y " + names[^1];
+    }
+
+    private static string NameOf(PadButton button, PadKind kind) => kind == PadKind.PlayStation
+        ? button switch { PadButton.Accept => "✕", PadButton.Back => "○", PadButton.Menu => "□", PadButton.Favorite => "△", PadButton.Previous => "L1", PadButton.Next => "R1", PadButton.LeftTrigger => "L2", PadButton.RightTrigger => "R2",
+            PadButton.LeftStick => "L3", PadButton.RightStick => "R3", PadButton.Search => "OPTIONS", PadButton.Sofa => "SHARE", _ => button.ToString() }
+        : button switch { PadButton.Accept => "A", PadButton.Back => "B", PadButton.Menu => "X", PadButton.Favorite => "Y", PadButton.Previous => "LB", PadButton.Next => "RB", PadButton.LeftTrigger => "LT", PadButton.RightTrigger => "RT",
+            PadButton.LeftStick => "LS", PadButton.RightStick => "RS", PadButton.Search => "☰", PadButton.Sofa => "⧉", _ => button.ToString() };
+
     public static FrameworkElement Of(PadButton button, PadKind kind)
     {
+        if (button > PadButton.Sofa) return Key(NameOf(button, kind));
         if (kind == PadKind.Keyboard)
             return Key(button switch { PadButton.Accept => "Intro", PadButton.Back => "Esc", PadButton.Favorite => "F", PadButton.Menu => "X", PadButton.Search => "B", PadButton.Sofa => "F11", PadButton.Previous => "Re Pág", PadButton.Next => "Av Pág",
                 PadButton.Left or PadButton.Right => "← →", _ => "↑ ↓" });

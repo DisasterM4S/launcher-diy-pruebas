@@ -7,7 +7,7 @@ using System.Windows.Threading;
 
 namespace LauncherDIY.App;
 
-// Leaving a game with the controller: the two buttons of the middle, held for a while over the emulator, close it as its own X would.
+// Leaving a game with the controller: the two buttons of the middle, or the ones the player chose, held for a while over the emulator, close it as its own X would.
 internal static class GameExit
 {
     // Before this it may be only the game being played.
@@ -17,7 +17,15 @@ internal static class GameExit
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
     // What the emulators call the button that does close, in the languages they are likely to be in. Not «Cerrar»: it is also the X of the question, which means no.
     private static readonly HashSet<string> Yes = new(StringComparer.CurrentCultureIgnoreCase) { "Sí", "Si", "Yes", "OK", "Aceptar", "Salir", "Exit", "Quit", "Detener", "Stop", "Oui", "Ja", "Sim", "Sì" };
-    private static string mark = "";
+    private static string mark = "", chosen = "";
+
+    // With only one, the game would be left by playing.
+    public const int Fewest = 2, Most = 4;
+    public static readonly IReadOnlyList<PadButton> Usual = [PadButton.Sofa, PadButton.Search];
+    private static volatile IReadOnlyList<PadButton> buttons = Usual;
+
+    // The ones that are held to leave.
+    public static IReadOnlyList<PadButton> Buttons => buttons;
 
     public static bool Enabled { get; private set; } = true;
 
@@ -25,7 +33,34 @@ internal static class GameExit
     {
         mark = Path.Combine(dataRoot, "Sin salir con el mando.txt");
         Enabled = !File.Exists(mark);
+        chosen = Path.Combine(dataRoot, "Botones para salir del juego.txt");
+        try
+        {
+            if (!File.Exists(chosen)) return;
+            var read = File.ReadAllText(chosen).Split([' ', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Select(word => Enum.TryParse<PadButton>(word, out var one) && Enum.IsDefined(one) ? one : PadButton.Left).Distinct().ToList();
+            if (read.Count is >= Fewest and <= Most && read.All(Counts)) buttons = read;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
     }
+
+    // The directions do not: a stick may be off its centre.
+    public static bool Counts(PadButton button) => button > PadButton.Down;
+
+    public static bool IsUsual => Usual.Count == buttons.Count && Usual.All(buttons.Contains);
+
+    public static void Choose(IReadOnlyList<PadButton> which)
+    {
+        buttons = which;
+        try
+        {
+            if (IsUsual) File.Delete(chosen);
+            else File.WriteAllText(chosen, string.Join(' ', which));
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+    }
+
+    // They are down, with others or not.
+    public static bool Asking(IReadOnlySet<PadButton> down) => Enabled && buttons.All(down.Contains);
 
     public static void Turn(bool on)
     {
@@ -63,8 +98,14 @@ internal static class GameExit
             {
                 await Task.Delay(held is null ? 110 : 40, cancellation).ConfigureAwait(false);
                 var window = GetForegroundWindow();
-                var both = Enabled && OwnerOf(window) == processId && Both(pad.Held());
-                if (!both)
+                // Windows tells no window in front in the separate desktop of the tests.
+                if (window == IntPtr.Zero && GamePad.Simulated)
+                {
+                    process.Refresh();
+                    window = process.MainWindowHandle;
+                }
+                var all = Enabled && OwnerOf(window) == processId && OnlyThose(pad.Held());
+                if (!all)
                 {
                     if (warned) Hide();
                     (held, warned, spent) = (null, false, false);
@@ -86,7 +127,7 @@ internal static class GameExit
                 Show(one => one.Say(window, $"Cerrando {emulator}…", ""));
                 if (await Close(process, cancellation).ConfigureAwait(false)) break;
                 refused = Stopwatch.StartNew();
-                Show(one => one.Say(window, $"{emulator} no se cierra", "Puede que esté preguntando algo. Si no responde, mantén otra vez los dos botones para forzar el cierre."));
+                Show(one => one.Say(window, $"{emulator} no se cierra", "Puede que esté preguntando algo. Si no responde, mantén otra vez los mismos botones para forzar el cierre."));
                 await Task.Delay(4500, cancellation).ConfigureAwait(false);
                 Hide();
             }
@@ -99,8 +140,8 @@ internal static class GameExit
         return asked && !cancellation.IsCancellationRequested;
     }
 
-    // Only those two: with others it is a shortcut of the game, such as the one that restarts it. A stick may be off its centre.
-    private static bool Both(IReadOnlySet<PadButton> down) => down.Contains(PadButton.Search) && down.Contains(PadButton.Sofa) && down.All(button => button is PadButton.Search or PadButton.Sofa or <= PadButton.Down);
+    // With others it is a shortcut of the game, such as the one that restarts it.
+    private static bool OnlyThose(IReadOnlySet<PadButton> down) => buttons is var which && which.All(down.Contains) && down.All(button => !Counts(button) || which.Contains(button));
 
     // As with the X of its window, so that it puts everything in its place. Some ask first, and the player has already answered.
     private static async Task<bool> Close(Process process, CancellationToken cancellation)

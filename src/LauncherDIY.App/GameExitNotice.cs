@@ -43,10 +43,11 @@ internal sealed class GameExitNotice : Window
     {
         all.Children.Clear();
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
-        buttons.Children.Add(SofaGlyphs.Of(PadButton.Sofa, kind));
-        buttons.Children.Add(Text("+", 18, "MutedBrush", margin: new Thickness(7, 0, 7, 0)));
-        buttons.Children.Add(SofaGlyphs.Of(PadButton.Search, kind));
-        DockPanel.SetDock(buttons, Dock.Left);
+        buttons.Children.Add(SofaGlyphs.Together(GameExit.Buttons, kind));
+        // With more than two there is no place for the words beside them.
+        var many = GameExit.Buttons.Count > 2;
+        if (many) buttons.Margin = new Thickness(0, 0, 0, 12);
+        DockPanel.SetDock(buttons, many ? Dock.Top : Dock.Left);
         var title = White(force ? "Sigue pulsando para forzar el cierre" : "Sigue pulsando para salir del juego", 19, FontWeights.SemiBold);
         title.VerticalAlignment = VerticalAlignment.Center;
         all.Children.Add(new DockPanel { Children = { buttons, title } });

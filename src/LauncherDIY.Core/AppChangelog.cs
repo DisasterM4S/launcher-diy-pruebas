@@ -17,6 +17,8 @@ public static class AppChangelog
 
     public static IReadOnlyList<Entry> Entries { get; } =
     [
+        V("0.3.128",
+            New("Elige con qué botones del mando sales del juego: de dos a cuatro, también los gatillos y los sticks al pulsarlos. Está en Ajustes, en «Botones para salir del juego». Si no lo cambias, siguen siendo los dos del centro.")),
         V("0.3.127",
             New("Sección PC para los juegos de Pokémon hechos por fans, probada con Pokémon Z y Pokémon Añil. Arrastra la carpeta del juego a la ventana: se abre sin emulador y se cuenta el tiempo que juegas."),
             New("La ficha y «Mi partida» de esos juegos enseñan tu equipo, tus medallas y el tiempo jugado. También se ven en el modo sofá."),

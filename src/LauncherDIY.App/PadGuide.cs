@@ -91,6 +91,8 @@ internal static class PadGuide
             over.Activate();
             window = over;
         }
+        // It is reading the buttons by itself.
+        if (window is ExitButtonsWindow) return;
         // The same button that brought the app over the game goes back to it.
         if (button == PadButton.Sofa && GameBreak.On)
         {

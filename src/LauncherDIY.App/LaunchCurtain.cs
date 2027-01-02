@@ -33,20 +33,20 @@ internal sealed class LaunchCurtain : Grid
         words.Children.Add(name);
         words.Children.Add(note);
         // How to come back, for whoever plays with the controller.
-        if (GameBreak.Enabled && PadGuide.Kind != PadKind.Keyboard) Hint("Para consultar algo sin salir, mantén", PadButton.Sofa);
-        if (GameExit.Enabled && PadGuide.Kind != PadKind.Keyboard) Hint("Para salir del juego, mantén", PadButton.Sofa, PadButton.Search);
+        if (GameBreak.Enabled && PadGuide.Kind != PadKind.Keyboard) Hint("Para consultar algo sin salir, mantén", "+", PadButton.Sofa);
+        if (GameExit.Enabled && PadGuide.Kind != PadKind.Keyboard) Hint("Para salir del juego, mantén", "+", [.. GameExit.Buttons]);
         if (speed is not null && PadGuide.Kind != PadKind.Keyboard)
         {
-            Hint("Más lento o más rápido:" + (speed.Triggers ? PadGuide.Kind == PadKind.PlayStation ? " L2 y R2" : " LT y RT" : ""), speed.Triggers ? [] : [PadButton.Previous, PadButton.Next]);
+            Hint("Más lento o más rápido:" + (speed.Triggers ? PadGuide.Kind == PadKind.PlayStation ? " L2 y R2" : " LT y RT" : ""), "/", speed.Triggers ? [] : [PadButton.Previous, PadButton.Next]);
         }
-        void Hint(string what, params PadButton[] buttons)
+        void Hint(string what, string between, params PadButton[] buttons)
         {
             var leave = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0) };
             TextBlock Say(string text) => new() { Text = text, FontSize = 15, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
             leave.Children.Add(Say(what));
             foreach (var button in buttons)
             {
-                if (button != buttons[0]) leave.Children.Add(Say(button == PadButton.Next ? "/" : "+"));
+                if (button != buttons[0]) leave.Children.Add(Say(between));
                 leave.Children.Add(SofaGlyphs.Of(button, PadGuide.Kind));
             }
             words.Children.Add(leave);

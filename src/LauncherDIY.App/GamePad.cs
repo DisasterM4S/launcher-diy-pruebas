@@ -3,7 +3,8 @@ using System.Windows.Threading;
 
 namespace LauncherDIY.App;
 
-public enum PadButton { Left, Right, Up, Down, Accept, Back, Favorite, Previous, Next, Menu, Search, Sofa }
+// From LeftTrigger on, the app does nothing with them: they only count for the combination that leaves a game.
+public enum PadButton { Left, Right, Up, Down, Accept, Back, Favorite, Previous, Next, Menu, Search, Sofa, LeftTrigger, RightTrigger, LeftStick, RightStick }
 
 // Whose drawings go beside each action.
 public enum PadKind { Keyboard, Xbox, PlayStation }
@@ -54,6 +55,7 @@ internal sealed class GamePad
     private void Look()
     {
         var down = Down();
+        down.RemoveWhere(button => button > PadButton.Sofa);
         var now = DateTime.UtcNow;
         foreach (var button in held.Keys.Where(button => !down.Contains(button)).ToList()) held.Remove(button);
         foreach (var button in down)
@@ -125,6 +127,10 @@ internal sealed class GamePad
                 if (Math.Abs((int)state.RightY) > Dead / 2) stick = state.RightY / 32768.0;
                 Add((state.Buttons & 0x0100) != 0, PadButton.Previous);
                 Add((state.Buttons & 0x0200) != 0, PadButton.Next);
+                Add(state.LeftTrigger > 100, PadButton.LeftTrigger);
+                Add(state.RightTrigger > 100, PadButton.RightTrigger);
+                Add((state.Buttons & 0x0040) != 0, PadButton.LeftStick);
+                Add((state.Buttons & 0x0080) != 0, PadButton.RightStick);
             }
             if (down.Count > 0 || stick != 0)
             {
@@ -150,6 +156,10 @@ internal sealed class GamePad
                 Add((info.Buttons & 8) != 0, PadButton.Favorite);
                 Add((info.Buttons & 16) != 0, PadButton.Previous);
                 Add((info.Buttons & 32) != 0, PadButton.Next);
+                Add((info.Buttons & 64) != 0, PadButton.LeftTrigger);
+                Add((info.Buttons & 128) != 0, PadButton.RightTrigger);
+                Add((info.Buttons & 1024) != 0, PadButton.LeftStick);
+                Add((info.Buttons & 2048) != 0, PadButton.RightStick);
             }
         }
         catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException) { }

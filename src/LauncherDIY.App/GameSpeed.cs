@@ -66,7 +66,10 @@ internal static class GameSpeed
             while (!process.HasExited)
             {
                 await Task.Delay(30, cancellation).ConfigureAwait(false);
-                var (slower, faster) = speed.Triggers ? pad.Triggers() : pad.Held() is var held ? (held.Contains(PadButton.Previous), held.Contains(PadButton.Next)) : default;
+                var held = pad.Held();
+                var (slower, faster) = speed.Triggers ? pad.Triggers() : (held.Contains(PadButton.Previous), held.Contains(PadButton.Next));
+                // The player may have chosen them for leaving the game.
+                if (GameExit.Asking(held)) slower = faster = true;
                 var way = slower == faster ? 0 : faster ? 1 : -1;
                 if (way == 0)
                 {

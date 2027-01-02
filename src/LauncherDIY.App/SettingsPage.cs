@@ -69,9 +69,14 @@ internal sealed class SettingsPage : UserControl
             level));
 
         all.Children.Add(Heading("Modo sofá y mando"));
+        var leave = Row("Botones para salir del juego", $"Ahora, {SofaGlyphs.Words(GameExit.Buttons, PadKind.Xbox)} en el de Xbox, o {SofaGlyphs.Words(GameExit.Buttons, PadKind.PlayStation)} en el de PlayStation.",
+            Go("Cambiar…", "Cambiar los botones para salir del juego", () => ExitButtonsWindow.Ask(Window.GetWindow(this)), always: true));
+        void Leaving(bool on) => (leave.IsEnabled, leave.Opacity) = (on, on ? 1 : 0.45);
+        Leaving(GameExit.Enabled);
         all.Children.Add(Group(
             Switch("Abrir siempre en modo sofá", "Launcher DIY arranca a pantalla completa, listo para el mando.", links.StartsInSofa(), links.StartInSofa, !links.ReadOnly),
-            Switch("Salir del juego con el mando", "Mantén ⧉ y ☰ en el de Xbox, o SHARE y OPTIONS en el de PlayStation, unos tres segundos.", GameExit.Enabled, GameExit.Turn),
+            Switch("Salir del juego con el mando", "Mantén los botones elegidos unos tres segundos. Antes te avisa, y si sueltas sigues jugando.", GameExit.Enabled, on => { GameExit.Turn(on); Leaving(on); }),
+            leave,
             Switch("Abrir Launcher DIY sobre el juego", "Mantén ⧉ en el de Xbox, o SHARE en el de PlayStation, un momento: el juego se queda en pausa y puedes mirar movimientos, capturas o tu partida. El mismo botón vuelve al juego.", GameBreak.Enabled, GameBreak.Turn),
             Switch("Cambiar la velocidad con LB y RB", "En Game Boy, GBA y DS: LB va más lento y RB más rápido, y al mantenerlos sigue cambiando. Si en tu emulador ya son la L y la R del juego, se usan LT y RT.", GameSpeed.Enabled, GameSpeed.Turn)));
 
