@@ -4,6 +4,10 @@ Lo que ha traído cada versión, de la más nueva a la más antigua. Es la misma
 
 Algunas versiones solo salieron en pruebas: lo que traían viene también en la siguiente. Para descargar la última, ve a la [página principal](README.md).
 
+## 0.3.129
+
+- **Nuevo:** Las fichas de Pokémon Z y Pokémon Añil explican cómo activar su propio Modo Random. En Pokémon Z hay que pasarse el juego una vez, y la ficha te dice si ya lo tienes desbloqueado.
+
 ## 0.3.128
 
 - **Nuevo:** Elige con qué botones del mando sales del juego: de dos a cuatro, también los gatillos y los sticks al pulsarlos. Está en Ajustes, en «Botones para salir del juego». Si no lo cambias, siguen siendo los dos del centro.

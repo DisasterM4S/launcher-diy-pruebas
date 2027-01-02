@@ -117,6 +117,22 @@ public static partial class PcGame
     [GeneratedRegex(@"^(?:Game(?:_(?<slot>\d{1,4}))?(?<auto>_autosave)?|(?<many>Partida) (?<slot>\d{1,4})|(?<own>Auto) (?<slot>\d{1,4}))\.rxdata$", RegexOptions.IgnoreCase)]
     private static partial Regex SaveName();
 
+    // The games that can randomize themselves, and how it is done in each: in a line, and with its details.
+    public static (string Short, string Long)? RandomMode(string file) => !Is(file) ? null : (RawTitle(file), NamesSpecies(file)) switch
+    {
+        // It offers it once the game leaves this file, after its credits.
+        ("Pokemon Z", false) when File.Exists(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file))!, "Data", "amadeus.dat")) =>
+            ("Modo Random desbloqueado: di que sí cuando te lo pregunte al empezar una partida nueva.",
+             "Cambia los Pokémon salvajes, los entrenadores, los objetos y los movimientos. También te preguntará si lo quieres progresivo, que es lo recomendado."),
+        ("Pokemon Z", false) =>
+            ("Tiene Modo Random, pero antes hay que pasarse el juego una vez.",
+             "Cuando salgan los créditos se desbloquea, y el juego te preguntará si lo quieres al empezar una partida nueva. Si cambias el juego de carpeta, llévate la carpeta entera: lo desbloqueado se guarda en ella."),
+        ("Pokemon Anil", true) =>
+            ("Tiene Modo Random: al empezar una partida nueva, usa tu PC dentro del juego y elígelo.",
+             "En el mismo menú están el Nuzlocke y otros modos, y se pueden juntar varios. El Random puede ser completo o semi, y una vez puesto no se puede quitar de esa partida."),
+        _ => null,
+    };
+
     // The picture of a species in the game itself: it can have some that no other game has. Two drawings side by side.
     public static string? Icon(string file, int species, int form = 0) => Icon(file, Path.Combine("Graphics", "Icons"), $"icon{species:000}", form);
 

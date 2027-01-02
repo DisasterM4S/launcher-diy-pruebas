@@ -145,6 +145,7 @@ public partial class MainWindow
         ShowFavorite(row);
         ShowVariant(row);
         ShowShared();
+        ShowRandomMode(row);
         ShowRpc(row);
         var hours = playTime.Total(row.Entry.Id);
         DetailsPlayed.Text = LastPlayedText(row.Entry.Id) + (hours >= 60 ? $" · {AzaharRun.Duration(hours)} en la app" : "");
@@ -222,6 +223,16 @@ public partial class MainWindow
         }
         DetailsHint.Text = !row.Exists || look is null && !row.HasPcRun || progress is not null ? "" : "Cuando guardes dentro del juego, aquí verás tu equipo, tus medallas y las horas jugadas.";
         DetailsHint.Visibility = DetailsHint.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // This application does not randomize the games of PC, but some do it themselves.
+    private void ShowRandomMode(GameRow row)
+    {
+        var mode = row.HasPcRun ? PcGame.RandomMode(row.FilePath) : null;
+        RandomModeNotice.Text = mode?.Short ?? "";
+        RandomModeNotice.ToolTip = mode?.Long;
+        System.Windows.Automation.AutomationProperties.SetHelpText(RandomModeNotice, mode?.Long ?? "");
+        RandomModeNotice.Visibility = mode is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     // What would spoil the game and can be known before playing.

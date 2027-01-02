@@ -621,6 +621,8 @@
                             <Button x:Name="CourierButton" Click="OpenCourier" HorizontalAlignment="Center" Margin="0,6,0,0" Visibility="Collapsed" />
                             <TextBlock x:Name="DetailsVariant" FontSize="12" Foreground="{DynamicResource TextBrush}" TextAlignment="Center" TextWrapping="Wrap"
                                        TextTrimming="CharacterEllipsis" MaxHeight="50" Margin="0,6,0,0" Visibility="Collapsed" />
+                            <TextBlock x:Name="RandomModeNotice" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextAlignment="Center" TextWrapping="Wrap"
+                                       Margin="6,8,6,0" Visibility="Collapsed" />
                             <TextBlock x:Name="RpcNotice" FontSize="12" Foreground="{DynamicResource WarningBrush}" TextAlignment="Center" TextWrapping="Wrap"
                                        Margin="0,8,0,0" Visibility="Collapsed" />
                             <Button x:Name="RpcButton" Click="TurnOnRpc" Content="Activar" HorizontalAlignment="Center" Margin="0,6,0,0" Visibility="Collapsed"

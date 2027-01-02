@@ -17,6 +17,8 @@ public static class AppChangelog
 
     public static IReadOnlyList<Entry> Entries { get; } =
     [
+        V("0.3.129",
+            New("Las fichas de Pokémon Z y Pokémon Añil explican cómo activar su propio Modo Random. En Pokémon Z hay que pasarse el juego una vez, y la ficha te dice si ya lo tienes desbloqueado.")),
         V("0.3.128",
             New("Elige con qué botones del mando sales del juego: de dos a cuatro, también los gatillos y los sticks al pulsarlos. Está en Ajustes, en «Botones para salir del juego». Si no lo cambias, siguen siendo los dos del centro.")),
         V("0.3.127",
