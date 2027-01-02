@@ -30,6 +30,7 @@ public partial class PokemonRandomizerPage
         [NoTrainerLegendaries] = ("Excluir legendarios de entrenadores", "Ningún entrenador lleva legendarios ni singulares, salvo el último de la historia. Sin esta opción, son raros y no salen antes del nivel 40."),
         [LevelEvolutions] = ("Evolucionar solo por nivel", "Basta con subir de nivel: sin objetos, amistad, horas ni condiciones especiales. Eevee y Scyther siguen eligiendo su evolución con una piedra, un objeto o la hora."),
         [EasierEvolutions] = ("Evolucionar antes", "Baja los niveles más altos: ninguna evolución pasa del 40, ni del 30 si aún queda otra después."),
+        [ShinyRate] = ("Probabilidad de shiny 1/1024", "Los shiny salen 1 de cada 1024 veces en lugar de 1 de cada 4096. Lo que ya los hace más fáciles de encontrar, como completar su página de la Pokédex o las apariciones masivas, también cuenta cuatro veces más."),
         [PoliticalNpcs] = ("Vecinos politizados", "Los vecinos dicen frases satíricas de política española, de todos los colores. Solo en partidas en español."),
     };
 }

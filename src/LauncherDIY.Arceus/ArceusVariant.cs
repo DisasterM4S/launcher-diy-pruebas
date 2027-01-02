@@ -9,7 +9,7 @@ public sealed record ArceusVariant(string Title, string Original, long Size, uin
     public const string Extension = ".diyswitch";
     // It only has what changes in the game: about eight megabytes.
     public const long MaximumSize = 20_000_000;
-    private const string InfoEntry = "variante.json", FilesFolder = "romfs/";
+    private const string InfoEntry = "variante.json", FilesFolder = "romfs/", ProgramFolder = "exefs/";
 
     public static bool Is(string? path) => string.Equals(Path.GetExtension(path), Extension, StringComparison.OrdinalIgnoreCase);
 
@@ -52,6 +52,7 @@ public sealed record ArceusVariant(string Title, string Original, long Size, uin
     public static void Create(string path, string original, EdenFolder eden, long seed, IReadOnlySet<ArceusOption> options, CancellationToken cancellation)
     {
         using var game = new InstalledGame(original, eden);
+        if (options.Contains(ArceusOption.ShinyRate) && !game.HasShinyRate) throw new GameUnreadableException("Más shiny solo funciona con la actualización 1.1.1 de Leyendas Pokémon: Arceus. Instálala en Eden o quita esa opción.");
         var files = ArceusRandomizer.Generate(game, seed, options, cancellation);
         using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
         Add(InfoEntry, JsonSerializer.SerializeToUtf8Bytes(new ArceusVariant(SwitchTitle.Folder, Path.GetFullPath(original), new FileInfo(original).Length, game.Version)));
@@ -60,6 +61,7 @@ public sealed record ArceusVariant(string Title, string Original, long Size, uin
             cancellation.ThrowIfCancellationRequested();
             Add(FilesFolder + name, data);
         }
+        if (options.Contains(ArceusOption.ShinyRate)) Add(ProgramFolder + ShinyRate.Name, ShinyRate.Patch());
 
         void Add(string name, byte[] data)
         {
@@ -77,7 +79,7 @@ public sealed record ArceusVariant(string Title, string Original, long Size, uin
         folder = Path.GetFullPath(folder);
         if (Directory.Exists(folder)) Directory.Delete(folder, true);
         using var zip = ZipFile.OpenRead(path);
-        foreach (var entry in zip.Entries.Where(entry => entry.FullName.StartsWith(FilesFolder, StringComparison.Ordinal) && !entry.FullName.EndsWith('/')))
+        foreach (var entry in zip.Entries.Where(entry => (entry.FullName.StartsWith(FilesFolder, StringComparison.Ordinal) || entry.FullName.StartsWith(ProgramFolder, StringComparison.Ordinal)) && !entry.FullName.EndsWith('/')))
         {
             var target = Path.GetFullPath(Path.Combine(folder, entry.FullName));
             if (!target.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("La variante está dañada.");

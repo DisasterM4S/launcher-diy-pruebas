@@ -95,6 +95,7 @@ LEYENDAS POKÉMON: ARCEUS
 - Ábrelo siempre con "Jugar" desde Launcher DIY. Cada randomizado tiene su propia partida, y la de tu Arceus normal
   no se toca.
 - Los salvajes del tutorial (Bidoof, Starly y Shinx) no cambian, porque la historia pide capturarlos.
+- La opción de los shiny (1 de cada 1024) solo sale si tienes la actualización 1.1.1.
 - Los mapas de hábitat de la Pokédex del juego siguen enseñando los sitios originales.
 
 JUGAR UN RANDOMIZADO DE RUBÍ OMEGA O POKÉMON Y

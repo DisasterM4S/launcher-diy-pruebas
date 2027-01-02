@@ -27,6 +27,9 @@ public sealed class InstalledGame : IGameFiles, IDisposable
     // That of the update, or 0: what changes in the files depends on it.
     public uint Version { get; }
 
+    // Whether its program is the one that the patch is for.
+    public bool HasShinyRate { get; }
+
     public InstalledGame(string path, EdenFolder eden)
     {
         keys = Keys(eden);
@@ -36,6 +39,7 @@ public sealed class InstalledGame : IGameFiles, IDisposable
             var original = Program(inside, SwitchTitle.Arceus) ?? throw new GameUnreadableException("Ese archivo no tiene dentro Leyendas Pokémon: Arceus, o solo tiene su actualización.");
             var (update, version) = new[] { Update(inside), Update(Installed(eden.Nand)) }.MaxBy(found => found.Version);
             Version = version;
+            HasShinyRate = Build(update ?? original).StartsWith(ShinyRate.Build, StringComparison.Ordinal);
             files = update is null ? original.OpenFileSystem(NcaSectionType.Data, IntegrityCheckLevel.None) : original.OpenFileSystemWithPatch(update, NcaSectionType.Data, IntegrityCheckLevel.None);
         }
         catch (Exception error) when (error is HorizonResultException or MissingKeyException or ArgumentException or InvalidDataException)
@@ -66,6 +70,16 @@ public sealed class InstalledGame : IGameFiles, IDisposable
     {
         foreach (var one in Enumerable.Reverse(open)) one.Dispose();
         open.Clear();
+    }
+
+    // What tells one program from another: in its header.
+    private static string Build(Nca program)
+    {
+        using var file = new UniqueRef<IFile>();
+        program.OpenFileSystem(NcaSectionType.Code, IntegrityCheckLevel.None).OpenFile(ref file.Ref, "/main".ToU8Span(), OpenMode.Read).ThrowIfFailure();
+        var id = new byte[0x20];
+        file.Get.Read(out _, 0x40, id).ThrowIfFailure();
+        return Convert.ToHexString(id);
     }
 
     private static KeySet Keys(EdenFolder eden)

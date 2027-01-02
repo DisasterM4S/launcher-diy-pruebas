@@ -4,6 +4,10 @@ Lo que ha traído cada versión, de la más nueva a la más antigua. Es la misma
 
 Algunas versiones solo salieron en pruebas: lo que traían viene también en la siguiente. Para descargar la última, ve a la [página principal](README.md).
 
+## 0.3.131
+
+- **Nuevo:** Leyendas Pokémon: Arceus también tiene la opción de los shiny: salen 1 de cada 1024 veces en lugar de 1 de cada 4096. Necesita la actualización 1.1.1 del juego, y hay que crear una versión nueva.
+
 ## 0.3.130
 
 - **Nuevo:** Randomizador de Leyendas Pokémon: Arceus, de Nintendo Switch: iniciales, salvajes (también los alfa y las apariciones masivas), entrenadores, tipos, movimientos, evoluciones, objetos, tiendas, curva de nivel y mucho más. Cada opción explica qué hace en este juego.

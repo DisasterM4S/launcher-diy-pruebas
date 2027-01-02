@@ -8,5 +8,5 @@ public enum ArceusOption
     StaticPokemon, Types, ShuffleStats, Evolutions, LevelEvolutions, EasierEvolutions,
     Learnsets, MovePower, MoveAccuracy, MoveType, MovePp, MoveCategory, Tutors, TmCompatibility,
     FieldItems, GiftItems, Shops, WildHeldItems, MartRareCandies, StartingRareCandies,
-    FasterLevels, EasierCatching, PoliticalNpcs,
+    FasterLevels, EasierCatching, PoliticalNpcs, ShinyRate,
 }

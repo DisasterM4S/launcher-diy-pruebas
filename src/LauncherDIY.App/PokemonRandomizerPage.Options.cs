@@ -66,7 +66,7 @@ public partial class PokemonRandomizerPage
     {
         [Permadeath] = "Esmeralda, " + Most, [LevelCap] = "ediciones verificadas, de Game Boy a Nintendo 3DS", [StartingRareCandies] = "ediciones verificadas, de Game Boy a Nintendo 3DS, y Leyendas Pokémon: Arceus",
         [WildMegaStones] = "los juegos de Nintendo 3DS con megaevoluciones y Boundless Black 2", [BothBikes] = "Rubí Omega y Zafiro Alfa", [TrainerRandomMoves] = Teams, [BossTeams] = Teams,
-        [GiftItems] = "Leyendas Pokémon: Arceus, " + Most, [HeartScales] = Most, [MartRareCandies] = "Leyendas Pokémon: Arceus, " + Most, [ShinyRate] = Most, [Vials] = Most, [LeagueRules] = Most, [FieldHms] = "ediciones verificadas, de Game Boy a Nintendo 3DS (Alola no tiene MO)", [ForgetHms] = Machines, [FastEggs] = Most,
+        [GiftItems] = "Leyendas Pokémon: Arceus, " + Most, [HeartScales] = Most, [MartRareCandies] = "Leyendas Pokémon: Arceus, " + Most, [ShinyRate] = "Leyendas Pokémon: Arceus (con su actualización 1.1.1), " + Most, [Vials] = Most, [LeagueRules] = Most, [FieldHms] = "ediciones verificadas, de Game Boy a Nintendo 3DS (Alola no tiene MO)", [ForgetHms] = Machines, [FastEggs] = Most,
         [WonderTrades] = Most, [PoliticalNpcs] = "Leyendas Pokémon: Arceus, " + Most, [NuzlockeAssist] = Most, [NuzlockeDuplicates] = Most, [HealingAfterOpponent] = Most, [FixedBattleStyle] = Most, [ShowdownExport] = Full,
         [SaveReminder] = Full, [RotatingTeam] = Full, [GymWheel] = Full, [MedalCards] = Full, [QuickBalls] = Most, [SsLink] = "Pokémon Y (USA)",
         [EvioliteNoEvolution] = "los juegos que tienen Mineral Evolutivo, de Pokémon Negro y Blanco a Ultrasol y Ultraluna",

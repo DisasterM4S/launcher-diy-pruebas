@@ -59,8 +59,8 @@ public sealed class PokemonRandomizer(string toolsDirectory)
         if (platform.Id == "switch")
         {
             if (PokemonGames.Recognize(game.FilePath) != "Arceus") return new(PokemonRandomizerResult.UnsupportedGame, new HashSet<PokemonOption>());
-            await Task.Run(() => { using var _ = new InstalledGame(game.FilePath, ArceusEden.Player()); }, cancellation).ConfigureAwait(false);
-            return new(PokemonRandomizerResult.Success, Enum.GetValues<ArceusOption>().Select(OfArceus).ToHashSet());
+            var shiny = await Task.Run(() => { using var installed = new InstalledGame(game.FilePath, ArceusEden.Player()); return installed.HasShinyRate; }, cancellation).ConfigureAwait(false);
+            return new(PokemonRandomizerResult.Success, Enum.GetValues<ArceusOption>().Where(option => shiny || option != ArceusOption.ShinyRate).Select(OfArceus).ToHashSet());
         }
 
         var (result, output) = await RunZxAsync(platform,
