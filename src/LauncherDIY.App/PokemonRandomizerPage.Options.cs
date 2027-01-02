@@ -96,7 +96,7 @@ public partial class PokemonRandomizerPage
             (Starters, "Pokémon iniciales", look is null ? "Cambia los Pokémon que puedes elegir al empezar."
                 : look.Starters.Length == 1 ? $"Cambia a {look.StarterNames}, el Pokémon con el que empiezas."
                 : $"Cambia a {look.StarterNames}, los Pokémon que puedes elegir al empezar."),
-            (WildEncounters, "Encuentros salvajes", $"Cambia las especies de cada zona{place}."),
+            (WildEncounters, "Encuentros salvajes", $"Cambia las especies de cada zona{place}. Evita las familias de los iniciales, regalos, fósiles, huevos e intercambios."),
             (Trainers, "Equipos de entrenadores", look is null ? "Cambia los Pokémon de entrenadores y líderes, con sus niveles originales. El Alto Mando y el Campeón no llevan movimientos inútiles."
                 : $"Cambia los Pokémon de los entrenadores{place}, también {look.Leaders}, con sus niveles originales." +
                     (look.Platform == "Game Boy" ? "" : " El Alto Mando y el Campeón no llevan movimientos inútiles, como Gruñido o Salpicadura.")),

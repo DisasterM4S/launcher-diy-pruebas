@@ -34,7 +34,7 @@ public enum GymPrize
 }
 
 // "Equipo rotatorio", "Ruleta de medallas" and "Cartas de medalla" (Omega Ruby, Pokémon Y, Platinum and Boundless Black 2): what happens after each Gym
-// Badge. The randomizer writes which ones a variant has next to it (" - Gimnasios.txt": rotatorio, ruleta, cartas, mt <item> <move>; Launcher DIY adds otra <item> <move> for the rest); this
+// Badge. The randomizer writes which ones a variant has next to it (" - Gimnasios.txt": rotatorio, ruleta, cartas, mt <item> <move>, huevo <species>; Launcher DIY adds otra <item> <move> for the rest); this
 // class has the rules and remembers, in " - Gimnasios.json", what each badge brought. GymWatch does it in the running game.
 // Everything is noted with the time of play at which it was done: loading a save from before undoes it, and the badge
 // brings the same result again, so restarting does not change the luck.
@@ -96,6 +96,7 @@ public sealed class AzaharGymRun
 
     private readonly string statePath, sidecar;
     private readonly List<(ushort Item, int Move)> machines = [];
+    private readonly List<int> eggs = []; // Lines that nobody else has in the variant; none in those from before 0.3.126.
     private State state;
     private readonly AzaharMegaStones? megaStones;
 
@@ -136,6 +137,7 @@ public sealed class AzaharGymRun
         foreach (var line in lines)
             if (line is ["mt", var item, var move] && ushort.TryParse(item, NumberStyles.None, CultureInfo.InvariantCulture, out var number) &&
                 int.TryParse(move, NumberStyles.None, CultureInfo.InvariantCulture, out var taught)) run.machines.Add((number, taught));
+            else if (line is ["huevo", var species] && int.TryParse(species, NumberStyles.None, CultureInfo.InvariantCulture, out var egg)) run.eggs.Add(egg);
         return run.Rotation || run.Wheel || run.Cards ? run : null;
     }
 
@@ -1301,13 +1303,16 @@ public sealed class AzaharGymRun
         }
     }
 
-    // An egg of a line the player does not have yet, if there is any. Not: neither those.
+    // An egg of a line the player does not have yet, if there is any: first, those that the variant keeps for the eggs, which are
+    // neither in the wild nor anywhere else. Not: neither those.
     private PK6 Lay(AzaharGymSave save, int level, Random random, bool pseudo = false, bool hidden = false, IReadOnlyCollection<int>? not = null)
     {
         var owned = save.Members.Concat(save.Boxed().Concat(save.Dead()).Select(stored => stored.Pokemon)).Select(one => save.Family(one.Species)).Concat(not ?? []).ToHashSet();
         var all = pseudo ? Pseudos.Where(species => species <= save.LastSpecies).ToList()
             : Enumerable.Range(1, save.LastSpecies).Where(species => save.Family(species) == species && !AzaharWonderTrades.Legendary.Contains(species) && (!hidden || Hides(save, species))).ToList();
         var fresh = all.Where(species => !owned.Contains(species)).ToList();
+        var kept = eggs.Select(species => save.Family(save.Boundless ? BoundlessNumbers.National(species) : species)).ToHashSet();
+        if (fresh.Any(kept.Contains)) fresh = fresh.Where(kept.Contains).ToList();
         var egg = save.Egg((fresh.Count > 0 ? fresh : all) is var options ? options[random.Next(options.Count)] : 0, level, random);
         // Like every other Pokémon of the randomized game, it brings its Mega Stone when its line can Mega Evolve.
         if (megaStones?.Stone(egg.Species, egg.Gender) is { } stone) egg.HeldItem = stone;

@@ -123,6 +123,8 @@ final class DiyPokemonCommonRules {
     }
 
     void wild(RomHandler rom, List<EncounterSet> areas) {
+        // The events come first: the wild Pokémon cannot be any of them.
+        if (noStaticLegendaries && !staticsWritten && rom.canChangeStaticPokemon()) rom.setStaticPokemon(rom.getStaticPokemon());
         if (faster && !wildRaised) {
             DiyPokemonLevelCurve.wild(areas);
             wildRaised = true;
@@ -139,6 +141,7 @@ final class DiyPokemonCommonRules {
     void trades(RomHandler rom, List<IngameTrade> trades, List<IngameTrade> original) {
         if (evolutionLevels) evolutions.trades(rom, trades, original);
         if (selected.contains("Trades")) different(rom, trades);
+        DiyPokemonDistinct.trades(rom, trades, original);
     }
 
     // Nobody asks for the same species they give.
@@ -161,6 +164,7 @@ final class DiyPokemonCommonRules {
         if (evolutionLevels && selected.contains("StaticPokemon")) evolutions.statics(rom, encounters);
         if (noStaticLegendaries)
             System.out.println("DIY static legendaries replaced " + DiyPokemonStatics.replaceLegendaries(rom, encounters, seed));
+        DiyPokemonDistinct.statics(rom, encounters, java.util.Collections.emptySet());
         // The DS games already write the forme of the record.
         if (rom.generationOfPokemon() > 5) DiyPokemonStatics.formes(encounters);
     }

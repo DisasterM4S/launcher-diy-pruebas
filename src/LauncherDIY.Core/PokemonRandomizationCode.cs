@@ -11,7 +11,7 @@ public sealed record PokemonRandomizationCode(byte Revision, byte Game, uint Rom
 {
     // Raise it with any change that makes the engine give a different variant for the same seed and options (the
     // DiyPokemon*.java files, ZX itself or the PokemonGen* patches): older codes then warn. A check in qa watches it.
-    public const byte CurrentRevision = 13;
+    public const byte CurrentRevision = 14;
     private const byte Format = 1;
     private const int FixedBytes = 14;
     private const string Prefix = "DIY";

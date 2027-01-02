@@ -86,15 +86,15 @@ u32 offer(u32 kind) {
     if (tier) tier--;
     if (kind == 1) return levels[tier];
     if (kind == 2) return ((seed >> 8) + used * 7) & 15;
-    // Blocks of 45 steps over a permutation of the species: two trades of a run do not repeat one.
-    u32 step = 1 + (seed >> 24), skip = used * 45 + 1;
+    // Each trade takes the next one of a permutation of its list. The lists share no evolution line and have 16 each
+    // (DiyPokemonDistinct), one for every trade of a run, so none repeats.
+    u32 step = 1 + (seed >> 24), skip = used;
     at = seed >> 7 & 511;
     do {
         at += step;
         if (at >= PRIME) at -= PRIME;
         species = at;
-        if (skip) skip--;
-    } while (skip || species > 720 || !(pool[tier >> 1][species >> 3] >> (species & 7) & 1));
+    } while (species > 720 || !(pool[tier >> 1][species >> 3] >> (species & 7) & 1) || skip--);
     species++;
     if (kind == 0) return species;
     for (const u16 *p = stones; *p; p++) if ((*p & 1023) == species) {

@@ -3,6 +3,7 @@ import com.dabomstew.pkrandom.pokemon.Evolution;
 import com.dabomstew.pkrandom.pokemon.IngameTrade;
 import com.dabomstew.pkrandom.pokemon.Pokemon;
 import com.dabomstew.pkrandom.romhandlers.Gen6RomHandler;
+import com.dabomstew.pkrandom.romhandlers.RomHandler;
 
 import java.io.File;
 import java.io.IOException;
@@ -152,19 +153,18 @@ final class DiyPokemonWonderTrade3ds {
     private static final int Y_COUNTER_AT = 0x25E108, Y_COUNTER_LIMIT = 0x25EE88;
     private static final int Y_COUNTER_ORIGINAL = 0xED2D0B02;
     private static final byte[] Y_COUNTER = DiyPokemonLevelCap3ds.hex(
-        "04e02de594e09fe50e0051e104e09de40200001a10402de9890000eb1080bde8000051e31088f7ea70209fe5020051e1" +
+        "04e02de594e09fe50e0051e104e09de40200001a10402de9830000eb1080bde8000051e31088f7ea70209fe5020051e1" +
         "9324d005012082029324c005000051e3411402ea0010a0e3060000ea0110a0e3040000ea0210a0e3020000ea0310a0e3" +
-        "000000ea0410a0e3020050e30200000a090050e310208fe201f192e70100a0e110402de96b0000eb1080bde808043b00" +
+        "000000ea0410a0e3020050e30200000a090050e310208fe201f192e70100a0e110402de9650000eb1080bde808043b00" +
         "98033b0060fd3a0060033b0040043b00aa01000010b5084b0121c25c074bc05c0023002803d15b009a42404110bd0400" +
-        "0c401b194008f4e793040000dc02ffff4b4b01001b6870b5002b12d0db69002b0fd0186800280cd0464b1c78464bc65c" +
-        "1f232340182b1cd8072364093340a34217d1002902d1414b188870bd012902d13f4b1878f9e7022904d13a4b18781f23" +
-        "1840f2e73b4b18880329eed0431e9841ebe7394b0024c55c0123002d0cd1374bc258374b53432200501e8241a41a0129" +
-        "07d1344b185dd8e72a001a40a4186d08ebe7022905d1180a07237343c0180f23d6e72d2272435b261d0e180463087343" +
-        "294c01350132c00de418284b4019984201d9274bc018002a02d0013a002af4d1b4239b00984212d8c308e25c07230340" +
-        "1a4101261300334032420ad01d4a80190029a2d01388002b05d118009de70022dbe71a00d9e79c05a40d84420dd10120" +
-        "042900d191e7b5229b0a920098181b2b00d98ae7443a981887e70232e2e7c046909e5e00cc505400db350100c0505400" +
-        "c4505400d050540024340000b0290100b179379e60e3350068e33500d602000029fdffffd4e4350000c09fe51cff2fe1" +
-        "d9e1350000c09fe51cff2fe1ade135000000000000000000");
+        "0c401b194008f4e793040000dc02ffff454b02001b68f0b5002b12d0db69002b0fd01b68002b0cd0404841491d5c1f20" +
+        "0978084018281cd8072049092840884217d1002a02d13b4b1888f0bd012a02d1394b1878f9e7022a04d1354b18781f23" +
+        "1840f2e7354b1888032aeed0431e9841ebe733492c00585c0126002100280cd130481858304b43430800461eb041091a" +
+        "012a07d12d4b585cd7e707003740c9194008ebe7022a05d1180a07236b43c0180f23d5e75b26490871431d0e1b04d80d" +
+        "234b01355b1823494019884201d922494018b42189008842f5d80726c108595c06403141c907eed5002c01d0013ceae7" +
+        "1a490130002aa8d00b88002b01d11800a3e79c05a40d84420cd10120042a9cd0b5229b0a920098181b2b00d995e7443a" +
+        "981892e70231e7e7909e5e00db350100cc505400c0505400c4505400d050540024340000b0290100b179379e48e33500" +
+        "50e33500d602000029fdffffbce4350000c09fe51cff2fe1d9e1350000c09fe51cff2fe1ade135000000000000000000");
     // Hooked instruction, its original word and the entry of the routine that replaces it.
     private static final int[][] Y_COUNTER_HOOKS = {
         {0x40170, 0xE3510000, 0x00}, {0x2E3250, 0xE3510000, 0x28},
@@ -174,7 +174,7 @@ final class DiyPokemonWonderTrade3ds {
     private static final int POOL_SIZE = 91;
 
     // caps: strongest Pokémon of each Gym Leader, the level of the trades after each badge.
-    static void patchCodeKalos(byte[] code, List<Pokemon> pokemon, java.util.Map<Pokemon, int[]> stones, int[] caps)
+    static void patchCodeKalos(byte[] code, RomHandler rom, java.util.Map<Pokemon, int[]> stones, int[] caps)
             throws IOException {
         // The trade table starts two entries earlier; Trades randomization rewrites the entries themselves.
         int start = Y_TABLE - Y_TRADE * Y_ENTRY;
@@ -195,16 +195,18 @@ final class DiyPokemonWonderTrade3ds {
         int at = Y_COUNTER_AT + Y_COUNTER.length;
         for (int i = 0; i < 8; i++) code[at++] = (byte) caps[i];
         for (int i = at; i < at + 4 * POOL_SIZE; i++) code[i] = 0;
-        for (Pokemon species : pokemon) {
-            int level = tradeLevel(species), evolves = level < 0 ? 0 : DiyPokemonWildRules.evolvesAt(species);
-            for (int pair = 0; pair < 4 && level >= 0; pair++)
-                if (level <= caps[pair * 2] && caps[pair * 2 + 1] < evolves)
-                    code[at + pair * POOL_SIZE + (species.number - 1) / 8] |= (byte) (1 << (species.number - 1) % 8);
-        }
+        // One species of each line: the game does not look at what it has already given.
         for (int pair = 0; pair < 4; pair++) {
-            int found = 0;
-            for (int i = 0; i < POOL_SIZE; i++) found += Integer.bitCount(code[at + pair * POOL_SIZE + i] & 255);
-            DiyPokemonLevelCap3ds.require(found > 0, "No species for the surprise trades");
+            java.util.Map<Pokemon, Pokemon> chosen = new java.util.LinkedHashMap<>();
+            for (Pokemon species : rom.getPokemon()) {
+                int level = tradeLevel(species);
+                if (level < 0 || level > caps[pair * 2] || caps[pair * 2 + 1] >= DiyPokemonWildRules.evolvesAt(species) ||
+                    !DiyPokemonDistinct.traded(rom, species, pair)) continue;
+                chosen.putIfAbsent(DiyPokemonDistinct.line(species), species);
+            }
+            DiyPokemonLevelCap3ds.require(!chosen.isEmpty(), "No species for the surprise trades");
+            for (Pokemon species : chosen.values())
+                code[at + pair * POOL_SIZE + (species.number - 1) / 8] |= (byte) (1 << (species.number - 1) % 8);
         }
         at += 4 * POOL_SIZE;
         for (java.util.Map.Entry<Pokemon, int[]> entry : stones.entrySet()) {
@@ -230,7 +232,7 @@ final class DiyPokemonWonderTrade3ds {
     }
 
     // Lowest level a species of the surprise trades can have, or -1 when it never comes out of one.
-    private static int tradeLevel(Pokemon species) {
+    static int tradeLevel(Pokemon species) {
         if (species == null || species.number < 1 || species.number > 721 || tradeEvolves(species) ||
             LEGENDARY.contains(species.number) || species.isLegendary()) return -1;
         return DiyPokemonWildRules.requiredLevel(species);
@@ -238,11 +240,11 @@ final class DiyPokemonWonderTrade3ds {
 
     // One line per species: national number and the lowest level it can have by evolving.
     // Species that evolve by trading are left out, so the received Pokémon never evolves on arrival.
-    static void writePool(List<Pokemon> pokemon, String destination) throws IOException {
+    static void writePool(RomHandler rom, String destination) throws IOException {
         StringBuilder pool = new StringBuilder();
-        for (Pokemon species : pokemon) {
+        for (Pokemon species : rom.getPokemon()) {
             int level = tradeLevel(species);
-            if (level < 0) continue;
+            if (level < 0 || !DiyPokemonDistinct.traded(rom, species, -1)) continue;
             // Third column: level at which it would already have evolved (101 when it never does by level).
             int evolves = Math.min(101, DiyPokemonWildRules.evolvesAt(species));
             // Fourth column: base stat total of the strongest form the line reaches (its trade rarity).

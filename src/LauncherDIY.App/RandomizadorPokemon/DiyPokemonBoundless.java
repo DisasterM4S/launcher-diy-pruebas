@@ -298,7 +298,7 @@ final class DiyPokemonBoundless {
         }
         module[PLACE_AT] = LEAGUE_PLACE;
         zones(rom, module);
-        if (selected.contains("WonderTrades") || selected.contains("NuzlockeDuplicates")) trades(rom, config);
+        if (selected.contains("WonderTrades") || selected.contains("NuzlockeDuplicates")) trades(rom, config, selected);
 
         byte[] arm9 = rom.arm9();
         ByteBuffer data = DiyPokemonDsBinary.buffer(arm9);
@@ -381,7 +381,7 @@ final class DiyPokemonBoundless {
     }
 
     // Two files after the trades of the game: the surprise trade, which diy.c fills, and the tables it chooses from.
-    private static void trades(DiyPokemonBoundlessRom rom, ByteBuffer config) throws IOException {
+    private static void trades(DiyPokemonBoundlessRom rom, ByteBuffer config, Set<String> selected) throws IOException {
         int count = rom.game.trades, most = rom.game.species;
         NARCArchive trades = rom.readNARC(rom.game.tradesPath());
         if (trades.files.size() != count) throw new IOException("Unexpected trades");
@@ -401,7 +401,7 @@ final class DiyPokemonBoundless {
             if (species == null || species.isLegendary() || species.isUltraBeast() || DiyPokemonWonderTrade3ds.tradeEvolves(species)) continue;
             int minimum = Math.max(1, DiyPokemonWildRules.requiredLevel(species));
             int limit = Math.min(101, DiyPokemonWildRules.evolvesAt(species));
-            if (minimum > 100 || minimum >= limit) continue;
+            if (minimum > 100 || minimum >= limit || selected.contains("WonderTrades") && !DiyPokemonDistinct.traded(rom, species, -1)) continue;
             tables.put(level + species.number, (byte)minimum);
             tables.put(evolves + species.number, (byte)limit);
             tables.put(tier + species.number, (byte)DiyPokemonPlatinum.tier(species));

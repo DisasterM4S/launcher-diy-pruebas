@@ -106,6 +106,7 @@ public final class DiyPokemonRandomizer {
             DiyPokemonWildRules.namedZones = DiyPokemonKalos3ds.is(rom);
             DiyPokemonWildRules.rememberVanilla(rom);
             DiyPokemonLevelCurve.use(rom);
+            if (!inspect && !moveData) DiyPokemonDistinct.start(selected, seed);
             if (moveData) {
                 if (placeData) {
                     DiyPokemonPlaces.print(rom, source);
@@ -208,7 +209,7 @@ public final class DiyPokemonRandomizer {
         boolean ds = DiyPokemonPlatinum.is(rom) || DiyPokemonBoundless.is(rom);
         if (selected.contains("WonderTrades") && rom.generationOfPokemon() > 5) {
             try {
-                DiyPokemonWonderTrade3ds.writePool(rom.getPokemon(), args[3]);
+                DiyPokemonWonderTrade3ds.writePool(rom, args[3]);
             } catch (IOException error) {
                 throw new RandomizerIOException(error);
             }
@@ -584,6 +585,7 @@ public final class DiyPokemonRandomizer {
                         System.out.println("DIY static legendaries replaced " + DiyPokemonStatics.replaceLegendaries(this, encounters, seed));
                     if (randomStatics || noStaticLegendaries)
                         DiyPokemonStatics.keepMegas(this, encounters, originalMegas, randomStatics, seed);
+                    System.out.println("DIY repeated lines replaced " + DiyPokemonDistinct.statics(this, encounters, originalMegas.keySet()));
                     if (wildMegaStones || randomStatics || noStaticLegendaries) DiyPokemonMegaStones.giveStatics(this, encounters, seed);
                     if (DiyPokemonKalos3ds.is(this) && DiyPokemonKalos3ds.LUCARIO < encounters.size())
                         lucario = encounters.get(DiyPokemonKalos3ds.LUCARIO).pkmn;
@@ -598,6 +600,7 @@ public final class DiyPokemonRandomizer {
                 @Override
                 public void setIngameTrades(List<IngameTrade> trades) {
                     if (evolutionLevels) evolutions.trades(this, trades, getIngameTrades());
+                    DiyPokemonDistinct.trades(this, trades, getIngameTrades());
                     if (wildMegaStones) DiyPokemonMegaStones.giveTrades(this, trades, seed);
                     super.setIngameTrades(trades);
                 }
@@ -605,6 +608,8 @@ public final class DiyPokemonRandomizer {
                 @Override
                 public void setEncounters(boolean timed, List<EncounterSet> areas) {
                     // Pokémon Y shares the zone encounter memory of Omega Ruby: same grouping and species limit.
+                    // The events come first: the wild Pokémon cannot be any of them.
+                    if (noStaticLegendaries && !staticsWritten) setStaticPokemon(getStaticPokemon());
                     boolean hoenn = getROMName().contains("Omega Ruby") || getROMName().contains("Alpha Sapphire") ||
                         DiyPokemonKalos3ds.is(this);
                     if (fasterLevels && !wildRaised) {
@@ -775,7 +780,7 @@ public final class DiyPokemonRandomizer {
                         if (patch3dsBattleStyle && kalosSupported)
                             DiyPokemonBattleStyle3ds.patch(code, DiyPokemonKalos3ds.BATTLE_STYLE_GETTER);
                         else if (patch3dsBattleStyle) DiyPokemonBattleStyle3ds.patch(code);
-                        if (patch3dsWonder && kalosSupported) DiyPokemonWonderTrade3ds.patchCodeKalos(code, getPokemon(),
+                        if (patch3dsWonder && kalosSupported) DiyPokemonWonderTrade3ds.patchCodeKalos(code, this,
                             DiyPokemonMegaStones.choices(this, seed), fasterLevels ? DiyPokemonLevelCurve.caps() : DiyPokemonKalos3ds.CAPS);
                         else if (patch3dsWonder) DiyPokemonWonderTrade3ds.patchCode(code);
                         if (patch3dsForgetHms) {

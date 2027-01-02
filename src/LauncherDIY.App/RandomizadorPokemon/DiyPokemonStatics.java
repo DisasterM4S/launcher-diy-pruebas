@@ -24,6 +24,8 @@ final class DiyPokemonStatics {
                 pokemon.bstForPowerLevels() >= MIN_TOTAL && pokemon.bstForPowerLevels() < MAX_TOTAL)
                 pool.add(pokemon);
         List<Pokemon> left = new ArrayList<>(pool);
+        java.util.Set<Pokemon> others = DiyPokemonDistinct.others(rom, encounters);
+        left.removeIf(pokemon -> others.contains(DiyPokemonDistinct.line(pokemon)));
         int replaced = 0;
         for (StaticEncounter encounter : encounters) {
             if (encounter.pkmn == null || !encounter.pkmn.isLegendary() || pool.isEmpty()) continue;
@@ -33,11 +35,23 @@ final class DiyPokemonStatics {
             for (Pokemon candidate : left)
                 if (DiyPokemonWildRules.requiredLevel(candidate) <= Math.max(1, encounter.level) &&
                     allowed(encounters, encounter, candidate)) fitting.add(candidate);
+            // Else the strongest of those nobody else has: few of the strong ones can be at level 1.
+            if (fitting.isEmpty()) {
+                for (Pokemon candidate : rom.getPokemon())
+                    if (candidate != null && candidate.number > 0 && !candidate.actuallyCosmetic && !DiyPokemonLegendaries.is(candidate) &&
+                        candidate.bstForPowerLevels() < MAX_TOTAL && !others.contains(DiyPokemonDistinct.line(candidate)) &&
+                        DiyPokemonWildRules.requiredLevel(candidate) <= Math.max(1, encounter.level) &&
+                        allowed(encounters, encounter, candidate)) fitting.add(candidate);
+                fitting.sort((one, other) -> Integer.compare(other.bstForPowerLevels(), one.bstForPowerLevels()));
+                if (fitting.size() > 10) fitting = new ArrayList<>(fitting.subList(0, 10));
+            }
             if (fitting.isEmpty())
                 for (Pokemon candidate : pool) if (allowed(encounters, encounter, candidate)) fitting.add(candidate);
             if (fitting.isEmpty()) continue;
             Pokemon chosen = fitting.get(random.nextInt(fitting.size()));
-            left.remove(chosen);
+            Pokemon line = DiyPokemonDistinct.line(chosen);
+            left.removeIf(pokemon -> DiyPokemonDistinct.line(pokemon) == line);
+            others.add(line);
             replace(encounter, chosen);
             if (encounter.linkedEncounters != null)
                 for (StaticEncounter linked : encounter.linkedEncounters) replace(linked, chosen);

@@ -1,3 +1,4 @@
+import com.dabomstew.pkrandom.pokemon.Pokemon;
 import com.dabomstew.pkrandom.romhandlers.RomHandler;
 
 import java.io.File;
@@ -38,6 +39,8 @@ final class DiyPokemonGyms3ds {
             for (int i = 0; i < moves.size() && (i < 100 || DiyPokemonBoundless.is(rom)); i++)
                 if (usable.usable(moves.get(i))) text.append("mt ").append(item(rom, i + 1)).append(' ').append(moves.get(i)).append('\n');
         }
+        // The lines of its eggs, by their first species: nobody else in the variant has them.
+        if (wheel || cards) for (Pokemon egg : DiyPokemonDistinct.eggs(rom)) text.append("huevo ").append(egg.number).append('\n');
         Files.write(new File(sidecarPath(destination)).toPath(), text.toString().getBytes(StandardCharsets.US_ASCII));
     }
 

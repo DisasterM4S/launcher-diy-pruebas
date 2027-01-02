@@ -30,9 +30,13 @@ final class DiyPokemonWildRules {
 
     private static final Map<Pokemon, Pokemon> VANILLA_PREVIOUS = new java.util.IdentityHashMap<>();
 
+    // In Alola, Exeggcute only evolves into another forme of Exeggutor: the usual one has no previous stage, but it is of the same line.
+    private static final Map<Pokemon, Pokemon> VANILLA_FORME_PREVIOUS = new java.util.IdentityHashMap<>();
+
     static void rememberVanilla(RomHandler rom) {
         VANILLA_LEVELS.clear();
         VANILLA_PREVIOUS.clear();
+        VANILLA_FORME_PREVIOUS.clear();
         // In Moon and Ultra Moon ZX leaves the evolution into Lunala in the list of Solgaleo.
         for (Pokemon pokemon : rom.getPokemon()) {
             if (pokemon == null) continue;
@@ -46,6 +50,9 @@ final class DiyPokemonWildRules {
             if (pokemon == null) continue;
             VANILLA_LEVELS.put(pokemon, minimumLevel(pokemon));
             if (!pokemon.evolutionsTo.isEmpty()) VANILLA_PREVIOUS.put(pokemon, pokemon.evolutionsTo.get(0).from);
+            for (Evolution evolution : pokemon.evolutionsFrom)
+                if (evolution.to != null && evolution.to.baseForme != null && evolution.to.baseForme != pokemon)
+                    VANILLA_FORME_PREVIOUS.putIfAbsent(evolution.to.baseForme, pokemon);
         }
         // Species per zone in the original game: X and Y already have zones above 16, which stay as allowed.
         VANILLA_ZONE_SPECIES.clear();
@@ -74,6 +81,11 @@ final class DiyPokemonWildRules {
 
     static Pokemon vanillaPrevious(Pokemon pokemon) {
         return VANILLA_PREVIOUS.get(pokemon);
+    }
+
+    static Pokemon vanillaLinePrevious(Pokemon pokemon) {
+        Pokemon previous = VANILLA_PREVIOUS.get(pokemon);
+        return previous != null ? previous : VANILLA_FORME_PREVIOUS.get(pokemon);
     }
 
     static int requiredLevel(Pokemon pokemon) {
@@ -118,7 +130,9 @@ final class DiyPokemonWildRules {
             for (List<EncounterSet> group : groups.values())
                 DiyPokemonLegendaries.zone(rom, group, banned, similarStrength, seed, place++, groupByZone ? 1 : 2);
         }
-        if (!enabled()) return;
+        // The lines of the gifts, the trades and the eggs (DiyPokemonDistinct).
+        Set<Pokemon> reserved = DiyPokemonDistinct.reserved(rom);
+        if (!enabled() && reserved.isEmpty()) return;
 
         Map<Pokemon, Integer> levels = new HashMap<>();
         List<Pokemon> available = new ArrayList<>();
@@ -132,8 +146,10 @@ final class DiyPokemonWildRules {
             }
         }
 
+        List<Pokemon> everybody = new ArrayList<>(available);
+        available.removeIf(pokemon -> reserved.contains(DiyPokemonDistinct.line(pokemon)));
         for (List<EncounterSet> group : groups.values()) {
-            repairGroup(group, available, levels);
+            repairGroup(group, available, everybody, reserved, levels);
         }
         if (variety) {
             for (EncounterSet area : areas) {
@@ -268,7 +284,7 @@ final class DiyPokemonWildRules {
         }
     }
 
-    private void repairGroup(List<EncounterSet> areas, List<Pokemon> available, Map<Pokemon, Integer> levels) {
+    private void repairGroup(List<EncounterSet> areas, List<Pokemon> available, List<Pokemon> everybody, Set<Pokemon> reserved, Map<Pokemon, Integer> levels) {
         Map<Pokemon, List<Encounter>> bySpecies = new LinkedHashMap<>();
         Set<Pokemon> banned = new HashSet<>();
         for (EncounterSet area : areas) {
@@ -280,8 +296,10 @@ final class DiyPokemonWildRules {
         for (Map.Entry<Pokemon, List<Encounter>> entry : bySpecies.entrySet()) {
             Pokemon original = entry.getKey();
             int level = entry.getValue().stream().mapToInt(slot -> slot.level).min().getAsInt();
+            boolean own = reserved.contains(DiyPokemonDistinct.line(original));
+            if (!enabled() && !own) continue;
             // A legendary stays, unless it is one that evolves (Lunala) and its level is too low.
-            if (!excludeLegendaries && DiyPokemonLegendaries.is(original) && !banned.contains(original) &&
+            if (!own && !excludeLegendaries && DiyPokemonLegendaries.is(original) && !banned.contains(original) &&
                 (!evolutionLevels || requiredLevel(original) <= level)) continue;
             // With the power curve a species must be at a level it can naturally have: not before it
             // evolves into it and not once it would already have evolved (at 30 a Pignite, not an Emboar
@@ -305,6 +323,10 @@ final class DiyPokemonWildRules {
                         replacements.add(pokemon);
                     }
                 }
+            }
+            if (replacements.isEmpty()) {
+                // Better a repeated line than none.
+                for (Pokemon pokemon : everybody) if (eligible(pokemon, level, 0, levels, banned)) replacements.add(pokemon);
             }
             if (replacements.isEmpty()) {
                 throw new IllegalStateException("No valid wild Pokemon at level " + level + " in " +

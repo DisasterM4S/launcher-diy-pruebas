@@ -261,7 +261,7 @@ final class DiyPokemonPlatinum {
         }
         int[] family = families(rom.getPokemon(), SPECIES);
         for (int species = 1; species <= SPECIES; species++) config.putShort(FAMILY_AT + species * 2, (short)family[species]);
-        if (selected.contains("WonderTrades")) trades(rom.getPokemon(), module);
+        if (selected.contains("WonderTrades")) trades(rom, module);
         config.putInt(TRADE_NAMES_AT, TRADE_NAMES.length);
 
         byte[] arm9 = rom.arm9();
@@ -346,13 +346,13 @@ final class DiyPokemonPlatinum {
     // Lowest total of the strongest form of a line for each rarity: uncommon, rare, very rare (AzaharWonderTrades).
     private static final int[] RARITY = {450, 535, 600};
 
-    private static void trades(List<Pokemon> pokemon, byte[] module) {
-        for (Pokemon species : pokemon) {
+    private static void trades(RomHandler rom, byte[] module) {
+        for (Pokemon species : rom.getPokemon()) {
             if (species == null || species.number > SPECIES || species.isLegendary() ||
                 DiyPokemonWonderTrade3ds.LEGENDARY.contains(species.number) || DiyPokemonWonderTrade3ds.tradeEvolves(species)) continue;
             int level = Math.max(1, DiyPokemonWildRules.requiredLevel(species));
             int evolves = Math.min(101, DiyPokemonWildRules.evolvesAt(species));
-            if (level > 100 || level >= evolves) continue;
+            if (level > 100 || level >= evolves || !DiyPokemonDistinct.traded(rom, species, -1)) continue;
             module[TRADE_LEVEL_AT + species.number] = (byte)level;
             module[TRADE_EVOLVES_AT + species.number] = (byte)evolves;
             module[TRADE_TIER_AT + species.number] = (byte)tier(species);
