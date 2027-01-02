@@ -60,10 +60,10 @@ public sealed class PokemonBoxes
     public bool KnowsTypes { get; private init; }
 
     public bool HasNatures => Generation >= 3;
-    // In Leyendas Pokémon: Arceus there are no abilities and no EVs, although its save has a place for them.
+    // In Leyendas Pokémon: Arceus there are no abilities, although its save has a place for them, and the EVs are its effort levels.
     public bool IsLegends { get; private init; }
     public bool HasAbilities => Generation >= 3 && !IsLegends;
-    public bool HasEvs => !IsLegends;
+    public int EvRules => IsLegends ? PokemonEvs.Legends : Generation;
     public bool HasItems => Generation >= 2;
     public int HighestIv => Generation >= 3 ? 31 : 15;
     // The stats that have an IV of their own: before the third generation there is one Special.
@@ -77,6 +77,8 @@ public sealed class PokemonBoxes
     {
         try
         {
+            if (live is { Pokemon.Count: > 0, Places: { } places, Originals: { } own })
+                return OfLegends(Of(own.Zip(places, (one, place) => (one, place, -2, 0)), 8, PersonalTable.LA, Fallen(romPath), null, false), ArceusVariant.Types(romPath));
             if (live is { Pokemon.Count: > 0 }) return Of(live, PokemonGames.IsPlatinum(romPath), PokemonGames.Recognize(romPath) is "X" or "Y", Fallen(romPath), changed);
             if (saveFile is null || !File.Exists(saveFile) || AzaharRun.OpenAny(romPath, saveFile) is not { } save) return null;
             if (save is SAV8LA) return OfLegends(save, Fallen(romPath), File.GetLastWriteTime(saveFile), ArceusVariant.Types(romPath)) is { All.Count: > 0 } those ? those : null;
@@ -111,10 +113,14 @@ public sealed class PokemonBoxes
     // Its randomized copies say themselves which types they have.
     internal static PokemonBoxes OfLegends(SaveFile save, IReadOnlySet<string> fallen, DateTime savedAt, IReadOnlyDictionary<(int Species, int Form), int[]>? types)
     {
-        var all = Of(save, fallen, savedAt, false);
+        return OfLegends(Of(save, fallen, savedAt, false), types);
+    }
+
+    private static PokemonBoxes OfLegends(PokemonBoxes all, IReadOnlyDictionary<(int Species, int Form), int[]>? types)
+    {
         return new()
         {
-            Generation = all.Generation, Places = all.Places, SavedAt = savedAt, KnowsTypes = true, IsLegends = true,
+            Generation = all.Generation, Places = all.Places, SavedAt = all.SavedAt, KnowsTypes = true, IsLegends = true,
             All = all.All.Select(mon => mon with { Ability = 0, Types = types is not null && types.TryGetValue((mon.Species, mon.Form), out var own) ? own : mon.Types }).ToList(),
         };
     }
@@ -164,7 +170,8 @@ public sealed class PokemonBoxes
             // In the team it is written; in the boxes it comes from its experience.
             place == Team && pokemon.Stat_Level > 0 ? pokemon.Stat_Level : pokemon.CurrentLevel,
             generation >= 2 && pokemon.Gender is 0 or 1 ? pokemon.Gender : -1, generation >= 2 && pokemon.IsShiny,
-            generation >= 3 ? (int)pokemon.Nature : -1,
+            // The mints of the last games change this one.
+            generation >= 3 ? (int)pokemon.StatAlignment : -1,
             // The third generation keeps only which of the two it is, and those of a changed game are others.
             generation < 3 || generation == 3 && changed ? 0 : pokemon.Ability, slot,
             item <= 0 ? "" : item < items.Count && items[item].Length > 0 ? items[item] : $"objeto {item}",
@@ -173,7 +180,9 @@ public sealed class PokemonBoxes
             changed ? [] : TypesOf(table, pokemon.Species, pokemon.Form, generation), generation >= 2 ? pokemon.HPType + 1 : -1, fallen) { Evs = EvsOf(pokemon), Key = RunDiary.KeyOf(pokemon) };
     }
 
-    internal static int[] EvsOf(PKM pokemon) => [pokemon.EV_HP, pokemon.EV_ATK, pokemon.EV_DEF, pokemon.EV_SPA, pokemon.EV_SPD, pokemon.EV_SPE];
+    internal static int[] EvsOf(PKM pokemon) => pokemon is PA8 hisui ?
+        [.. new[] { (hisui.GV_HP, hisui.IV_HP), (hisui.GV_ATK, hisui.IV_ATK), (hisui.GV_DEF, hisui.IV_DEF), (hisui.GV_SPA, hisui.IV_SPA), (hisui.GV_SPD, hisui.IV_SPD), (hisui.GV_SPE, hisui.IV_SPE) }
+            .Select(one => Math.Min(10, one.Item1 + ArceusStory.Effort(0, one.Item2)))] : [pokemon.EV_HP, pokemon.EV_ATK, pokemon.EV_DEF, pokemon.EV_SPA, pokemon.EV_SPD, pokemon.EV_SPE];
 
     private static List<int> TypesOf(IPersonalTable table, ushort species, byte form, int generation)
     {
@@ -184,7 +193,7 @@ public sealed class PokemonBoxes
     // With the types and the abilities that the game itself says. From the fourth generation on, each Pokémon keeps the number of its ability.
     public PokemonBoxes With(SpeciesAtlas atlas) => new()
     {
-        Generation = Generation, Places = Places, SavedAt = SavedAt, KnowsTypes = true,
+        Generation = Generation, Places = Places, SavedAt = SavedAt, KnowsTypes = true, IsLegends = IsLegends,
         All = All.Select(mon => mon.Egg ? mon : mon with { Types = atlas.Types(mon.Species, mon.Form) is { Count: > 0 } types ? types : mon.Types, Ability = Generation == 3 ? AbilityOf(atlas, mon) : mon.Ability }).ToList(),
     };
 

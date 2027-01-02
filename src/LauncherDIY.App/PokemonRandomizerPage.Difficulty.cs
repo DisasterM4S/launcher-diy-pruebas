@@ -23,15 +23,15 @@ public partial class PokemonRandomizerPage
         if (!available.Contains(HardRivals)) return;
         // The trainers of the first two generations only have a level.
         var onlyLevels = look?.Platform is "Game Boy" or "Game Boy Color";
-        var cap = available.Contains(LevelCap) ? " Tu límite de nivel por medallas no cambia." : "";
+        var cap = available.Contains(LevelCap) ? $" Tu límite de nivel por {(arceus ? "hitos" : "medallas")} no cambia." : "";
         difficultyHint = option => option switch
         {
             EasyRivals when onlyLevels => "Los Pokémon de todos los entrenadores tienen un 10 % menos de nivel.",
             HardRivals when onlyLevels => "Los Pokémon de todos los entrenadores tienen un 10 % más de nivel." + cap,
             ExtremeRivals when onlyLevels => "Los Pokémon de todos los entrenadores tienen un 20 % más de nivel." + cap,
             EasyRivals when arceus => "Los rivales tienen un 10 % menos de nivel y sus Pokémon están poco entrenados.",
-            HardRivals when arceus => "Un 10 % más de nivel. Los personajes de la historia tienen Pokémon entrenados al máximo.",
-            ExtremeRivals when arceus => "Un 20 % más de nivel y todos entrenados al máximo.",
+            HardRivals when arceus => "Un 10 % más de nivel. Los personajes de la historia tienen Pokémon entrenados al máximo." + cap,
+            ExtremeRivals when arceus => "Un 20 % más de nivel y todos entrenados al máximo." + cap,
             EasyRivals => "Los rivales tienen un 10 % menos de nivel, no llevan objetos y sus Pokémon están poco entrenados.",
             HardRivals => "Un 10 % más de nivel. Líderes, rivales y Liga tienen Pokémon entrenados al máximo, cada uno con un objeto que le va bien." + cap,
             ExtremeRivals => "Un 20 % más de nivel y todos entrenados al máximo. Líderes, rivales y Liga llevan objetos y buenos movimientos; los demás entrenadores, un objeto en su Pokémon más fuerte." + cap,

@@ -32,5 +32,27 @@ public partial class PokemonRandomizerPage
         [EasierEvolutions] = ("Evolucionar antes", "Baja los niveles más altos: ninguna evolución pasa del 40, ni del 30 si aún queda otra después."),
         [ShinyRate] = ("Probabilidad de shiny 1/1024", "Los shiny salen 1 de cada 1024 veces en lugar de 1 de cada 4096. Lo que ya los hace más fáciles de encontrar, como completar su página de la Pokédex o las apariciones masivas, también cuenta cuatro veces más."),
         [PoliticalNpcs] = ("Vecinos politizados", "Los vecinos dicen frases satíricas de política española, de todos los colores. Solo en partidas en español."),
+        [QuickBalls] = ("Aero Ball en las tiendas", "La tienda de la aldea y las de los campamentos venden Aero Ball, que llega más lejos y más recta, a la vez que empiezan a vender Ultra Ball."),
+        [LevelCap] = ("Límite de nivel por hitos", "Tus Pokémon no pasan del nivel del próximo hito de la historia: los cinco señoriales y los combates del final. Quien lo pase vuelve al tope; quien captures por encima espera en las cajas." + Follow),
+        [LeagueRules] = ("Reglas del final", "Con los ocho hitos, el tope de nivel es el del último combate de la historia +3 hasta que lo ganes. Restaurar Todo y Elixir Máximo dejan de venderse en las tiendas." + Follow),
+        [Permadeath] = ("Muerte permanente", "Los Pokémon debilitados van a la caja Muertos en cuanto vuelves a andar, y no pueden salir de ella para luchar. Requiere una partida nueva." + Follow),
+        [NuzlockeAssist] = ("Nuzlocke asistido", "Solo cuenta la primera captura de cada lugar con nombre. Las demás van a las cajas y no pueden estar en tu equipo. Los shiny, los regalos y tu primer Pokémon no cuentan." + Follow),
+        [NuzlockeDuplicates] = ("Perdonar familias repetidas", "Capturar una familia que ya tienes no gasta la oportunidad del lugar. Así puedes completar la Pokédex sin perder capturas; los repetidos no pueden luchar."),
+        [Vials] = ("Viales curativos", "Llevas 2 Viales en el zurrón, en lugar de las Pociones Máximas. Úsalo en un Pokémon que lo necesite: cura los PS, el estado y los PP de todo el equipo. Se rellenan en la aldea y en los campamentos." + Follow),
+        [RotatingTeam] = ("Equipo rotatorio", "Tras cada hito de la historia, cambias a dos Pokémon de tu equipo por otros dos de tus cajas. Los que salen descansan durante dos hitos más; los de los dos últimos, hasta el final de la historia." + Follow),
+        [GymWheel] = ("Ruleta de hitos", "Tras cada hito de la historia puedes girar una ruleta o pasar. Puede darte un Pokémon, buenas Poké Balls o materiales, mejorar a uno de tu equipo o resucitar a un muerto; pero también matar o lesionar a uno, o darle una naturaleza pésima." + Follow),
+        [MedalCards] = ("Cartas de hito", "Tras cada hito de la historia te salen tres cartas y puedes quedarte con una o dejarlas pasar. Cada carta trae algo bueno y algo malo, y las dos cosas ocurren. Salen boca abajo y tienen de 1 a 5 estrellas: cuantas más, más ganas y más pierdes." + Follow),
+        [WonderTrades] = ("Intercambios prodigiosos", "Cambia cualquier Pokémon por otro sorpresa, de nivel acorde a tu avance, desde el menú que se abre al mantener Select en el mando. Dos intercambios por hito de la historia; cuantos más hitos, más probables las especies raras." + Follow),
+        [FastText] = ("Texto rápido", "Los textos salen a la velocidad más alta que permite el juego." + Follow),
+        [SaveReminder] = ("Aviso de guardado cada 15 minutos", "Si llevas 15 minutos sin guardar, aparece un aviso para que guardes. En este juego sale aunque lo quites en Ajustes." + Follow),
+        [ShowdownExport] = ("Exportar el equipo para Pokémon Showdown", "Guarda tu equipo tal como estaba en cada hito de la historia, para usarlo en Pokémon Showdown." + Follow),
+    };
+
+    private const string Follow = " Abre el juego desde Launcher DIY para que funcione.";
+
+    // What needs no option there.
+    private static readonly Dictionary<PokemonOption, string> AlreadyInArceus = new()
+    {
+        [FieldHms] = "se viaja con las monturas: no hay MO", [ForgetHms] = "se cambia de movimientos cuando quieras", [HeartScales] = "recordar movimientos es gratis", [FixedBattleStyle] = "nunca ofrece cambiar de Pokémon",
     };
 }

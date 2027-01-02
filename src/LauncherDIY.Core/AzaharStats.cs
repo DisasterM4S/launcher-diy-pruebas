@@ -73,7 +73,7 @@ public sealed class AzaharStats
         foreach (var pokemon in team)
         {
             // A record read in the middle of a trade can be half written (PID 0): skip it.
-            if (!pokemon.ChecksumValid || pokemon.PID == 0 || pokemon.IsEgg || pokemon.Species is 0 or > 721) continue;
+            if (!pokemon.ChecksumValid || pokemon.PID == 0 || pokemon.IsEgg || pokemon.Species is 0 or > 905) continue;
             if (state.Pokemon.TryGetValue(pokemon.PID, out var known))
             {
                 // In the team again: it was brought back to life, or the save before its death was loaded.
@@ -122,7 +122,7 @@ public sealed class AzaharStats
         var names = new List<string>();
         foreach (var pokemon in dead)
         {
-            if (pokemon.Species is 0 or > 721) continue;
+            if (pokemon.Species is 0 or > 905) continue;
             var entry = state.Pokemon.TryGetValue(pokemon.PID, out var known)
                 ? known
                 : new Entry(pokemon.Species, pokemon.Nickname, state.Segundos, null, null);

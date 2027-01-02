@@ -10,6 +10,22 @@ internal static class OverGame
     // In the middle of the screen of the game, as big as that part of it, with that shape if there is one, and with the keyboard and the controller.
     public static void Show(Window window, IntPtr game, double part, double? shape = null, bool always = false)
     {
+        InPixels(() => Place(window, game, part, shape, always));
+        Take(new WindowInteropHelper(window).Handle);
+        window.Activate();
+    }
+
+    // With the real pixels of each screen. Otherwise Windows takes a new window for one of the screen where the launcher is, and if that
+    // one has another scale it puts it out of place and bigger than it should, even out of sight. The window has to be shown for the first time inside.
+    public static void InPixels(Action act)
+    {
+        var usual = SetThreadDpiAwarenessContext(EachScreen);
+        try { act(); }
+        finally { if (usual != 0) SetThreadDpiAwarenessContext(usual); }
+    }
+
+    private static void Place(Window window, IntPtr game, double part, double? shape, bool always)
+    {
         window.Show();
         var handle = new WindowInteropHelper(window).Handle;
         var info = new Screen { Size = Marshal.SizeOf<Screen>() };
@@ -25,8 +41,6 @@ internal static class OverGame
             // Over the game, but not over whatever comes after.
             if (!always) SetWindowPos(handle, -2, 0, 0, 0, 0, 0x43);
         }
-        Take(handle);
-        window.Activate();
     }
 
     public static void Take(IntPtr window)
@@ -55,10 +69,15 @@ internal static class OverGame
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct Place { public int Left, Top, Right, Bottom; }
+    private struct Edges { public int Left, Top, Right, Bottom; }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct Screen { public int Size; public Place All, Work; public uint Flags; }
+    private struct Screen { public int Size; public Edges All, Work; public uint Flags; }
+
+    private const nint EachScreen = -4;
+
+    [DllImport("user32.dll")]
+    private static extern nint SetThreadDpiAwarenessContext(nint context);
 
     [DllImport("user32.dll")]
     private static extern IntPtr MonitorFromWindow(IntPtr window, uint which);

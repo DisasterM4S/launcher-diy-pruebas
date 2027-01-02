@@ -224,7 +224,7 @@ public partial class MainWindow
     {
         if (PokemonSaves.SaveFile(platform, row.FilePath, executable, Path.Combine(DataRoot, "Partidas 3DS")) is not { } save) return;
         // From the fourth generation on, the menu of the game opens with X.
-        var menu = platform.Id is "gb" or "gbc" or "gba" ? "Start" : "X";
+        var menu = platform.Id is "gb" or "gbc" or "gba" ? "Start" : platform.Id == "switch" ? "la flecha ↑ de la cruceta" : "X";
         // The variants made to remind it do it always.
         var always = row.Entry.SaveReminder;
         _ = Task.Run(() => SaveWatch.WatchAsync(processId, row.FilePath, save, SaveEvery, () => (always || SaveReminderWindow.Enabled) && GameExit.InFront(processId),

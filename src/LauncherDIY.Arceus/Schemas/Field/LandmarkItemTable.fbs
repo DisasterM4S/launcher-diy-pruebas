@@ -13,6 +13,8 @@ table LandmarkItem {
     Field_06:FlatDummyObject (required);
     Field_07:FlatDummyObject (required);
     LandmarkItemSpawnTableID:ulong;
+    Field_09:float;
+    Field_10:bool;
 }
 
 table LandmarkItemTable (fs_serializer) {

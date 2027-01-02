@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using LauncherDIY.Arceus;
 using PKHeX.Core;
 
 namespace LauncherDIY.Core;
@@ -109,14 +110,29 @@ public sealed class WildAtlas
     {
         var order = new Dictionary<string, int>();
         foreach (var spot in spots) order.TryAdd(spot.Place, order.Count);
-        string[] day = ["mañana", "día", "noche"];
+        string[] day = ["mañana", "día", "tarde", "noche"];
         var times = spots.Select(spot => spot.When).Where(when => day.Contains(when)).ToHashSet();
         return spots.GroupBy(spot => (spot.Species, spot.Place, spot.How)).Select(group =>
         {
             var seen = group.Select(spot => spot.When).ToHashSet();
-            var when = seen.Contains("") || times.IsSubsetOf(seen) ? "" : string.Join(" y ", day.Where(seen.Contains));
+            var when = seen.Contains("") || times.IsSubsetOf(seen) ? "" : Words(day.Where(seen.Contains).ToList());
             return new Spot(group.Key.Species, group.Key.Place, group.Key.How, when, group.Min(spot => spot.Low), group.Max(spot => spot.High));
         }).OrderBy(spot => order[spot.Place]).ToList();
+    }
+
+    private static string Words(List<string> times) => times.Count < 2 ? string.Concat(times) : string.Join(", ", times.SkipLast(1)) + " y " + times[^1];
+
+    // Those of Leyendas Pokémon: Arceus.
+    internal static WildAtlas Of(WildReport report)
+    {
+        var names = GameInfo.GetStrings("es").Gen8a.Met0;
+        return new()
+        {
+            Spots = Join(report.Spots.Select(spot => new Spot(spot.Species, names[spot.Place], spot.How, spot.When, spot.Low, spot.High)).ToList()),
+            Unique = report.Gifts.Select(one => new Fixed(one.Species, one.Level)).Distinct().ToList(),
+            Starters = report.Starters.Distinct().ToList(),
+            Before = report.Steps.ToLookup(step => step.To, step => step.From),
+        };
     }
 
     private static readonly (string End, string How, string When)[] Methods =

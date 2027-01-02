@@ -244,7 +244,7 @@ internal sealed class LiveTeamWindow : Window
             level.Text = now.Egg ? "" : $"Nv. {now.Level}";
             bar.Visibility = now.Egg ? Visibility.Collapsed : Visibility.Visible;
             health.Text = now.Egg ? "" : now.Fainted ? "Debilitado" : $"{now.Health} / {now.MaxHealth} PS";
-            item.Text = now.Item.Length > 0 ? now.Item : now.Egg ? "" : "Sin objeto";
+            item.Text = now.Item.Length > 0 ? now.Item : now.Egg || now.Bare ? "" : "Sin objeto";
             var (words, tone) = now.Ailment switch
             {
                 LiveTeam.Ailment.Paralyzed => ("Paralizado", "#F2C94C"), LiveTeam.Ailment.Asleep => ("Dormido", "#B9BDC9"), LiveTeam.Ailment.Frozen => ("Congelado", "#7FD3EE"),

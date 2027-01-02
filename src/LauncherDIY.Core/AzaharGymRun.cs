@@ -54,30 +54,57 @@ public sealed class AzaharGymRun
     internal static readonly int[] Pseudos = [147, 246, 371, 374, 443, 633, 704, 782, 885, 996];
     // Held items that change how a Pokémon fights.
     private static readonly ushort[] PowerItems = [234, 270, 220, 297, 287, 275, 268, 640, 540, 538, 639, 232, 253, 213, 265];
-    private static IEnumerable<ushort> Powers(AzaharGymSave save) => save.Boundless ? PowerItems.Select(BoundlessNumbers.OwnItem) : PowerItems;
+    private static IEnumerable<ushort> Powers(AzaharGymSave save) => save.Hisui ? HisuiPowers.Select(one => one.Item) : save.Boundless ? PowerItems.Select(BoundlessNumbers.OwnItem) : PowerItems;
     // What each of them does, in the same order.
     private static readonly string[] PowerTexts = ["Recupera PS en cada turno.", "Pega más fuerte, pero gasta PS.", "Sube mucho el Ataque, con un solo movimiento.", "Sube mucho el Ataque Especial, con un solo movimiento.", "Sube mucho la Velocidad, con un solo movimiento.",
         "Con todos los PS, aguanta un golpe mortal.", "Los golpes supereficaces pegan más.", "Sube la Defensa Especial, pero solo deja atacar.", "Daña a quien le toque.", "Sube las defensas a quien aún puede evolucionar.", "Si le dan un golpe supereficaz, suben sus ataques.",
         "Más golpes críticos.", "Recupera PS al hacer daño.", "Baja la Precisión del rival.", "Sube la Precisión."];
+    // In Hisui nobody holds anything: what makes the team stronger, and how many of it.
+    private static readonly (ushort Item, int Count, string About)[] HisuiPowers =
+    [
+        (1621, 3, "Cada una hace que un Pokémon domine un movimiento al instante."), (1762, 3, "Cada una sube un nivel de esfuerzo del 9 al 10."), (1761, 8, "Cada una sube un nivel de esfuerzo de 6 a 8."),
+        (1760, 12, "Cada una sube un nivel de esfuerzo de 3 a 5."), (1611, 1, "Evoluciona a quien en otros juegos evoluciona con un intercambio."), (1755, 5, "Cada uno cura un montón de PS, también en mitad del combate."),
+        (1756, 10, "Cada una sube el Ataque y el Ataque Especial durante un rato."),
+    ];
+    private static int Amount(AzaharGymSave save, ushort item) => save.Hisui && HisuiPowers.FirstOrDefault(one => one.Item == item).Count is > 0 and var count ? count : 1;
+    private static string PowerName(AzaharGymSave save, ushort item) => Amount(save, item) is > 1 and var count ? $"{count} {save.ItemName(item)}" : save.ItemName(item);
+    private static IEnumerable<(ushort Item, string About)> PowerChoices(AzaharGymSave save) => save.Hisui ? HisuiPowers.Select(one => (one.Item, one.About)) : Powers(save).Zip(PowerTexts);
     // Each one makes the moves of one type stronger.
     private static readonly ushort[] TypeBoosters = [217, 222, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250];
     // Attack, Defense, Speed, Special Attack and Special Defense.
-    private static readonly ushort[] BattleBoosters = [57, 58, 59, 61, 62];
+    private static readonly ushort[] CommonBoosters = [57, 58, 59, 61, 62], HisuiBoosters = [1756, 1757, 1758, 1616, 1617];
+    private static ushort[] BattleBoosters(AzaharGymSave save) => save.Hisui ? HisuiBoosters : CommonBoosters;
     // From Occa to Babiri: one for each type but Normal and Fairy.
     private static readonly ushort[] ShieldBerries = [.. Enumerable.Range(184, 16).Select(item => (ushort)item)];
     // They fit in every game.
     private static readonly string[] SillyNames = ["Croqueta", "Patata", "Pepinillo", "Garbanzo", "Zapatilla", "Boniato", "Cebolleta", "Don Nadie", "Chancla", "Lechuga", "Calabacín", "Torrezno"];
     private static readonly ushort[] EvolutionStones = [80, 81, 82, 83, 84, 85, 107, 108, 109];
     // All but the Master Ball, and what heals but the Vials and the Rare Candies.
+    private static readonly HashSet<ushort> HisuiBalls = [1710, 1711, 1712, 1713, 1746, 1747, 1748, 1749, 1750, 1785];
+    private static readonly HashSet<ushort> HisuiHealing = [17, 23, 24, 25, 26, 27, 28, 29, 39, 41, 1615, 1630, 1631, 1755, 1694, 1695, 1696];
+    private static readonly HashSet<ushort> HisuiBerries = [.. Enumerable.Range(149, 7).Concat(Enumerable.Range(157, 8)).Concat([166, 168, 1754]).Select(item => (ushort)item)];
+    private static HashSet<ushort> Balls(AzaharGymSave save) => save.Hisui ? HisuiBalls : CommonBalls;
     private static readonly HashSet<ushort> CommonBalls = [2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
     private static readonly HashSet<ushort> Healing = [.. Enumerable.Range(17, 28).Select(item => (ushort)item)];
     // The Vials of Platinum and Boundless are Berry Juice.
-    private static IEnumerable<ushort> Remedies(AzaharGymSave save) => save.Platinum || save.Boundless ? Healing.Where(item => item != 43) : Healing;
+    private static IEnumerable<ushort> Remedies(AzaharGymSave save) => save.Hisui ? HisuiHealing : save.Platinum || save.Boundless ? Healing.Where(item => item != 43) : Healing;
+    private static HashSet<ushort> Berries(AzaharGymSave save) => save.Hisui ? HisuiBerries : AllBerries;
     private static readonly HashSet<ushort> AllBerries = [.. Enumerable.Range(149, 64).Concat([686, 687, 688]).Select(item => (ushort)item)];
     // Dusk, Quick and Timer.
-    private static readonly ushort[] BestBalls = [13, 15, 10];
-    private const ushort Sitrus = 158, Lum = 157, MaxElixir = 41, MaxRepel = 77;
-    // The TMs, without the HMs.
+    private static readonly ushort[] FamousBalls = [13, 15, 10], HisuiBestBalls = [1747, 1750, 1712];
+    private static ushort[] BestBalls(AzaharGymSave save) => save.Hisui ? HisuiBestBalls : FamousBalls;
+    private const ushort Sitrus = 158, Lum = 157, MaxElixir = 41;
+    private static ushort MaxRepel(AzaharGymSave save) => save.Hisui ? (ushort)1651 : (ushort)77;
+    private static ushort UltraBall(AzaharGymSave save) => save.Hisui ? (ushort)1712 : (ushort)2;
+
+    // What Leyendas Pokémon: Arceus does not have: abilities, PP Ups, TMs, held items, the Master Ball; and its moves are changed whenever one wants.
+    private static readonly HashSet<GymPrize> NotInHisui =
+    [
+        GymPrize.StarAbility, GymPrize.TwinStar, GymPrize.Legend, GymPrize.StarPick, GymPrize.PickAbility, GymPrize.AbilityCapsule, GymPrize.AbilityPatch, GymPrize.TwinPatch, GymPrize.HeavyAbility, GymPrize.TwinHeavy,
+        GymPrize.TeamHeavy, GymPrize.BestHeavy, GymPrize.DullAbility, GymPrize.TwinDull, GymPrize.HiddenEgg, GymPrize.PpMax, GymPrize.FullPp, GymPrize.TeamPp, GymPrize.PpLost, GymPrize.MasterBall, GymPrize.TripleBall,
+        GymPrize.MastersLost, GymPrize.Treasure, GymPrize.Machine, GymPrize.TwinMachines, GymPrize.TripleMachines, GymPrize.MachinePick, GymPrize.Impossible, GymPrize.MachineLost, GymPrize.MachinesLost, GymPrize.HalfMachines,
+        GymPrize.Theft, GymPrize.TwinTheft, GymPrize.TeamTheft, GymPrize.Sack, GymPrize.TypeItems, GymPrize.ResistBerries, GymPrize.Amnesia,
+    ];    // The TMs, without the HMs.
     private static readonly HashSet<ushort> TechnicalMachines = [.. Enumerable.Range(328, 92).Concat(Enumerable.Range(618, 3)).Concat(Enumerable.Range(690, 5)).Concat(Enumerable.Range(1024, 100)).Select(item => (ushort)item)];
 
     // Abilities that decide the form of who has them, or without which it is lost (Shedinja): nobody changes them by chance.
@@ -114,6 +141,8 @@ public sealed class AzaharGymRun
     private sealed record State(uint Trainer = 0, List<Medal>? Medals = null);
 
     public bool Rotation { get; private init; }
+    // Those of the boxes that another rule would send back: the rotation does not offer them.
+    internal Func<AzaharGymSave, PK6, bool>? Barred { get; set; }
     public bool Wheel { get; private init; }
     public bool Cards { get; private init; }
 
@@ -133,7 +162,7 @@ public sealed class AzaharGymRun
         if (!File.Exists(SidecarPath(romPath))) return null;
         var lines = File.ReadAllLines(SidecarPath(romPath)).Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToList();
         var run = new AzaharGymRun(romPath) { Rotation = lines.Any(line => line is ["rotatorio"]), Wheel = lines.Any(line => line is ["ruleta"]),
-            Cards = lines.Any(line => line is ["cartas"]) };
+            Cards = lines.Any(line => line is ["cartas"]), Hisui = PokemonGames.IsArceus(romPath) };
         foreach (var line in lines)
             if (line is ["mt", var item, var move] && ushort.TryParse(item, NumberStyles.None, CultureInfo.InvariantCulture, out var number) &&
                 int.TryParse(move, NumberStyles.None, CultureInfo.InvariantCulture, out var taught)) run.machines.Add((number, taught));
@@ -144,7 +173,7 @@ public sealed class AzaharGymRun
     // The randomizer only writes the TMs worth winning, and any can be lost: the name of the rest is read from the variant.
     public static bool NeedsNames(string romPath)
     {
-        if (!File.Exists(SidecarPath(romPath))) return false;
+        if (!File.Exists(SidecarPath(romPath)) || PokemonGames.IsArceus(romPath)) return false;
         var lines = File.ReadAllLines(SidecarPath(romPath)).Select(line => line.Trim()).ToList();
         return lines.Any(line => line is "ruleta" or "cartas") && !lines.Any(line => line.StartsWith("otra ", StringComparison.Ordinal));
     }
@@ -363,7 +392,7 @@ public sealed class AzaharGymRun
     private int Frozen(int number, IReadOnlyList<int> caps) => Math.Max(caps[number - 1], caps[number - 1] + CapChange(number - 1));
 
     // Nothing that could not be given or taken. Caps: the ones of the variant, if it has them.
-    private bool Possible(GymPrize prize, int number, AzaharGymSave save, IReadOnlyCollection<uint> except, IReadOnlyList<int>? caps = null) => prize switch
+    private bool Possible(GymPrize prize, int number, AzaharGymSave save, IReadOnlyCollection<uint> except, IReadOnlyList<int>? caps = null) => !(save.Hisui && NotInHisui.Contains(prize)) && prize switch
     {
         GymPrize.MasterBall => save.RoomFor(1),
         GymPrize.PpMax => save.RoomFor(53),
@@ -373,7 +402,7 @@ public sealed class AzaharGymRun
         GymPrize.Machine => machines.Any(machine => save.Has(machine.Item) == 0),
         GymPrize.TwinMachines => machines.Where(machine => save.Has(machine.Item) == 0).DistinctBy(machine => machine.Item).Count() > 1,
         GymPrize.TwinPower => Powers(save).Count(save.RoomFor) > 1,
-        GymPrize.Balls => save.RoomFor(2),
+        GymPrize.Balls => save.RoomFor(UltraBall(save)),
         GymPrize.Remedies => save.RoomFor(23),
         GymPrize.Stones => EvolutionStones.Count(save.RoomFor) > 2,
         GymPrize.Friendship => save.Members.Any(member => !member.IsEgg && member.CurrentFriendship < 200),
@@ -392,7 +421,7 @@ public sealed class AzaharGymRun
         GymPrize.Discharge => Wounded(number).Count > 0,
         GymPrize.TripleBox => Improvable(save, except).Count > 2,
         GymPrize.TypeItems => TypeBoosters.Count(save.RoomFor) > 2,
-        GymPrize.BattleItems => BattleBoosters.All(save.RoomFor),
+        GymPrize.BattleItems => BattleBoosters(save).All(save.RoomFor),
         GymPrize.ResistBerries => ShieldBerries.Count(save.RoomFor) > 4,
         // After the last badge there are no more cards.
         GymPrize.Shield or GymPrize.BigHand or GymPrize.Curse or GymPrize.NoCards or GymPrize.Forced => Cards && number < 8,
@@ -413,7 +442,7 @@ public sealed class AzaharGymRun
         GymPrize.Training or GymPrize.Untrain => false,
         GymPrize.BoxElite => Improvable(save, except).Count > 0,
         GymPrize.MastersLost => save.Has(1) > 0,
-        GymPrize.BallsLost => Count(save, CommonBalls) >= 5,
+        GymPrize.BallsLost => Count(save, Balls(save)) >= 5,
         GymPrize.RemediesLost => Count(save, Remedies(save)) >= 5,
         GymPrize.MachineLost => TechnicalMachines.Any(machine => save.Has(machine) > 0),
         GymPrize.BoxDeath => save.Grave() is not null && Missed(save, except).Count > 0,
@@ -432,18 +461,18 @@ public sealed class AzaharGymRun
         GymPrize.TwinGoldenEgg => save.Gaps().Take(2).Count() == 2,
         // In the other two its number, which makes it shiny, is made again when it is written.
         GymPrize.ShinyEgg => save.Room() is not null && !save.Platinum && !save.Boundless,
-        GymPrize.SpecialBalls => BestBalls.All(save.RoomFor),
+        GymPrize.SpecialBalls => BestBalls(save).All(save.RoomFor),
         GymPrize.Berries => save.RoomFor(Sitrus) && save.RoomFor(Lum),
-        GymPrize.Repels => save.RoomFor(MaxRepel),
+        GymPrize.Repels => save.RoomFor(MaxRepel(save)),
         GymPrize.Elixirs => save.RoomFor(MaxElixir),
         GymPrize.DeathInjury => save.Graves(2) && save.Gaps().Take(2).Count() == 2 && Targets(prize, save, except).Count > 1,
         // Something of each: with less there are others.
-        GymPrize.Sack => save.Money >= 3000 && TechnicalMachines.Any(machine => save.Has(machine) > 0) && save.Members.Any(CanLoseItem) && Count(save, CommonBalls) + Count(save, Remedies(save)) >= 5,
+        GymPrize.Sack => save.Money >= 3000 && TechnicalMachines.Any(machine => save.Has(machine) > 0) && save.Members.Any(CanLoseItem) && Count(save, Balls(save)) + Count(save, Remedies(save)) >= 5,
         // With more badges it would be the same as the short one.
         GymPrize.BestExile or GymPrize.BestInjury => (prize == GymPrize.BestInjury || number + RestBadges <= 8) && save.Room() is not null && Best(save) is { } first && !except.Contains(first.Pokemon.EncryptionConstant),
         GymPrize.Toll => save.Money >= 1000,
-        GymPrize.BerriesLost => Count(save, AllBerries) >= 5,
-        GymPrize.HalfSupplies => Count(save, CommonBalls) >= 4 && Count(save, Remedies(save)) >= 4,
+        GymPrize.BerriesLost => Count(save, Berries(save)) >= 5,
+        GymPrize.HalfSupplies => Count(save, Balls(save)) >= 4 && Count(save, Remedies(save)) >= 4,
         GymPrize.Fortune => !save.Rich,
         GymPrize.PseudoEgg => save.Room() is not null,
         GymPrize.TwinEggs => save.Gaps().Take(2).Count() == 2,
@@ -453,14 +482,14 @@ public sealed class AzaharGymRun
         GymPrize.TwinBoxDeath => save.Graves(2) && Missed(save, except).Count > 1,
         GymPrize.TwinLongInjury => number + RestBadges <= 8 && save.Gaps().Take(2).Count() == 2 && Targets(prize, save, except).Count > 1,
         GymPrize.MachinesLost => TechnicalMachines.Count(machine => save.Has(machine) > 0) > 2,
-        GymPrize.Plunder => save.Money >= 3000 && (Count(save, CommonBalls) >= 5 || Count(save, Remedies(save)) >= 5),
+        GymPrize.Plunder => save.Money >= 3000 && (Count(save, Balls(save)) >= 5 || Count(save, Remedies(save)) >= 5),
         GymPrize.Hated => save.Members.Any(member => !member.IsEgg && member.CurrentFriendship >= 100),
         GymPrize.Egg or GymPrize.GoldenEgg => save.Room() is not null,
         GymPrize.Revive => save.Room() is not null && save.Dead().Any(),
         GymPrize.Death => save.Grave() is not null && Targets(prize, save, except).Count > 0,
         GymPrize.Injury => save.Room() is not null && Targets(prize, save, except).Count > 0,
         GymPrize.Relief => NeedsRotation(number) && Resting(number) is var resting &&
-            save.Boxed().Any(stored => !stored.Pokemon.IsEgg && !resting.Any(rest => Same(rest, stored.Pokemon))),
+            save.Boxed().Any(stored => !stored.Pokemon.IsEgg && Barred?.Invoke(save, stored.Pokemon) != true && !resting.Any(rest => Same(rest, stored.Pokemon))),
         // The last one has no leader ahead, and it never goes below the one before.
         GymPrize.HigherCap or GymPrize.HighestCap => caps is not null && number < 8 && caps[number] + Step(prize) <= 100,
         GymPrize.LowerCap or GymPrize.LowestCap => caps is not null && number < 8 && caps[number] + Step(prize) >= caps[number - 1],
@@ -471,7 +500,7 @@ public sealed class AzaharGymRun
     public IReadOnlyList<Slice> Slices(int number, AzaharGymSave save)
     {
         var slices = new List<Slice>();
-        void Add(GymPrize prize, string name, bool good, int weight) { if (Possible(prize, number, save, [])) slices.Add(new Slice(prize, name, good, weight)); }
+        void Add(GymPrize prize, string name, bool good, int weight) { if (Possible(prize, number, save, [])) slices.Add(new Slice(prize, Words(name), good, weight)); }
         // Nothing that Rare Candies or a Pokémon Center could give or undo.
         Add(GymPrize.MasterBall, "Master Ball", true, 1);
         Add(GymPrize.Death, "Muere uno", false, 2);
@@ -529,8 +558,34 @@ public sealed class AzaharGymRun
 
     public sealed record Spin(int Number, IReadOnlyList<Slice> Slices, Slice Chosen, Outcome Outcome, Next Next);
 
+    // Hisui has neither Gym Badges nor eggs, and what is won waits in the trunk of the camps.
+    private static readonly (string Said, string Here)[] HisuiWords =
+    [
+        ("Llévalos en el equipo: se abren enseguida y salen al nivel", "Están al nivel"), ("Llévalo en el equipo: se abre enseguida y sale al nivel", "Está al nivel"), ("y salen al nivel", "al nivel"), ("y sale al nivel", "al nivel"), ("De él sale un Pokémon shiny, al nivel", "Es shiny, al nivel"),
+        ("Sale al nivel", "Está al nivel"),
+        ("Un Huevo de ", ""), ("Huevos", "Pokémon"), ("¿Qué Huevo te quedas?", "¿Qué Pokémon te quedas?"), ("Huevo", "Pokémon"),
+        ("Van a tu mochila", "Te esperan en el baúl de los campamentos"), ("Va a tu mochila", "Te espera en el baúl de los campamentos"), ("de la mochila", "de la mochila y del baúl"),
+        ("Todas las que tienes en la mochila", "Todas las que tienes, en la mochila y en el baúl"), ("Para cruzar cuevas sin que nadie te moleste", "Para explorar sin que nadie te vea"), ("para que las lleve tu equipo", "para curar a tu equipo"),
+        ("Las que lleva tu equipo no se tocan.", "Las de la mochila y las del baúl."), ("Solo te quedan las Master Ball, si tienes.", "Las de la mochila y las del baúl."), (" Las Master Ball se quedan.", ""), (" Las Master Ball no se tocan.", ""),
+        (" Su objeto vuelve a tu mochila.", ""), (" Sus objetos vuelven a tu mochila.", ""), ("Todos sus IV pasan a 31.", "Todos sus IV pasan a 31: más nivel de esfuerzo de nacimiento."),
+        ("quien evoluciona así lo hará al subir de nivel", "quien evoluciona así ya puede hacerlo"), ("hasta que seas Campeón", "hasta que termines la historia"), ("cuando seas Campeón", "cuando termines la historia"), ("(Campeón)", "(final de la historia)"), ("las medallas", "los hitos"), ("Medallas", "Hitos"), ("medallas", "hitos"), ("la próxima medalla", "el próximo hito"),
+        ("de la medalla", "del hito"), ("hasta la medalla", "hasta el hito"), ("a la medalla", "al hito"), ("esta medalla", "este hito"), ("Esta medalla", "Este hito"), ("una medalla", "un hito"), ("primera medalla", "primer hito"), ("la medalla", "el hito"), ("la Medalla", "el Hito"), ("Medalla", "Hito"), ("medalla", "hito"),
+    ];
+
+    // The same text, as it is said in Leyendas Pokémon: Arceus.
+    public static string InHisui(string text) => HisuiWords.Aggregate(text, (now, word) =>
+        // Some of the texts come already translated.
+        (word.Here.Contains(word.Said, StringComparison.Ordinal) ? now.Replace(word.Here, word.Said, StringComparison.Ordinal) : now).Replace(word.Said, word.Here, StringComparison.Ordinal));
+    // Whether the variant is of that game.
+    public bool Hisui { get; private init; }
+    public string Words(string text) => Hisui ? InHisui(text) : text;
+    private static Outcome Told(AzaharGymSave save, Outcome outcome) => save.Hisui ? outcome with { Title = InHisui(outcome.Title), Detail = InHisui(outcome.Detail), Egg = false } : outcome;
+
+    public Outcome Apply(int number, GymPrize prize, AzaharGymSave save, int level, IReadOnlyCollection<uint>? except = null, IReadOnlyList<int>? caps = null, int salt = 0x5A17) =>
+        Told(save, Do(number, prize, save, level, except, caps, salt));
+
     // Does it in the copy of the game. The second random numbers keep who it falls on the same if the badge is won again.
-    public Outcome Apply(int number, GymPrize prize, AzaharGymSave save, int level, IReadOnlyCollection<uint>? except = null, IReadOnlyList<int>? caps = null, int salt = 0x5A17)
+    private Outcome Do(int number, GymPrize prize, AzaharGymSave save, int level, IReadOnlyCollection<uint>? except, IReadOnlyList<int>? caps, int salt)
     {
         except ??= [];
         var random = new Random(Of(number).Seed ^ salt);
@@ -595,7 +650,8 @@ public sealed class AzaharGymRun
                 var fresh = Powers(save).Where(item => save.Has(item) == 0 && save.RoomFor(item)).ToList();
                 var options = fresh.Count > 0 ? fresh : Powers(save).Where(item => !save.Platinum || save.Has(item) > 0).ToList();
                 var item = options[random.Next(options.Count)];
-                save.Give(item);
+                save.Give(item, Amount(save, item));
+                if (save.Hisui) return new(PowerName(save, item), $"Va a tu mochila. {HisuiPowers.First(one => one.Item == item).About}", true);
                 return new(save.ItemName(item), "Va a tu mochila. Dáselo a quien mejor lo aproveche.", true);
             }
             case GymPrize.Money:
@@ -764,12 +820,12 @@ public sealed class AzaharGymRun
                 bool stones = prize == GymPrize.Stones;
                 // Those they do not have yet, first.
                 var given = Some((stones ? EvolutionStones : Powers(save)).Where(save.RoomFor), 99).OrderBy(item => save.Has(item) > 0).Take(stones ? 3 : 2).ToList();
-                foreach (var item in given) save.Give(item);
-                var names = given.Select(save.ItemName).ToList();
+                foreach (var item in given) save.Give(item, Amount(save, item));
+                var names = given.Select(item => PowerName(save, item)).ToList();
                 return new(stones ? "3 piedras evolutivas" : "Dos objetos potentes", $"{string.Join(", ", names.SkipLast(1))} y {names[^1]}. Van a tu mochila.", true);
             }
             case GymPrize.Balls:
-                save.Give(2, 30);
+                save.Give(UltraBall(save), 30);
                 return new("30 Ultra Balls", "Van a tu mochila.", true);
             case GymPrize.Remedies:
                 save.Give(23, 5);
@@ -802,14 +858,17 @@ public sealed class AzaharGymRun
                 var egg = Hatchling(pseudo: true);
                 // Any of those of its species in this variant, also the hidden one: it keeps its place when it evolves.
                 var natural = save.Natural(egg);
-                var (ability, which) = natural[random.Next(natural.Count)];
-                save.SetAbility(egg, ability);
-                egg.AbilityNumber = which;
+                if (natural.Count > 0)
+                {
+                    var (ability, which) = natural[random.Next(natural.Count)];
+                    save.SetAbility(egg, ability);
+                    egg.AbilityNumber = which;
+                }
                 SetGenes(egg, 31);
                 egg.Nature = save.BestNature(egg);
                 var place = save.Room()!;
                 save.Store(egg, place);
-                return new("Un Huevo pseudolegendario", $"Genes perfectos, naturaleza ideal y habilidad al azar. Te espera en «{save.BoxName(place.Box)}» y sale al nivel {level}.", true, egg.Species, Egg: true);
+                return new("Un Huevo pseudolegendario", $"Genes perfectos, naturaleza ideal{(save.Hisui ? "" : " y habilidad al azar")}. Te espera en «{save.BoxName(place.Box)}» y sale al nivel {level}.", true, egg.Species, Egg: true);
             }
             case GymPrize.TwinEggs:
             {
@@ -985,15 +1044,15 @@ public sealed class AzaharGymRun
                 return new("Un Huevo variocolor", $"De él sale un Pokémon shiny, al nivel {level}. Te espera en «{save.BoxName(place.Box)}».", true, egg.Species, Egg: true);
             }
             case GymPrize.SpecialBalls:
-                foreach (var ball in BestBalls) save.Give(ball, 10);
-                return new("30 Balls especiales", $"10 {string.Join(", 10 ", BestBalls.SkipLast(1).Select(save.ItemName))} y 10 {save.ItemName(BestBalls[^1])}.", true);
+                foreach (var ball in BestBalls(save)) save.Give(ball, 10);
+                return new("30 Balls especiales", $"10 {string.Join(", 10 ", BestBalls(save).SkipLast(1).Select(save.ItemName))} y 10 {save.ItemName(BestBalls(save)[^1])}.", true);
             case GymPrize.Berries:
                 save.Give(Sitrus, 10);
                 save.Give(Lum, 5);
                 return new("Una cesta de bayas", $"10 {save.ItemName(Sitrus)} y 5 {save.ItemName(Lum)}, para que las lleve tu equipo.", true);
             case GymPrize.Repels:
-                save.Give(MaxRepel, 20);
-                return new($"20 {save.ItemName(MaxRepel)}", "Van a tu mochila. Para cruzar cuevas sin que nadie te moleste.", true);
+                save.Give(MaxRepel(save), 20);
+                return new($"20 {save.ItemName(MaxRepel(save))}", "Van a tu mochila. Para cruzar cuevas sin que nadie te moleste.", true);
             case GymPrize.Elixirs:
                 save.Give(MaxElixir, 5);
                 return new($"5 {save.ItemName(MaxElixir)}", "Van a tu mochila. Cada uno recupera todos los PP de un Pokémon.", true);
@@ -1015,7 +1074,7 @@ public sealed class AzaharGymRun
                 return new($"{(exile ? "Se marcha" : "Se lesiona")} {Name(pokemon)}, tu Pokémon de más nivel", $"Va a las cajas y no puede luchar {Back(until)}.", false, pokemon.Species, Out: Away(pokemon, until));
             }
             case GymPrize.Sack:
-                save.Take(CommonBalls);
+                save.Take(Balls(save));
                 save.Take(Remedies(save));
                 save.Take(TechnicalMachines);
                 save.Pay(-(long)save.Money);
@@ -1034,11 +1093,11 @@ public sealed class AzaharGymRun
                 return new("Te ponen una multa", $"Pagas {fine:N0} ₽.".Replace(',', '.'), false);
             }
             case GymPrize.BerriesLost:
-                save.Take(AllBerries);
+                save.Take(Berries(save));
                 return new("Pierdes todas tus bayas", "Las que lleva tu equipo no se tocan.", false);
             case GymPrize.HalfSupplies:
             {
-                var had = CommonBalls.Concat(Remedies(save)).Order().Select(item => (Item: item, Count: save.Has(item))).Where(one => one.Count > 1).ToList();
+                var had = Balls(save).Concat(Remedies(save)).Order().Select(item => (Item: item, Count: save.Has(item))).Where(one => one.Count > 1).ToList();
                 save.Take(had.Select(one => one.Item));
                 foreach (var (item, count) in had) save.Give(item, count - count / 2);
                 return new("Pierdes la mitad de tus provisiones", "La mitad de tus Balls y de tus medicinas. Las Master Ball no se tocan.", false);
@@ -1078,12 +1137,12 @@ public sealed class AzaharGymRun
                 save.Take(TechnicalMachines);
                 return new("Pierdes todas tus MT", "Quien ya sabe un movimiento lo conserva. Las MO no se tocan.", false);
             case GymPrize.Plunder:
-                save.Take(CommonBalls);
+                save.Take(Balls(save));
                 save.Take(Remedies(save));
                 save.Pay(-(long)save.Money);
                 return new("Te desvalijan", "Pierdes todo el dinero, las Balls y las medicinas. Las Master Ball se quedan.", false);
             case GymPrize.BallsLost:
-                save.Take(CommonBalls);
+                save.Take(Balls(save));
                 return new("Pierdes todas tus Balls", "Solo te quedan las Master Ball, si tienes.", false);
             case GymPrize.MastersLost:
                 save.Take([1]);
@@ -1140,18 +1199,18 @@ public sealed class AzaharGymRun
             case GymPrize.MachinePick:
                 return new("La MT que tú elijas", "Entre las mejores de las que te faltan.", true);
             case GymPrize.PowerPick:
-                return new("El objeto potente que elijas", "Restos, Vidasfera, Banda Focus… El que prefieras.", true);
+                return new("El objeto potente que elijas", save.Hisui ? "Semilla Dominio, Roca Esfuerzo, Cordón Unión… El que prefieras." : "Restos, Vidasfera, Banda Focus… El que prefieras.", true);
             case GymPrize.FourPower or GymPrize.TypeItems or GymPrize.ResistBerries:
             {
                 int count = prize switch { GymPrize.FourPower => 4, GymPrize.TypeItems => 3, _ => 5 };
                 var given = Some((prize switch { GymPrize.FourPower => Powers(save), GymPrize.TypeItems => TypeBoosters, _ => ShieldBerries }).Where(save.RoomFor), 99).OrderBy(item => save.Has(item) > 0).Take(count).ToList();
-                foreach (var item in given) save.Give(item);
+                foreach (var item in given) save.Give(item, Amount(save, item));
                 return new(prize switch { GymPrize.FourPower => "Cuatro objetos potentes", GymPrize.TypeItems => "Tres potenciadores de tipo", _ => "Cinco bayas protectoras" },
-                    $"{Listed(given.Select(save.ItemName))}." + (prize switch { GymPrize.TypeItems => " Cada uno sube los ataques de un tipo.", GymPrize.ResistBerries => " Cada una reduce a la mitad un golpe supereficaz.", _ => "" }), true);
+                    $"{Listed(given.Select(item => PowerName(save, item)))}." + (prize switch { GymPrize.TypeItems => " Cada uno sube los ataques de un tipo.", GymPrize.ResistBerries => " Cada una reduce a la mitad un golpe supereficaz.", _ => "" }), true);
             }
             case GymPrize.BattleItems:
-                foreach (var item in BattleBoosters) save.Give(item, 5);
-                return new("Objetos de combate", $"5 de cada: {Listed(BattleBoosters.Select(save.ItemName))}.", true);
+                foreach (var item in BattleBoosters(save)) save.Give(item, 5);
+                return new("Objetos de combate", $"5 de cada: {Listed(BattleBoosters(save).Select(save.ItemName))}.", true);
             case GymPrize.HiddenEgg:
             {
                 var egg = Hatchling(hidden: true);
@@ -1234,10 +1293,10 @@ public sealed class AzaharGymRun
                 (slot, pokemon) = Someone();
                 var (was, who) = (Name(pokemon), pokemon.Species);
                 var options = Enumerable.Range(1, save.LastSpecies).Where(species => !AzaharWonderTrades.Legendary.Contains(species) && !Bound.Contains(species) && species != (int)Species.Shedinja && save.Family(species) != save.Family(who) &&
-                    (!save.Boundless || BoundlessNumbers.Own(species) > 0) && save.Natural(new PK6 { Species = (ushort)species }).Any(one => one.Number != 4)).ToList();
+                    (save.Hisui ? save.Plays(species) : (!save.Boundless || BoundlessNumbers.Own(species) > 0) && save.Natural(new PK6 { Species = (ushort)species }).Any(one => one.Number != 4))).ToList();
                 save.Transform(pokemon, options[random.Next(options.Count)], random);
                 save.SetMember(slot, pokemon);
-                return new($"Te cambian a {was} por {SpeciesOf(pokemon.Species)}", $"Llega al nivel {save.Level(pokemon)}, con el objeto, los genes y los EVs que tenía {was}, que no vuelve.", false, pokemon.Species, Target: pokemon.EncryptionConstant);
+                return new($"Te cambian a {was} por {SpeciesOf(pokemon.Species)}", $"Llega al nivel {save.Level(pokemon)}, con {(save.Hisui ? "los genes y el esfuerzo" : "el objeto, los genes y los EVs")} que tenía {was}, que no vuelve.", false, pokemon.Species, Target: pokemon.EncryptionConstant);
             }
             case GymPrize.TwinWeaken or GymPrize.TwinFragile:
             {
@@ -1308,8 +1367,8 @@ public sealed class AzaharGymRun
     private PK6 Lay(AzaharGymSave save, int level, Random random, bool pseudo = false, bool hidden = false, IReadOnlyCollection<int>? not = null)
     {
         var owned = save.Members.Concat(save.Boxed().Concat(save.Dead()).Select(stored => stored.Pokemon)).Select(one => save.Family(one.Species)).Concat(not ?? []).ToHashSet();
-        var all = pseudo ? Pseudos.Where(species => species <= save.LastSpecies).ToList()
-            : Enumerable.Range(1, save.LastSpecies).Where(species => save.Family(species) == species && !AzaharWonderTrades.Legendary.Contains(species) && (!hidden || Hides(save, species))).ToList();
+        var all = pseudo ? Pseudos.Where(species => species <= save.LastSpecies && save.Plays(species)).ToList()
+            : Enumerable.Range(1, save.LastSpecies).Where(species => save.Plays(species) && save.Family(species) == species && !AzaharWonderTrades.Legendary.Contains(species) && (!hidden || Hides(save, species))).ToList();
         var fresh = all.Where(species => !owned.Contains(species)).ToList();
         var kept = eggs.Select(species => save.Family(save.Boundless ? BoundlessNumbers.National(species) : species)).ToHashSet();
         if (fresh.Any(kept.Contains)) fresh = fresh.Where(kept.Contains).ToList();
@@ -1545,7 +1604,12 @@ public sealed class AzaharGymRun
     // Species 0: it is not a Pokémon. Key: what is given back when it is the chosen one.
     public sealed record Tile(string Key, string Title, string Detail, int Species = 0);
     // Step: which question it is, when the card asks more than one.
-    public sealed record Question(int Number, GymPrize Prize, string Title, string Note, IReadOnlyList<Tile> Tiles, int Step = 1);
+    public sealed record Question(int Number, GymPrize Prize, string Title, string Note, IReadOnlyList<Tile> Tiles, int Step = 1)
+    {
+        // When it does not come from a card.
+        public string? Heading { get; init; }
+        public string? Leave { get; init; }
+    }
 
     // The card with these answers. While some is missing, the next question instead. Neither: what was chosen is no longer possible.
     public (Question? Ask, Bargain? Done) Walk(int number, int level, Bargain card, IReadOnlyList<string> answers)
@@ -1665,7 +1729,7 @@ public sealed class AzaharGymRun
                 var random = new Random(Of(number).Seed ^ 0x2E66);
                 var eggs = new List<PK6>();
                 while (eggs.Count < 3) eggs.Add(Lay(after, level, random, not: [.. eggs.Select(egg => (int)egg.Species)]));
-                if (Pick(card.Good, "¿Qué Huevo te quedas?", $"Sale al nivel {level}, con tres genes perfectos.", eggs.DistinctBy(egg => egg.Species).Select(egg => new Tile($"{egg.Species}", SpeciesOf(egg.Species), $"{Now(egg)} · {string.Join(", ", Moves(egg).Select(MoveName))}", egg.Species))) is not { } key) break;
+                if (Pick(card.Good, "¿Qué Huevo te quedas?", $"Sale al nivel {level}, con tres genes perfectos.", eggs.DistinctBy(egg => egg.Species).Select(egg => new Tile($"{egg.Species}", SpeciesOf(egg.Species), $"{(after.Hisui ? "" : $"{Now(egg)} · ")}{string.Join(", ", Moves(egg).Select(MoveName))}", egg.Species))) is not { } key) break;
                 if (after.Room() is not { } place) { lost = true; break; }
                 var chosen = eggs.First(egg => $"{egg.Species}" == key);
                 after.Store(chosen, place);
@@ -1677,11 +1741,11 @@ public sealed class AzaharGymRun
                 bool machine = card.Good == GymPrize.MachinePick;
                 string Told(int move) => after.Moves?.Find(move) is { } known ? $"{known.Type} · {known.Category}{(known.Power > 0 ? $" · Potencia {known.Power}" : "")}" : "";
                 var tiles = machine ? Missing(after).Where(one => after.RoomFor(one.Item)).Select(one => new Tile($"{one.Item}", MoveName(one.Move), Told(one.Move) is { Length: > 0 } told ? told : after.ItemName(one.Item)))
-                    : Powers(after).Zip(PowerTexts).Where(one => after.RoomFor(one.First)).Select(one => new Tile($"{one.First}", after.ItemName(one.First), one.Second + (after.Has(one.First) > 0 ? " Ya tienes." : "")));
+                    : PowerChoices(after).Where(one => after.RoomFor(one.Item)).Select(one => new Tile($"{one.Item}", PowerName(after, one.Item), one.About + (after.Has(one.Item) > 0 ? " Ya tienes." : "")));
                 if (Pick(card.Good, machine ? "¿Qué MT te llevas?" : "¿Qué objeto te llevas?", "Va a tu mochila.", tiles) is not { } key) break;
                 var item = ushort.Parse(key, CultureInfo.InvariantCulture);
-                after.Give(item);
-                gain = gain with { Title = machine ? $"{after.ItemName(item)}: {MoveName(machines.First(one => one.Item == item).Move)}" : after.ItemName(item), Detail = "Va a tu mochila." };
+                after.Give(item, Amount(after, item));
+                gain = gain with { Title = machine ? $"{after.ItemName(item)}: {MoveName(machines.First(one => one.Item == item).Move)}" : PowerName(after, item), Detail = "Va a tu mochila." };
                 break;
             }
         }
@@ -1692,6 +1756,11 @@ public sealed class AzaharGymRun
         {
             after.Bury(doomed.Slot);
             prices[at] = prices[at] with { Loss = new($"Muere {Name(doomed.Pokemon)}", "No puede volver a luchar.", false, doomed.Pokemon.Species, Out: new(doomed.Pokemon.EncryptionConstant, doomed.Pokemon.PID, doomed.Pokemon.Species, Name(doomed.Pokemon), Forever)) };
+        }
+        if (after.Hisui)
+        {
+            gain = Told(after, gain);
+            if (ask is not null) ask = ask with { Title = InHisui(ask.Title), Note = InHisui(ask.Note) };
         }
         return ask is not null ? (ask, null) : lost ? (null, null) : (null, card with { After = after, Gain = gain, Loss = prices[0].Loss, More = card.More is null ? null : prices[1] });
     }
@@ -1782,7 +1851,7 @@ public sealed class AzaharGymRun
         var resting = Resting(badges, champion);
         var team = Enumerable.Range(0, save.Party.Count).Select(slot => (Slot: slot, Pokemon: save.Member(slot))).Where(one => !one.Pokemon.IsEgg).ToList();
         var forced = team.Where(one => resting.Any(rest => Same(rest, one.Pokemon))).Select(one => one.Slot).ToList();
-        var boxed = save.Boxed().Where(stored => !stored.Pokemon.IsEgg && !resting.Any(rest => Same(rest, stored.Pokemon)))
+        var boxed = save.Boxed().Where(stored => !stored.Pokemon.IsEgg && Barred?.Invoke(save, stored.Pokemon) != true && !resting.Any(rest => Same(rest, stored.Pokemon)))
             .OrderByDescending(stored => save.Level(stored.Pokemon)).ToList();
         int wanted = number > 0 ? Math.Max(forced.Count, Math.Min(Leaving, team.Count)) : forced.Count;
         int count = Math.Min(wanted, boxed.Count);

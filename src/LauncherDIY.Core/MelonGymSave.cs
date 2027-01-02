@@ -75,7 +75,7 @@ internal sealed class MelonGymSave : MelonSave
 
     protected override string Name(int box) => StringConverter4.GetString(Names.AsSpan(box * NameSize, NameSize)) is var name && name.Length > 8 ? name[..8] : name;
 
-    internal static PK4? Open(ReadOnlySpan<byte> record) =>
+    internal static new PK4? Open(ReadOnlySpan<byte> record) =>
         Decrypted(record, MemberSize) is { } data && new PK4(data) is { ChecksumValid: true, Species: > 0 and <= 493 } pokemon ? pokemon : null;
 
     internal static PK6 ToSixth(PK4 old)

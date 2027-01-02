@@ -375,7 +375,7 @@ internal sealed class SpeciesPage : UserControl
         foreach (var machine in machines)
         {
             var words = Text("", 12.5, "TextBrush");
-            words.Inlines.Add(new System.Windows.Documents.Run(machine.Name + "  ") { Foreground = (Brush)FindResource("MutedBrush"), FontSize = 11.5 });
+            if (!atlas.IsLegends) words.Inlines.Add(new System.Windows.Documents.Run(machine.Name + "  ") { Foreground = (Brush)FindResource("MutedBrush"), FontSize = 11.5 });
             var name = new System.Windows.Documents.Run(machine.Move.Name) { FontWeight = FontWeights.SemiBold };
             if (changed && !before!.Contains(machine.Move.Number)) name.Foreground = Changed;
             words.Inlines.Add(name);
@@ -383,7 +383,7 @@ internal sealed class SpeciesPage : UserControl
             all.Children.Add(new Border { CornerRadius = new CornerRadius(8), Background = new SolidColorBrush(Color.FromArgb(0x38, tint.R, tint.G, tint.B)), Padding = new Thickness(9, 3, 9, 4), Margin = new Thickness(0, 0, 5, 5), Child = words,
                 ToolTip = $"{machine.Move.Type} · {machine.Move.Category}" + (machine.Move.Power > 1 ? $" · Pot. {machine.Move.Power}" : "") + (EvolutionPage.MoveTexts.TryGetValue(machine.Move.Number, out var about) ? "\n" + about : "") });
         }
-        return new StackPanel { Children = { Title("Con MT y MO", changed), all } };
+        return new StackPanel { Children = { Title(atlas.IsLegends ? "Con Zisu, en el Campo de Práctica" : "Con MT y MO", changed), all } };
     }
 
     private static string NameOf(int species) => PKHeX.Core.SpeciesName.GetSpeciesName((ushort)species, (int)PKHeX.Core.LanguageID.Spanish);

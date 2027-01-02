@@ -283,14 +283,14 @@ public partial class MainWindow
     {
         if (sofa is not { } page)
         {
-            var choice = new ChooseRunWindow(GameRow.Title(game), mine, others) { Owner = this };
+            var choice = new ChooseRunWindow(GameRow.Title(game), mine, others, PokemonGames.IsArceus(game.FilePath)) { Owner = this };
             return choice.ShowDialog() == true ? choice.Chosen : null;
         }
         var runs = others.Prepend(mine).ToList();
         var newest = runs.Max(run => run.Guardado);
         var options = runs.Select(run => new SofaMenu.Option("Seguir con la de " + (ReferenceEquals(run, mine) ? "este PC" : run.Nombre), string.Join("  ·  ", new[]
         {
-            $"Guardada {When(run.Guardado)}" + (run.Guardado == newest ? ", la más reciente" : ""), run.Equipado.Count == 0 ? "" : run.Medallas == 1 ? "1 medalla" : $"{run.Medallas} medallas",
+            $"Guardada {When(run.Guardado)}" + (run.Guardado == newest ? ", la más reciente" : ""), run.Equipado.Count == 0 ? "" : $"{run.Medallas} {ArceusStory.Marks(run.Medallas, PokemonGames.IsArceus(game.FilePath))}",
             run.Segundos >= 60 ? AzaharRun.Duration(run.Segundos) : "", string.Join(", ", run.Equipado.Select(member => $"{member.Nombre} {member.Nivel}")),
         }.Where(part => part.Length > 0)))).Append(new("Ahora no")).ToList();
         var chosen = await page.Choose("¿Con cuál sigues?", $"Has jugado a «{GameRow.Title(game)}» en los dos PC sin que se pusieran al día entre medias. La que elijas seguirá en ambos; la otra se guarda por si acaso.", options);
@@ -377,7 +377,7 @@ public partial class MainWindow
     private void ShowShared()
     {
         var row = Selected;
-        var can = row is { Exists: true } && SharedRuns.Supports(row.Entry.PlatformId);
+        var can = row is { Exists: true } && SharedRuns.Supports(row.Entry);
         var on = can && shared.Active && shared.IdOf(row!.Entry.Id) is not null;
         DetailsShared.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         CourierButton.Visibility = on && courierClosed?.Program is not null ? Visibility.Visible : Visibility.Collapsed;
@@ -478,7 +478,7 @@ public partial class MainWindow
 
     private void OpenShared(GameEntry? first = null)
     {
-        var games = state.Games.Where(game => SharedRuns.Supports(game.PlatformId) && File.Exists(game.FilePath)).OrderByDescending(game => game.Id == first?.Id)
+        var games = state.Games.Where(game => File.Exists(game.FilePath) && SharedRuns.Supports(game)).OrderByDescending(game => game.Id == first?.Id)
             .ThenByDescending(game => shared.IdOf(game.Id) is not null).ThenByDescending(game => game.LastPlayed ?? default).ToList();
         new SharedWindow(shared, Carriers(), games, first, ShareGame, SavedText, () => courierClosed, OpenCourier) { Owner = this }.ShowDialog();
         ShowShared();

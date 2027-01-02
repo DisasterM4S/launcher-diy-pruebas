@@ -19,18 +19,19 @@ internal sealed class RoutesPage : UserControl
     private readonly Button back;
     private readonly string game;
     private readonly string romPath;
+    private readonly string title;
     private readonly bool live;
     private readonly Func<Task<AzaharRun?>> read;
 
     // Live: the run also counts what has been caught since the last save.
     public RoutesPage(string game, string romPath, bool live, Func<Task<AzaharRun?>> read)
     {
-        (this.game, this.romPath, this.live, this.read) = (game, romPath, live, read);
-        AutomationProperties.SetName(this, "Rutas por capturar");
+        (this.game, this.romPath, this.live, this.read, title) = (game, romPath, live, read, TitleOf(romPath));
+        AutomationProperties.SetName(this, title);
         FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
         FontSize = 14;
         SetResourceReference(BackgroundProperty, "CanvasBrush");
-        (Content, back) = Pieces.Page("Rutas por capturar", Color.FromRgb(0x1F, 0x4E, 0x46), body);
+        (Content, back) = Pieces.Page(title, Color.FromRgb(0x1F, 0x4E, 0x46), body);
         back.Click += (_, _) => BackRequested?.Invoke();
         body.Children.Add(Text("Mirando qué has capturado ya…", 13.5, "MutedBrush", margin: new Thickness(4)));
         Loaded += async (_, _) =>
@@ -40,6 +41,9 @@ internal sealed class RoutesPage : UserControl
             await Fill(0);
         };
     }
+
+    // Leyendas Pokémon: Arceus has no routes.
+    public static string TitleOf(string romPath) => PokemonGames.IsArceus(romPath) ? "Zonas por capturar" : "Rutas por capturar";
 
     public event Action? BackRequested;
 
@@ -65,8 +69,13 @@ internal sealed class RoutesPage : UserControl
         body.Children.Add(Text(NoteOf(run), 13, "MutedBrush", margin: new Thickness(4, 0, 0, 4)));
         var routes = run.Pending.Where(place => place.Name.StartsWith("Ruta ", StringComparison.Ordinal)).ToList();
         var canSpend = run.CanCorrectPlaces && !run.NotSavedYet;
-        Group("Rutas", routes, canSpend);
-        Group("Cuevas, ciudades y otros lugares", run.Pending.Except(routes).ToList(), canSpend);
+        if (WildPlaces.Of(PokemonGames.Recognize(romPath)) is { } wild && run.Pending.Any(place => wild.MapOf(place.Number) is not null))
+            foreach (var map in run.Pending.GroupBy(place => wild.MapOf(place.Number))) Group(map.Key ?? "Otros lugares", [.. map], canSpend);
+        else
+        {
+            Group("Rutas", routes, canSpend);
+            Group("Cuevas, ciudades y otros lugares", run.Pending.Except(routes).ToList(), canSpend);
+        }
         // They are measured before they can be reached with the controller.
         _ = Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
         {
@@ -128,7 +137,7 @@ internal sealed class RoutesPage : UserControl
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
         {
-            Dialog.Tell(Window.GetWindow(this), "Rutas por capturar", "No se ha podido apuntar", error.Message);
+            Dialog.Tell(Window.GetWindow(this), title, "No se ha podido apuntar", error.Message);
             return;
         }
         await Fill(at);

@@ -167,6 +167,14 @@ public partial class MainWindow
                 onStarted = processId => _ = Task.Run(() =>
                     MelonSession.WatchAsync(processId, row.FilePath, new GymScreen(processId, melon), progress, row.Entry.ExportShowdown, showdownCancellation.Token));
             }
+            // Leyendas Pokémon: Arceus. Its original game is only looked at for the team for Showdown.
+            if (platform.Id == "switch" && PokemonGames.IsArceus(row.FilePath))
+            {
+                var progress = new Progress<string>(message => ShowStatus(message));
+                var eden = executable!;
+                onStarted = processId => _ = Task.Run(() =>
+                    EdenSession.WatchAsync(processId, row.FilePath, new GymScreen(processId, eden, hisui: true), progress, row.Entry.ExportShowdown, showdownCancellation.Token));
+            }
             if (platform.Id is "3ds" or "ds") _ = NameMachines(platform, row.FilePath);
             if (live is not null && LiveTeam.Supports(row.FilePath)) live.Follow(row.FilePath, row.Name);
             var before = await RunBeforePlaying(row, platform, executable);

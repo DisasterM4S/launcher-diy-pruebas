@@ -930,6 +930,8 @@ public static partial class AzaharShowdownSession
         public IReadOnlyList<PKHeX.Core.PK6> Dead { get; init; } = [];
         // Everybody as the game has them, when it is not of the sixth generation.
         public IReadOnlyList<PKHeX.Core.PKM>? Originals { get; init; }
+        // Where each one of Originals is.
+        public IReadOnlyList<string>? Places { get; init; }
         public IReadOnlyList<PKHeX.Core.PKM> Owned => Originals ?? [.. Pokemon.Select(one => one.Pokemon), .. Dead];
         // The places that the game itself has closed (Nuzlocke asistido of Platinum). Null: it does not say.
         public IReadOnlySet<int>? Spent { get; init; }

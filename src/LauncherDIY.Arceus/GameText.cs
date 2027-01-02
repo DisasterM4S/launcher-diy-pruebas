@@ -9,6 +9,11 @@ public static class GameText
     private const ushort FirstKey = 0x7C89, KeyStep = 0x2983, Variable = 0x10;
     private const int Lines = 0x14;
 
+    // The number that a mark of the story has in the save.
+    public static uint BlockKey(string name) => (uint)Hash(name);
+    // And in the running game.
+    public static ulong Hash(string name) => GfPack.Fnv(name);
+
     public static List<string> Read(byte[] data)
     {
         int count = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(2));

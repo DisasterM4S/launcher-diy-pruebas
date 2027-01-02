@@ -16,19 +16,22 @@ public sealed class AzaharGymSave
     internal const int UnlockedOffset = 0x43E;
     internal const int BoxNameSize = 0x22;
     // Box 8; in Platinum, box 18, the last one.
+    // In Leyendas Pokémon: Arceus, box 8 too: the last one of those that are always open.
     internal int DeadBox => Platinum ? 17 : 7;
     // Trainer block (MyStatus6): numbers, version, gender, place, language and name.
     internal const int TrainerLength = 0x170;
     private uint MaximumMoney => Platinum ? 999_999u : 9_999_999u;
     private int BoxTotal => Boxes.Length / AzaharDeadItems.BoxLength;
-    public int LastSpecies => Platinum ? 493 : Boundless ? BoundlessNumbers.LastSpecies : 721;
+    public int LastSpecies => Platinum ? 493 : Boundless ? BoundlessNumbers.LastSpecies : Hisui ? 905 : 721;
     public int LastAbility => Platinum ? 123 : Boundless ? 298 : 191;
-    private AzaharDeadItems.Bag Kind => Boundless ? AzaharDeadItems.Bag.Unova : Platinum ? AzaharDeadItems.Bag.Platinum : Kalos ? AzaharDeadItems.Bag.Kalos : AzaharDeadItems.Bag.Hoenn;
+    private AzaharDeadItems.Bag Kind => Hisui ? AzaharDeadItems.Bag.Hisui : Boundless ? AzaharDeadItems.Bag.Unova : Platinum ? AzaharDeadItems.Bag.Platinum : Kalos ? AzaharDeadItems.Bag.Kalos : AzaharDeadItems.Bag.Hoenn;
 
     public required bool Kalos { get; init; }
     public bool Platinum { get; init; }
     // Boundless Black 2: its species have here their national number; the abilities, the items and the moves, the one of the game.
     public bool Boundless { get; init; }
+    // Leyendas Pokémon: Arceus: without abilities, held items or eggs, and not every species is in it.
+    public bool Hisui { get; init; }
     // 260 bytes each: the stored record and the party stats, encrypted.
     public required List<byte[]> Party { get; init; }
     public required byte[] Boxes { get; init; }
@@ -48,7 +51,7 @@ public sealed class AzaharGymSave
 
     public AzaharGymSave Copy() => new()
     {
-        Kalos = Kalos, Platinum = Platinum, Boundless = Boundless, Party = [.. Party.Select(record => record.ToArray())], Boxes = [.. Boxes], Layout = [.. Layout], Bag = [.. Bag],
+        Kalos = Kalos, Platinum = Platinum, Boundless = Boundless, Hisui = Hisui, Party = [.. Party.Select(record => record.ToArray())], Boxes = [.. Boxes], Layout = [.. Layout], Bag = [.. Bag],
         Trainer = Trainer, Money = Money, Permadeath = Permadeath, Species = Species, Moves = Moves,
     };
 
@@ -208,13 +211,19 @@ public sealed class AzaharGymSave
     // How fast it levels up is that of the game being played.
     public int Level(PK6 pokemon) => Boundless ? Experience.GetLevel(pokemon.EXP, BoundlessNumbers.Growth(pokemon.Species)) : pokemon.CurrentLevel;
 
-    public string ItemName(ushort item) => Boundless ? BoundlessNumbers.ItemName(item) : AzaharDeadItems.Name(item);
+    // Whether the game has this species. Boundless says it on its own.
+    public bool Plays(int species) => !Hisui || PersonalTable.LA.IsSpeciesInGame((ushort)species);
+
+    // The first of its forms that is in the game: in Hisui, some species only have their own.
+    private byte FormOf(int species) => !Hisui ? (byte)0 : (byte)Math.Max(0, Enumerable.Range(0, 3).ToList().FindIndex(form => PersonalTable.LA.IsPresentInGame((ushort)species, (byte)form)));
+
+    public string ItemName(ushort item) => Hisui ? HisuiSave.ItemName(item) : Boundless ? BoundlessNumbers.ItemName(item) : AzaharDeadItems.Name(item);
 
     public string AbilityName(int ability) => Boundless ? BoundlessNumbers.AbilityName(ability)
         : GameInfo.GetStrings("es").Ability is var names && ability < names.Count ? names[ability] : $"habilidad {ability}";
 
     // The first one of its line.
-    public int Family(int species) => Boundless && Species is not null ? Species.First(species).Species : EvolutionTree.Evolves6.GetBaseSpeciesForm((ushort)species, 0).Species;
+    public int Family(int species) => Boundless && Species is not null ? Species.First(species).Species : Hisui ? EvolutionTree.Evolves8a.GetBaseSpeciesForm((ushort)species, FormOf(species)).Species : EvolutionTree.Evolves6.GetBaseSpeciesForm((ushort)species, 0).Species;
 
     private int? BasePp(int move) => Moves?.Find(move)?.PP;
 
@@ -233,8 +242,9 @@ public sealed class AzaharGymSave
     // The original game's, when those of the variant are not known.
     private List<(int Species, int Form)> Ends(int species, int form)
     {
-        var next = EvolutionTree.Evolves6.Forward.GetEvolutions((ushort)species, (byte)form).Where(one => one.Species <= LastSpecies).ToList();
-        var ends = next.Where(one => !EvolutionTree.Evolves6.Forward.GetEvolutions(one.Species, one.Form).Any(more => more.Species <= LastSpecies))
+        var tree = Hisui ? EvolutionTree.Evolves8a : EvolutionTree.Evolves6;
+        var next = tree.Forward.GetEvolutions((ushort)species, (byte)form).Where(one => one.Species <= LastSpecies).ToList();
+        var ends = next.Where(one => !tree.Forward.GetEvolutions(one.Species, one.Form).Any(more => more.Species <= LastSpecies))
             .Select(one => ((int)one.Species, (int)one.Form)).Distinct().ToList();
         return ends.Count > 0 ? ends : [(species, form)];
     }
@@ -275,6 +285,7 @@ public sealed class AzaharGymSave
     // The abilities its species can have in this variant, with the place of each one (1, 2 or 4, the hidden one).
     public IReadOnlyList<(int Ability, int Number)> Natural(PK6 pokemon)
     {
+        if (Hisui) return [];
         var (normal, hidden) = Species?.Abilities(pokemon.Species, pokemon.Form) ?? ([], 0);
         if (normal.Count == 0)
         {
@@ -314,27 +325,32 @@ public sealed class AzaharGymSave
     public void Transform(PK6 pokemon, int species, Random random)
     {
         int level = Level(pokemon);
-        (pokemon.Species, pokemon.Form, pokemon.Gender) = ((ushort)species, 0, GenderOf(species, random));
+        (pokemon.Species, pokemon.Form, pokemon.Gender) = ((ushort)species, FormOf(species), GenderOf(species, random));
         SetLevel(pokemon, level);
         var natural = Natural(pokemon).Where(one => one.Number != 4).ToList();
-        var (ability, which) = natural[random.Next(natural.Count)];
-        SetAbility(pokemon, ability);
-        pokemon.AbilityNumber = which;
+        if (natural.Count > 0)
+        {
+            var (ability, which) = natural[random.Next(natural.Count)];
+            SetAbility(pokemon, ability);
+            pokemon.AbilityNumber = which;
+        }
         Learn(pokemon, level);
-        var name = SpeciesName.GetSpeciesNameGeneration((ushort)species, pokemon.Language, (byte)(Platinum ? 4 : Boundless ? 5 : 6));
+        var name = NameOf(species, pokemon.Language);
         // Longer names came with later games.
         pokemon.Nickname = !Platinum && !Boundless || name.Length <= 10 ? name : name[..10];
         pokemon.IsNicknamed = false;
         SetStats(pokemon);
     }
 
-    private void SetLevel(PK6 pokemon, int level)
+    private string NameOf(int species, int language) => SpeciesName.GetSpeciesNameGeneration((ushort)species, language, (byte)(Platinum ? 4 : Boundless ? 5 : Hisui ? 8 : 6));
+
+    internal void SetLevel(PK6 pokemon, int level)
     {
         if (Boundless) pokemon.EXP = Experience.GetEXP((byte)level, BoundlessNumbers.Growth(pokemon.Species));
         else pokemon.CurrentLevel = (byte)level;
     }
 
-    private byte GenderOf(int species, Random random) => (Boundless ? BoundlessNumbers.Gender(species) : PersonalTable.AO[species].Gender) switch
+    private byte GenderOf(int species, Random random) => (Boundless ? BoundlessNumbers.Gender(species) : Hisui ? PersonalTable.LA.GetFormEntry((ushort)species, FormOf(species)).Gender : PersonalTable.AO[species].Gender) switch
     {
         PersonalInfo.RatioMagicGenderless => 2, PersonalInfo.RatioMagicFemale => 1, PersonalInfo.RatioMagicMale => 0,
         var ratio => (byte)(random.Next(252) < ratio ? 1 : 0),
@@ -343,7 +359,7 @@ public sealed class AzaharGymSave
     // The last four moves its species learns up to this level, without PP Ups.
     private void Learn(PK6 pokemon, int level)
     {
-        var known = (Moves?.Learnset(pokemon.Species, 0) ?? []).Where(entry => entry.Level <= level).Select(entry => entry.Move).Reverse().Distinct().Take(4).Reverse().ToList();
+        var known = (Moves?.Learnset(pokemon.Species, Hisui ? pokemon.Form : 0) ?? []).Where(entry => entry.Level <= level).Select(entry => entry.Move).Reverse().Distinct().Take(4).Reverse().ToList();
         if (known.Count == 0) known.Add(33); // Tackle.
         SetMoves(pokemon, known);
     }
@@ -363,6 +379,11 @@ public sealed class AzaharGymSave
     {
         int[] bases = Bases(pokemon);
         int level = Level(pokemon);
+        if (Hisui)
+        {
+            HisuiSave.SetStats(pokemon, bases, level, healed);
+            return;
+        }
         int hurt = healed ? 0 : pokemon.Stat_HPMax - pokemon.Stat_HPCurrent;
         bool fainted = !healed && pokemon.Stat_HPCurrent == 0;
         int Value(int index, int iv, int ev) => (2 * bases[index] + iv + ev / 4) * level / 100;
@@ -388,7 +409,7 @@ public sealed class AzaharGymSave
 
     private int[] Original(ushort species, byte form)
     {
-        PersonalInfo info = Platinum ? PersonalTable.Pt.GetFormEntry(species, form) : PersonalTable.AO.GetFormEntry(species, form);
+        PersonalInfo info = Platinum ? PersonalTable.Pt.GetFormEntry(species, form) : Hisui ? PersonalTable.LA.GetFormEntry(species, form) : PersonalTable.AO.GetFormEntry(species, form);
         return [info.HP, info.ATK, info.DEF, info.SPA, info.SPD, info.SPE];
     }
 
@@ -398,6 +419,38 @@ public sealed class AzaharGymSave
         for (int i = 0; i < count; i++) given |= AzaharDeadItems.AddToBag(Bag, item, Kind) >= 0;
         return given;
     }
+
+    // Only in Hisui. Those of the trunk first.
+    public void Take(ushort item, int count)
+    {
+        foreach (var at in HisuiPlaces().Reverse().Where(at => ReadUInt16LittleEndian(Bag.AsSpan(at)) == item).ToList())
+        {
+            int had = ReadUInt16LittleEndian(Bag.AsSpan(at + 2)), less = Math.Min(had, count);
+            count -= less;
+            if (had == less) Bag.AsSpan(at, 4).Clear();
+            else WriteUInt16LittleEndian(Bag.AsSpan(at + 2), (ushort)(had - less));
+        }
+    }
+
+    // To what the player carries, not to the trunk. False: there is no place left.
+    public bool Carry(ushort item, int count)
+    {
+        var places = HisuiPlaces().Take(AzaharDeadItems.HisuiCarried).ToList();
+        int Of(int at) => ReadUInt16LittleEndian(Bag.AsSpan(at));
+        int place = places.FindIndex(at => Of(at) == item);
+        // Nobody knows here how many places they have bought: up to the last one in use, and those of the beginning.
+        if (place < 0) place = places.FindIndex(at => Of(at) == 0 || Of(at + 2) == 0) is >= 0 and var free && (free < FirstPlaces || places.FindLastIndex(at => Of(at) != 0) > free) ? free : -1;
+        if (place < 0) return false;
+        int had = Of(places[place]) == item ? Of(places[place] + 2) : 0;
+        WriteUInt16LittleEndian(Bag.AsSpan(places[place]), item);
+        WriteUInt16LittleEndian(Bag.AsSpan(places[place] + 2), (ushort)(had + count));
+        return true;
+    }
+
+    private const int FirstPlaces = 20;
+    private IEnumerable<int> HisuiPlaces() => Enumerable.Range(0, Bag.Length / 4).Select(place => place * 4);
+
+    public void Heal(int slot) => AzaharVials.Heal(Party[slot], BasePp);
 
     public void Take(IEnumerable<ushort> items) => AzaharDeadItems.TakeFromBag(Bag, items.ToHashSet(), Kind);
 
@@ -422,6 +475,7 @@ public sealed class AzaharGymSave
             Nature = (Nature)random.Next(25), Ball = 4, EggLocation = 60002, IsEgg = true,
             EggMetDate = DateOnly.FromDateTime(DateTime.Today),
         };
+        egg.Form = FormOf(species);
         SetLevel(egg, level);
         egg.Gender = GenderOf(species, random);
         var perfect = Enumerable.Range(0, 6).OrderBy(_ => random.Next()).Take(3).ToHashSet();
@@ -430,8 +484,16 @@ public sealed class AzaharGymSave
         var (normal, _) = Species?.Abilities(species, 0) ?? ([], 0);
         int which = normal.Count > 1 ? random.Next(2) : 0;
         egg.AbilityNumber = 1 << which;
-        SetAbility(egg, normal.Count > 0 ? normal[which] : Platinum ? Natural(egg)[0].Ability : PersonalTable.AO[species].GetAbilityAtIndex(which));
+        if (!Hisui) SetAbility(egg, normal.Count > 0 ? normal[which] : Platinum ? Natural(egg)[0].Ability : PersonalTable.AO[species].GetAbilityAtIndex(which));
         Learn(egg, level);
+        // There are no eggs in Hisui: it comes already born.
+        if (Hisui)
+        {
+            (egg.IsEgg, egg.EggLocation, egg.EggMetDate, egg.Ball, egg.MetLevel) = (false, 0, null, (byte)Ball.LAPoke, (byte)level);
+            (egg.Nickname, egg.IsNicknamed, egg.OriginalTrainerFriendship) = (NameOf(species, language), false, 70);
+            SetStats(egg, healed: true);
+            return egg;
+        }
         egg.Nickname = SpeciesName.GetEggName(language, (byte)(Platinum ? 4 : Boundless ? 5 : 6));
         egg.IsNicknamed = true;
         egg.OriginalTrainerFriendship = 1; // Cycles left to hatch.

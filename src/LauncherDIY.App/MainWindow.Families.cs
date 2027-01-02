@@ -133,7 +133,7 @@ public partial class MainWindow
                 if (PokemonSaves.FindSave(platform, row.FilePath, EmulatorOf(row.Entry), saves) is { } path)
                 {
                     var progress = PokemonProgress.Read(path, PokemonGames.Recognize(row.FilePath));
-                    if (progress is { BadgeSlots: > 0 }) badges = $"{progress.Badges}/{progress.BadgeSlots} medallas";
+                    if (progress is { BadgeSlots: > 0 }) badges = $"{progress.Badges}/{progress.BadgeSlots} {ArceusStory.Marks(0, progress.Story)}";
                 }
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }

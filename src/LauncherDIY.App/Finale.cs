@@ -90,7 +90,7 @@ internal sealed class Finale : Grid, IPadScreen
 
         var facts = new List<string>();
         if (run.Segundos >= 60) facts.Add(AzaharRun.Duration(run.Segundos));
-        if (run.Huecos > 0) facts.Add($"{run.Medallas} de {run.Huecos} medallas");
+        if (run.Huecos > 0) facts.Add($"{run.Medallas} de {run.Huecos} {ArceusStory.Marks(run.Huecos, run.Juego.Contains("Arceus"))}");
         facts.Add(run.Caidos switch { 0 => "Sin perder a nadie", 1 => "1 caído", _ => $"{run.Caidos} caídos" });
         end.Children.Add(Text(string.Join("   ·   ", facts), 21, "TextBrush", FontWeights.SemiBold, align: TextAlignment.Center));
         if (run.Retos is { Count: > 0 } rules)

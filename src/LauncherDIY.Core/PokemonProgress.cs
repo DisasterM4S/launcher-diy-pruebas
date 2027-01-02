@@ -6,6 +6,10 @@ namespace LauncherDIY.Core;
 // What the card of a game shows of its last in-game save: the team, the badges and the time played.
 public sealed record PokemonProgress(IReadOnlyList<PokemonProgress.Member> Team, int BadgeFlags, int BadgeSlots, double Seconds, int Deaths)
 {
+    // Its badges are the milestones of Leyendas Pokémon: Arceus.
+    public bool Story { get; init; }
+    public string BadgesOfAll => $"{Badges} de {BadgeSlots} {ArceusStory.Marks(BadgeSlots, Story)}";
+
     public sealed record Member(int Species, string Name, int Level, string? Icon = null, string? Key = null)
     {
         // Icon: the picture of the game itself, when it has species of its own. Level 0: it is not known.
@@ -84,6 +88,7 @@ public sealed record PokemonProgress(IReadOnlyList<PokemonProgress.Member> Team,
         SAV5 fifth => (fifth.Misc.Badges & 0xFF, 8),
         SAV6AO oras => (oras.Misc.Badges & 0xFF, 8),
         SAV6XY kalos => (kalos.Misc.Badges & 0xFF, 8),
+        SAV8LA hisui => (ArceusStory.Flags(hisui), ArceusStory.Names.Count),
         _ => (0, 0),
     };
 
@@ -96,10 +101,10 @@ public sealed record PokemonProgress(IReadOnlyList<PokemonProgress.Member> Team,
         }).ToList();
         if (team.Count == 0) return null;
         var (flags, slots) = BadgesOf(save);
-        return new(team, flags, slots, save.PlayedHours * 3600.0 + save.PlayedMinutes * 60 + save.PlayedSeconds, 0);
+        return new(team, flags, slots, save.PlayedHours * 3600.0 + save.PlayedMinutes * 60 + save.PlayedSeconds, 0) { Story = save is SAV8LA };
     }
 
     public static PokemonProgress? Of(AzaharRun run) => run.IsEmpty ? null
         : new(run.Team.Where(member => !member.Egg).Select(member => new Member(member.Species, member.Name, member.Level)).ToList(),
-            run.BadgeFlags, run.BadgeSlots, run.Seconds, run.Deaths.Count);
+            run.BadgeFlags, run.BadgeSlots, run.Seconds, run.Deaths.Count) { Story = run.Story };
 }

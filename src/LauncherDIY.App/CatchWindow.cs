@@ -29,7 +29,9 @@ internal sealed class CatchWindow : Window
     private readonly Slider turn = new() { Minimum = 1, Maximum = 31, SmallChange = 1, LargeChange = 5, IsSnapToTickEnabled = true, TickFrequency = 1, Value = 1 };
     private readonly TextBlock levelText = Text("", 13, "TextBrush", FontWeights.SemiBold), healthText = Text("", 13, "TextBrush", FontWeights.SemiBold), turnText = Text("", 13, "TextBrush", FontWeights.SemiBold);
     private readonly ComboBox state;
-    private readonly CheckBox dark, water, owned;
+    private readonly CheckBox dark, water, owned, behind, alpha, high, outbreak, baited;
+    private readonly ComboBox mood;
+    internal static readonly string[] Moods = ["Tranquilo, sin haberte visto", "Receloso: se ha parado a mirar", "Te ha visto, huye o estás en combate", "Comiendo", "Comiendo un pastel", "Dormido", "Aturdido"];
     private readonly StackPanel results = new();
     private readonly ScrollViewer scroll;
     private CatchOdds odds;
@@ -75,12 +77,15 @@ internal sealed class CatchWindow : Window
         found.SetResourceReference(ItemsControl.ItemContainerStyleProperty, "GameRow");
         all.Children.Add(found);
 
-        state = new ComboBox { ItemsSource = new[] { "Sin problemas de estado", "Dormido o congelado", "Paralizado, quemado o envenenado" }, SelectedIndex = 0, Margin = new Thickness(0, 6, 0, 2) };
+        state = new ComboBox { ItemsSource = new[] { "Sin problemas de estado", "Dormido o congelado", "Paralizado, quemado o envenenado" }[..(odds.IsHisui ? 1 : 3)].Concat(odds.IsHisui ? ["Con un problema de estado"] : Array.Empty<string>()).ToList(), SelectedIndex = 0, Margin = new Thickness(0, 6, 0, 2) };
         AutomationProperties.SetName(state, "Estado");
         all.Children.Add(Field("Vida", healthText, health));
         all.Children.Add(Field("Nivel", levelText, level));
         all.Children.Add(state);
-        if (odds.Generation >= 3) all.Children.Add(Field("Turno", turnText, turn));
+        mood = new ComboBox { ItemsSource = Moods, SelectedIndex = 0, Margin = new Thickness(0, 6, 0, 2) };
+        AutomationProperties.SetName(mood, "Qué está haciendo");
+        if (odds.IsHisui) all.Children.Add(mood);
+        else if (odds.Generation >= 3) all.Children.Add(Field("Turno", turnText, turn));
         CheckBox Box(string words)
         {
             var box = new CheckBox { Content = words, Margin = new Thickness(0, 5, 16, 3) };
@@ -91,9 +96,15 @@ internal sealed class CatchWindow : Window
         dark = Box("De _noche o en cueva");
         water = Box(odds.Generation == 3 ? "_Buceando" : "_En el agua o pescando");
         owned = Box("Ya lo _tengo");
+        behind = Box("Por la _espalda");
+        alpha = Box("Es _alfa");
+        high = Box("_Vuela muy alto");
+        outbreak = Box("Aparición _masiva");
+        baited = Box("Ha comido una _Baya Frambu");
         var boxes = new WrapPanel();
-        if (odds.Generation >= 4) boxes.Children.Add(dark);
-        if (odds.Generation >= 3) { boxes.Children.Add(water); boxes.Children.Add(owned); }
+        if (odds.IsHisui) foreach (var box in new[] { behind, alpha, high, outbreak, baited }) boxes.Children.Add(box);
+        else if (odds.Generation >= 4) boxes.Children.Add(dark);
+        if (odds.Generation >= 3 && !odds.IsHisui) { boxes.Children.Add(water); boxes.Children.Add(owned); }
         all.Children.Add(boxes);
         AutomationProperties.SetLiveSetting(results, AutomationLiveSetting.Polite);
         all.Children.Add(results);
@@ -101,6 +112,7 @@ internal sealed class CatchWindow : Window
 
         foreach (var slider in new[] { level, health, turn }) slider.ValueChanged += (_, _) => Recompute();
         state.SelectionChanged += (_, _) => Recompute();
+        mood.SelectionChanged += (_, _) => Recompute();
         search.TextChanged += (_, _) => { if (!updating) Find(); };
         search.GotKeyboardFocus += (_, _) => search.SelectAll();
         search.PreviewKeyDown += SearchKey;
@@ -197,7 +209,8 @@ internal sealed class CatchWindow : Window
             results.Children.Add(new Border { Margin = new Thickness(-4, 10, -4, 0), Child = Empty("Escribe su nombre y te digo qué Ball lanzar. Tus Balls y tu Pokédex se leen de tu último guardado.") });
             return;
         }
-        var target = new CatchOdds.Target(chosen.Species, (int)level.Value, health.Value / 100, (CatchState)state.SelectedIndex, (int)turn.Value, dark.IsChecked == true, water.IsChecked == true, owned.IsChecked == true);
+        var target = new CatchOdds.Target(chosen.Species, (int)level.Value, health.Value / 100, (CatchState)state.SelectedIndex, (int)turn.Value, dark.IsChecked == true, water.IsChecked == true, owned.IsChecked == true)
+            { Mood = (CatchMood)mood.SelectedIndex, Behind = behind.IsChecked == true, Alpha = alpha.IsChecked == true, High = high.IsChecked == true, Outbreak = outbreak.IsChecked == true, Baited = baited.IsChecked == true };
         var chances = odds.Of(target);
         var (best, any) = Best(chances);
         results.Children.Add(Advice(odds, best, any));
@@ -205,6 +218,7 @@ internal sealed class CatchWindow : Window
         var notes = new List<string> { "Las demás Balls valen lo mismo que una Poké Ball." };
         if (odds.Generation == 2) notes[0] = "No cuenta las Balls de Bonguri. En este juego solo ayuda dormirlo o congelarlo.";
         if (odds.Generation == 4 || odds.Generation == 7) notes[0] = "No cuenta las Balls de Bonguri; las demás valen lo mismo que una Poké Ball.";
+        if (odds.IsHisui) notes[0] = (odds.Rank is { } rank ? $"Cuenta con tu rango, {rank}: los de más nivel que él se resisten más." : "No cuenta con tu rango, que no he podido leer.") + " En combate es un cálculo aproximado.";
         if (odds.Generation == 1) notes[0] = "En este juego, a veces una Super Ball es mejor que una Ultra Ball.";
         if (odds.Easier) notes.Add("Cuenta con «Facilitar capturas», que lleva esta variante.");
         if (!odds.BagKnown) notes.Add("No he podido leer tu mochila: guarda dentro del juego para ver cuántas llevas.");
@@ -263,7 +277,8 @@ internal sealed class CatchWindow : Window
         var tone = (Color)ColorConverter.ConvertFromString(ball switch
         {
             CatchBall.Super => "#4C8DE8", CatchBall.Ultra => "#3A3A44", CatchBall.Master => "#8E55C7", CatchBall.Malla => "#3FA9B5", CatchBall.Nido => "#6FAE4A", CatchBall.Buceo => "#5AB4E8",
-            CatchBall.Acopio => "#E8813C", CatchBall.Turno => "#B9BDC9", CatchBall.Ocaso => "#2F6B45", CatchBall.Veloz => "#E9C22F", CatchBall.Ente => "#3357C4", _ => "#E8504F",
+            CatchBall.Acopio => "#E8813C", CatchBall.Turno => "#B9BDC9", CatchBall.Ocaso => "#2F6B45", CatchBall.Veloz => "#E9C22F", CatchBall.Ente => "#3357C4",
+            CatchBall.Pluma => "#8CC7EE", CatchBall.Ala => "#4E9BD8", CatchBall.Aero => "#2C6FB7", CatchBall.Peso => "#8A8F9C", CatchBall.Kilo => "#646977", CatchBall.Quintal => "#3F4350", _ => "#E8504F",
         });
         var ink = new SolidColorBrush(Color.FromRgb(0x20, 0x20, 0x3A));
         var drawing = new Grid { Width = 48, Height = 48 };

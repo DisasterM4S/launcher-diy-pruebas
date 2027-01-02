@@ -10,6 +10,8 @@ public static class PokemonGames
     // The only Platinum that the app changes and follows while it is played: the American one, first revision. With a patch, its code can be in other places.
     public static bool IsPlatinum(string romPath) => IsFirst(romPath, "CPUE");
 
+    public static bool IsArceus(string romPath) => Recognize(romPath) == "Arceus";
+
     // The Black 2 and the White 2 whose team is followed while they are played: those of America and Europe in English.
     public static bool IsUnova2(string romPath) => (IsFirst(romPath, "IREO") || IsFirst(romPath, "IRDO")) && !IsBoundless(romPath);
 

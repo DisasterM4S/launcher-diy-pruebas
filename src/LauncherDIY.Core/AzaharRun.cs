@@ -51,6 +51,8 @@ public sealed class AzaharRun
     // One bit per badge, the first leader's the lowest.
     public int BadgeFlags { get; private set; }
     public int BadgeSlots { get; private set; } = 8;
+    // Its badges are the milestones of Leyendas Pokémon: Arceus.
+    public bool Story => Region == AzaharRivals.Region.Hisui;
     public bool LeagueWon => Milestones.Any(milestone => milestone.Title.StartsWith("Liga", StringComparison.Ordinal));
     public AzaharRivals.Region Region { get; private set; }
     // "Reglas de la Liga": the level cap follows each rival of the League.
@@ -71,7 +73,7 @@ public sealed class AzaharRun
         AzaharSaves.ReadTitleId(romPath) is 0x0004000000055D00 or 0x0004000000055E00 or 0x000400000011C400 or 0x000400000011C500;
 
     // The games whose next rivals the engine can read.
-    public static bool HasRivals(string romPath) => Supports(romPath) || PokemonGames.IsPlatinum(romPath);
+    public static bool HasRivals(string romPath) => Supports(romPath) || PokemonGames.IsPlatinum(romPath) || PokemonGames.IsArceus(romPath);
 
     // Now: the Pokémon of the open game, for the places spent since the last save. Closed: those that the game itself says.
     public static AzaharRun Load(string romPath, string? saveFile, IReadOnlyList<PKM>? now = null, IReadOnlySet<int>? closed = null)
@@ -94,14 +96,13 @@ public sealed class AzaharRun
         var stem = Path.Combine(Path.GetDirectoryName(romPath)!, Path.GetFileNameWithoutExtension(romPath));
         var graves = new Dictionary<uint, Member>();
         double savedSeconds = 0;
-        if (PokemonGames.Recognize(romPath) == "Arceus") run.BadgeSlots = 0;
         if (saveFile is not null && File.Exists(saveFile))
         {
             // A ROM that cannot be identified (moved, for example) may still be one of 3DS: its save tells.
             var game = PokemonGames.Recognize(romPath);
             Try("el guardado del juego", () => savedSeconds = game is null || Supports(romPath) ? run.ReadSave(saveFile, graves) : run.ReadOther(saveFile, game));
         }
-        Try("los equipos de cada medalla", () => run.ReadMilestones(stem + " - Showdown"));
+        Try("los equipos de cada medalla", () => run.ReadMilestones(stem + " - Showdown", PokemonGames.IsArceus(romPath)));
         Try("el diario del Nuzlocke", () =>
         {
             if (File.Exists(stem + " - Nuzlocke.json"))
@@ -115,18 +116,20 @@ public sealed class AzaharRun
         // The last badge team tells the badges when there is no save to read.
         if (run.SavedAt is null)
         {
-            run.Badges = run.Milestones.Count(milestone => milestone.Title.EndsWith("medalla", StringComparison.Ordinal));
+            run.Badges = run.Milestones.Count(milestone => !milestone.Title.StartsWith("Liga", StringComparison.Ordinal));
             run.BadgeFlags = (1 << Math.Min(run.Badges, 8)) - 1;
         }
         if (File.Exists(AzaharLevelCaps.SidecarPath(romPath)))
             run.LevelCap = AzaharLevelCaps.Cap(romPath, run.Badges);
         var options = PokemonRandomizationCode.OfVariant(romPath)?.Options;
         bool platinum = PokemonGames.IsPlatinum(romPath);
-        // The variants of Platinum always write their caps, also when they do not have the option.
+        // The variants of Platinum and Arceus always write their caps, also when they do not have the option.
+        bool arceus = PokemonGames.IsArceus(romPath);
+        if (arceus && !ArceusRules.Has(romPath, ArceusRules.Capped)) run.LevelCap = null;
         if (platinum && options is not null && !options.Contains(PokemonOption.LevelCap)) run.LevelCap = null;
         run.Capped = run.LevelCap is not null || options?.Contains(PokemonOption.LevelCap) == true;
-        run.LeagueRules = AzaharLeague.Load(romPath) is not null || platinum && options?.Contains(PokemonOption.LeagueRules) == true;
-        run.Region = platinum ? AzaharRivals.Region.Sinnoh
+        run.LeagueRules = AzaharLeague.Load(romPath) is not null || (platinum || arceus) && options?.Contains(PokemonOption.LeagueRules) == true;
+        run.Region = platinum ? AzaharRivals.Region.Sinnoh : arceus ? AzaharRivals.Region.Hisui
             : AzaharSaves.ReadTitleId(romPath) is 0x0004000000055D00 or 0x0004000000055E00 ? AzaharRivals.Region.Kalos : AzaharRivals.Region.Hoenn;
         run.Unreadable = unreadable;
         return run;
@@ -137,6 +140,8 @@ public sealed class AzaharRun
     {
         try
         {
+            if (romPath is not null && PokemonGames.IsArceus(romPath))
+                return PokemonProgress.Open(saveFile, "Arceus") is SAV8LA { ChecksumsValid: true } hisui && PokemonProgress.Of(hisui) is not null ? ArceusStory.Collect(hisui) : null;
             if (romPath is not null && PokemonGames.IsPlatinum(romPath))
                 return PokemonProgress.Open(saveFile, "Platinum") is SAV4Pt { ChecksumsValid: true } platinum && PokemonProgress.Of(platinum) is not null ? OfPlatinum(platinum) : null;
             var sav = OpenSave(saveFile);
@@ -229,7 +234,7 @@ public sealed class AzaharRun
         InBoxes -= diary.Dead.Keys.Count(stored.Contains);
         if (Milestones.Count == 0)
             Milestones = diary.Stages.OrderBy(stage => stage.Numero).Select(stage => new Milestone(
-                game is "Sun" or "Moon" or "UltraSun" or "UltraMoon" ? $"{stage.Numero}.ª isla" : $"{stage.Numero}.ª medalla", stage.Fecha,
+                game is "Sun" or "Moon" or "UltraSun" or "UltraMoon" ? $"{stage.Numero}.ª isla" : game == "Arceus" ? ArceusStory.Name(stage.Numero) : $"{stage.Numero}.ª medalla", stage.Fecha,
                 stage.Equipo.Select(member => Plain(new Member((ushort)member.Especie, member.Mote, member.Nivel, 0, false, false))).ToList(), stage.Segundos)).ToList();
     }
 
@@ -306,7 +311,7 @@ public sealed class AzaharRun
         pokemon.IsNicknamed ? pokemon.Nickname : "", level, pokemon.HeldItem, pokemon.IsShiny, pokemon.IsEgg, RunDiary.KeyOf(pokemon));
 
     // "<rom> - Showdown": one folder per badge or League victory with the team that won it.
-    private void ReadMilestones(string directory)
+    private void ReadMilestones(string directory, bool arceus)
     {
         if (!Directory.Exists(directory)) return;
         var found = new List<Milestone>();
@@ -319,7 +324,9 @@ public sealed class AzaharRun
                 !int.TryParse(name[(dash + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out var number)) continue;
             var title = name[..dash] switch
             {
+                "gimnasio" when arceus => ArceusStory.Name(number),
                 "gimnasio" => $"{number}.ª medalla",
+                "campeon" when arceus => $"Liga: {ArceusStory.League}",
                 "campeon" => number == 1 ? "Liga Pokémon" : $"Liga Pokémon ({number}.ª vez)",
                 _ => null,
             };

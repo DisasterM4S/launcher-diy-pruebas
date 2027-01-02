@@ -80,7 +80,7 @@ internal sealed class GameExitNotice : Window
     private static TextBlock White(string words, double size, FontWeight weight) => new() { Text = words, FontSize = size, FontWeight = weight, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap };
 
     // In the lower part of the window of the game, on its screen.
-    private void Put(IntPtr game, string name)
+    private void Put(IntPtr game, string name) => OverGame.InPixels(() =>
     {
         AutomationProperties.SetName(this, name);
         if (!IsVisible) Show();
@@ -98,7 +98,7 @@ internal sealed class GameExitNotice : Window
             SetWindowPos(window, -1, (place.Left + place.Right - width) / 2, Math.Max(place.Top, place.Bottom - height - (place.Bottom - place.Top) / 9), 0, 0, 0x11);
         }
         Opacity = 1;
-    }
+    });
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Place

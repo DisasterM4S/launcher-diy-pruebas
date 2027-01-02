@@ -96,6 +96,7 @@ public partial class PokemonRandomizerPage : UserControl
 
         bool boundless = romPath is not null && PokemonGames.HackOf(romPath) == PokemonHack.Boundless;
         if (boundless) builtIn = InBoundless;
+        else if (arceus) builtIn = AlreadyInArceus;
         RegisterOptions(look, is3ds, boundless);
         foreach (var category in Categories)
             category.Total = category.Options.Count(entries.ContainsKey);

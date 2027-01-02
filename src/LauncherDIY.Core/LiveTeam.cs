@@ -9,7 +9,7 @@ public static class LiveTeam
     // As the games of the DS and the 3DS number them.
     public enum Ailment { None, Paralyzed, Asleep, Frozen, Burned, Poisoned }
 
-    public sealed record Member(int Species, string Name, int Level, int Health, int MaxHealth, Ailment Ailment, string Item, bool Shiny, bool Egg)
+    public sealed record Member(int Species, string Name, int Level, int Health, int MaxHealth, Ailment Ailment, string Item, bool Shiny, bool Egg, bool Bare = false)
     {
         public bool Fainted => !Egg && Health == 0;
     }
@@ -27,11 +27,11 @@ public static class LiveTeam
     private const int Patience = 8;
 
     public static bool Supports(string romPath) =>
-        PokemonGames.ByHeader(romPath) is "OmegaRuby" or "AlphaSapphire" or "X" or "Y" || PokemonGames.IsPlatinum(romPath) || PokemonGames.IsUnova2(romPath) || PokemonGames.IsBoundless(romPath);
+        PokemonGames.ByHeader(romPath) is "OmegaRuby" or "AlphaSapphire" or "X" or "Y" || PokemonGames.IsPlatinum(romPath) || PokemonGames.IsUnova2(romPath) || PokemonGames.IsBoundless(romPath) || PokemonGames.IsArceus(romPath);
 
     public static async Task WatchAsync(string romPath, Action<Reading> report, CancellationToken cancellation)
     {
-        using ILiveGame game = Path.GetExtension(romPath).Equals(".nds", StringComparison.OrdinalIgnoreCase) ? new LiveMelon(romPath) : new AzaharShowdownSession.LiveAzahar(romPath);
+        using ILiveGame game = Path.GetExtension(romPath).Equals(".nds", StringComparison.OrdinalIgnoreCase) ? new LiveMelon(romPath) : PokemonGames.IsArceus(romPath) ? new LiveEden(romPath) : new AzaharShowdownSession.LiveAzahar(romPath);
         Reading? shown = null;
         int missing = 0;
         try
@@ -77,6 +77,49 @@ public static class LiveTeam
 internal interface ILiveGame : IDisposable
 {
     Task<LiveTeam.Reading> LookAsync(CancellationToken cancellation);
+}
+
+// Leyendas Pokémon: Arceus, in Eden.
+internal sealed class LiveEden(string romPath, int? processId = null) : ILiveGame
+{
+    private EdenMemory? memory;
+    private EdenGame? game;
+
+    public Task<LiveTeam.Reading> LookAsync(CancellationToken cancellation) => Task.FromResult(Look());
+
+    internal LiveTeam.Reading Look()
+    {
+        if (game is not null && !LiveMelon.Alive(game.ProcessId)) Dispose();
+        if (memory is null)
+        {
+            var open = processId is { } known ? [known] : EdenMemory.Running();
+            foreach (var id in open)
+            {
+                memory?.Dispose();
+                if ((memory = EdenMemory.Open(id)) is null) continue;
+                // It is only read: nobody asks for its screen.
+                game = new EdenGame(id, romPath, null!, memory);
+                // With several open, the one that has this game.
+                if (memory.Find()) break;
+            }
+            if (memory is null) return LiveTeam.Nothing(LiveTeam.Situation.Closed);
+        }
+        if (!memory.Find() || game!.Progress() is not { Team: { Count: > 0 } team }) return LiveTeam.Nothing(LiveTeam.Situation.Empty);
+        // Nobody holds items there.
+        var members = team.Select(one => LiveTeam.Of(one) with { Item = "", Bare = true }).ToList();
+        if (!game.Fighting || game.BattleTeam() is not { } fighters) return LiveTeam.Seen(members, game.Fighting);
+        // The party does not know what happens in the battle until it ends.
+        for (int slot = 0; slot < members.Count; slot++)
+            if (fighters.FirstOrDefault(one => one.Constant == team[slot].EncryptionConstant) is { Most: > 0 } now)
+                members[slot] = members[slot] with { Health = now.Health, MaxHealth = now.Most, Level = now.Level };
+        return LiveTeam.Seen(members, true);
+    }
+
+    public void Dispose()
+    {
+        memory?.Dispose();
+        (memory, game) = (null, null);
+    }
 }
 
 // The DS games, in melonDS.
@@ -129,7 +172,7 @@ internal sealed class LiveMelon(string romPath, int? processId = null) : ILiveGa
         return true;
     }
 
-    private static bool Alive(int id)
+    internal static bool Alive(int id)
     {
         try
         {

@@ -48,8 +48,11 @@ public sealed class SpeciesAtlas
             else if (parts.Length >= 3 && parts[0] == "C") atlas.uses[(Number(parts[1]), Number(parts[2]))] = parts[3..];
         }
         atlas.Species = atlas.types.Keys.Select(key => key.Species).Distinct().Order().ToList();
-        return atlas.Generation is >= 1 and <= 7 && atlas.Species.Count > 0 ? atlas : null;
+        return atlas.Generation is >= 1 and <= 8 && atlas.Species.Count > 0 ? atlas : null;
     }
+
+    // Leyendas Pokémon: Arceus, where a tutor teaches what the machines of other games do.
+    public bool IsLegends => Generation == 8;
 
     // One or two, by their number (0 Normal … 17 Fairy).
     public IReadOnlyList<int> Types(int species, int form) => Of(types, species, form) ?? [];
@@ -80,7 +83,7 @@ public sealed class SpeciesAtlas
             var what = string.Join("|", string.Join(",", Types(species, form)), string.Join(",", Evolutions.BaseStats(species, form)), string.Join(",", normal), hidden,
                 string.Join(",", Moves.Learnset(species, form)));
             if (!seen.Add(what)) continue;
-            var name = megas.FirstOrDefault(mega => mega.Form == form)?.Name ?? FormConverter.GetStringFromForm((ushort)species, (byte)form, GameInfo.GetStrings("es"), (EntityContext)Generation);
+            var name = megas.FirstOrDefault(mega => mega.Form == form)?.Name ?? FormConverter.GetStringFromForm((ushort)species, (byte)form, GameInfo.GetStrings("es"), IsLegends ? EntityContext.Gen8a : (EntityContext)Generation);
             found.Add(new(form, form == 0 && (name.Length == 0 || megas.Count > 0) ? "Normal" : name.Length > 0 ? name : $"Forma {form + 1}"));
         }
         return found;

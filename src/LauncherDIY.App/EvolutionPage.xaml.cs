@@ -117,6 +117,7 @@ public partial class EvolutionPage : UserControl
         this.romPath = romPath;
         this.findSave = findSave;
         this.live = live;
+        if (platform.Id == "switch") Subtitle.Text = Subtitle.Text.Replace("habilidad, naturaleza, IVs", "naturaleza, niveles de esfuerzo");
         ShowDetail(null);
         Loaded += async (_, _) =>
         {
@@ -159,9 +160,9 @@ public partial class EvolutionPage : UserControl
             data ??= await LoadData();
             if (data is null) return;
             moveData ??= await LoadMoves();
-            bool platinum = platform.Id == "ds";
-            StatusText.Text = $"Leyendo el equipo y las cajas en {(platinum ? "melonDS" : ssLink ? SsLinkApp.Name : "Azahar")}…";
-            var collection = await (live?.Invoke() ?? (platinum ? Task.Run(() => MelonSession.ReadCollection(romPath)) : ssLink ? Task.Run(() => AzaharShowdownSession.ReadSsLinkCollectionAsync(romPath, closing.Token)) : AzaharShowdownSession.ReadCollectionAsync(closing.Token)));
+            bool platinum = platform.Id == "ds", arceus = platform.Id == "switch";
+            StatusText.Text = $"Leyendo el equipo y las cajas en {(arceus ? "Eden" : platinum ? "melonDS" : ssLink ? SsLinkApp.Name : "Azahar")}…";
+            var collection = await (live?.Invoke() ?? (arceus ? Task.Run(() => EdenSession.ReadCollection(romPath)) : platinum ? Task.Run(() => MelonSession.ReadCollection(romPath)) : ssLink ? Task.Run(() => AzaharShowdownSession.ReadSsLinkCollectionAsync(romPath, closing.Token)) : AzaharShowdownSession.ReadCollectionAsync(closing.Token)));
             string? savedAt = null;
             if (collection is null)
             {
@@ -171,12 +172,12 @@ public partial class EvolutionPage : UserControl
             }
             if (collection is null)
             {
-                StatusText.Text = platinum ? "Aún no hay una partida que leer. Guarda dentro del juego, o ábrelo en melonDS, y pulsa Actualizar." : ssLink ? "Aún no hay una partida que leer. Guarda dentro del juego, o ábrelo en SS Link desde Launcher DIY, y pulsa Actualizar." : "Aún no hay una partida que leer. Guarda dentro del juego, o ábrelo en Azahar desde Launcher DIY " +
+                StatusText.Text = arceus ? "Aún no hay una partida que leer. Guarda dentro del juego, o ábrelo desde Launcher DIY, y pulsa Actualizar." : platinum ? "Aún no hay una partida que leer. Guarda dentro del juego, o ábrelo en melonDS, y pulsa Actualizar." : ssLink ? "Aún no hay una partida que leer. Guarda dentro del juego, o ábrelo en SS Link desde Launcher DIY, y pulsa Actualizar." : "Aún no hay una partida que leer. Guarda dentro del juego, o ábrelo en Azahar desde Launcher DIY " +
                     "(con «Enable RPC server» activo), y pulsa Actualizar.";
                 return;
             }
             // Without the option, Platinum has no cap at all.
-            cap = platinum && PokemonRandomizationCode.OfVariant(romPath)?.Options.Contains(PokemonOption.LevelCap) != true ? 100 : AzaharMoveReminder.LevelCap(collection.Badges, romPath);
+            cap = (platinum || arceus) && PokemonRandomizationCode.OfVariant(romPath)?.Options.Contains(PokemonOption.LevelCap) != true ? 100 : AzaharMoveReminder.LevelCap(collection.Badges, romPath);
             var stored = collection.Pokemon.Where(item => !item.Pokemon.IsEgg && item.Pokemon.Species > 0).ToList();
             var places = stored.Select(item => item.Place).Distinct().ToList();
             rows = stored.Select(item => Build(item, places.IndexOf(item.Place))).ToList();
@@ -191,7 +192,7 @@ public partial class EvolutionPage : UserControl
                 PadGuide.Arrive();
             }
             StatusText.Text = $"Leídos {stored.Count - boxes} Pokémon del equipo y {boxes} de las cajas " +
-                (savedAt is null ? $"a las {DateTime.Now:HH:mm}" : $"de tu último guardado ({savedAt})") + $". {badges} {(badges == 1 ? "medalla" : "medallas")}{(cap < 100 ? $": tope de nivel {cap}" : "")}.";
+                (savedAt is null ? $"a las {DateTime.Now:HH:mm}" : $"de tu último guardado ({savedAt})") + $". {badges} {ArceusStory.Marks(badges, platform.Id == "switch")}{(cap < 100 ? $": tope de nivel {cap}" : "")}.";
         }
         catch (OperationCanceledException) when (closing.IsCancellationRequested) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
@@ -263,9 +264,9 @@ public partial class EvolutionPage : UserControl
             bool ready = level >= at;
             text = ready ? $"Evoluciona ya (Nv. {at})" : $"Evoluciona al Nv. {at}";
             summary = ready
-                ? $"Ya tiene el nivel para evolucionar en {targets}: lo hará al subir de nivel."
+                ? $"Ya tiene el nivel para evolucionar en {targets}: " + (data.IsLegends ? "hazlo cuando quieras desde el morral." : "lo hará al subir de nivel.")
                 : $"Evoluciona en {targets} al nivel {at}: le {(at - level == 1 ? "falta 1 nivel" : $"faltan {at - level} niveles")}." +
-                  (at > cap ? $" El tope actual es el {cap}, así que necesitarás otra medalla." : "");
+                  (at > cap ? $" El tope actual es el {cap}, así que necesitarás {(data.IsLegends ? "otro hito" : "otra medalla")}." : "");
             bool blocked = !ready && at > cap;
             ink = blocked ? (Brush)FindResource("WarningBrush") : (Brush)FindResource("MintBrush");
             background = Tint(ink, 0x33);
@@ -455,6 +456,10 @@ public partial class EvolutionPage : UserControl
         var left = new StackPanel();
         var stage = chosenStage;
         bool ownStage = !stage.Mega && stage.Species == row.Species;
+        // In Leyendas Pokémon: Arceus there are no abilities.
+        if (!data!.IsLegends) Abilities();
+        void Abilities()
+        {
         left.Children.Add(Heading(ownStage ? "HABILIDAD" : $"HABILIDAD · {stage.Name.ToUpper(CultureInfo.GetCultureInfo("es-ES"))}"));
         var pills = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
         var (normal, hidden) = data!.Abilities(stage.Species, stage.Form);
@@ -489,11 +494,12 @@ public partial class EvolutionPage : UserControl
                 ? about : "Sin descripción disponible.") { Foreground = (Brush)FindResource("MutedBrush") });
             left.Children.Add(description);
         }
+        }
 
         int nature = (int)pokemon.Nature;
         int up = nature / 5, down = nature % 5;
         string[] natureStats = ["Ataque", "Defensa", "Velocidad", "At. Esp.", "Def. Esp."];
-        left.Children.Add(Heading("NATURALEZA", 8));
+        left.Children.Add(Heading("NATURALEZA", data.IsLegends ? 0 : 8));
         var natureLine = new TextBlock { FontSize = 13.5, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap };
         natureLine.Inlines.Add(new System.Windows.Documents.Run(data.NatureName(nature))
             { FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("TextBrush") });
@@ -512,18 +518,23 @@ public partial class EvolutionPage : UserControl
         int[] ivs = [pokemon.IV_HP, pokemon.IV_ATK, pokemon.IV_DEF, pokemon.IV_SPA, pokemon.IV_SPD, pokemon.IV_SPE];
         // Base stats of the stage shown above (the Mega Evolution's own when one is chosen).
         int[] bases = data.BaseStats(stage.Species, stage.Form);
-        int[] values = showBaseStats ? bases : ivs;
+        // There, the effort levels are what counts.
+        var effort = data.IsLegends;
+        int[] evs = [pokemon.EV_HP, pokemon.EV_ATK, pokemon.EV_DEF, pokemon.EV_SPA, pokemon.EV_SPD, pokemon.EV_SPE];
+        int[] own = effort ? [.. evs.Zip(ivs, ArceusStory.Effort)] : ivs;
+        int most = effort ? 10 : 31;
+        int[] values = showBaseStats ? bases : own;
         var right = new StackPanel();
         var top = new DockPanel { LastChildFill = true };
         var switcher = new StackPanel { Orientation = Orientation.Horizontal };
-        switcher.Children.Add(ViewPill("IVs", !showBaseStats, () => { showBaseStats = false; Redraw(row); }));
+        switcher.Children.Add(ViewPill(effort ? "Esfuerzo" : "IVs", !showBaseStats, () => { showBaseStats = false; Redraw(row); }));
         switcher.Children.Add(ViewPill("Base", showBaseStats, () => { showBaseStats = true; Redraw(row); }));
         DockPanel.SetDock(switcher, Dock.Right);
         top.Children.Add(switcher);
         top.Children.Add(Heading(showBaseStats
             ? (ownStage ? $"ESTADÍSTICAS BASE  ·  TOTAL {bases.Sum()}"
                         : $"BASE · {stage.Name.ToUpper(CultureInfo.GetCultureInfo("es-ES"))}  ·  TOTAL {bases.Sum()}")
-            : $"IVs  ·  TOTAL {ivs.Sum()}/186"));
+            : effort ? $"NIVELES DE ESFUERZO  ·  TOTAL {own.Sum()}/60" : $"IVs  ·  TOTAL {ivs.Sum()}/186"));
         right.Children.Add(top);
         // The nature's stats (Attack, Defense, Speed, Sp. Atk, Sp. Def) in the order of the rows.
         int[] natureRow = [-1, 0, 1, 3, 4, 2];
@@ -539,9 +550,9 @@ public partial class EvolutionPage : UserControl
             int v = values[i];
             var color = showBaseStats
                 ? (v >= 120 ? "#7FE0A0" : v >= 100 ? "#BFEAA9" : v >= 80 ? "#FFD28A" : v >= 60 ? "#FFAB91" : "#FF8A80")
-                : (v == 31 ? "#7FE0A0" : v >= 25 ? "#BFEAA9" : v >= 15 ? "#FFD28A" : v >= 6 ? "#FFAB91" : "#FF8A80");
+                : (v == most ? "#7FE0A0" : v >= 0.8 * most ? "#BFEAA9" : v >= 0.48 * most ? "#FFD28A" : v >= 0.19 * most ? "#FFAB91" : "#FF8A80");
             // Base stats fill against 180 (higher ones, like Blissey's HP, fill the whole bar).
-            double scale = showBaseStats ? 180 : 31;
+            double scale = showBaseStats ? 180 : most;
             double filled = Math.Min(v, scale);
             var track = new Border { Height = 8, CornerRadius = new CornerRadius(4), Background = Frozen(Brush("#22FFFFFF")),
                 VerticalAlignment = VerticalAlignment.Center };
@@ -556,7 +567,7 @@ public partial class EvolutionPage : UserControl
                 Foreground = Frozen(Brush(color)), TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(value, 2);
             line.Children.Add(value);
-            AutomationProperties.SetName(line, showBaseStats ? $"{StatNames[i]} base: {v}" : $"{StatNames[i]}: {v} de 31");
+            AutomationProperties.SetName(line, showBaseStats ? $"{StatNames[i]} base: {v}" : $"{StatNames[i]}: {v} de {most}");
             right.Children.Add(line);
         }
         Grid.SetColumn(right, 2);
@@ -584,10 +595,10 @@ public partial class EvolutionPage : UserControl
                 Text = text, FontSize = 11.5, FontWeight = FontWeights.Bold,
                 Foreground = chosen ? Frozen(Brush("#FF10201A")) : (Brush)FindResource("TextBrush"),
             },
-            ToolTip = text == "IVs" ? "Ver los IVs de este Pokémon" : "Ver las estadísticas base de su especie",
+            ToolTip = text == "IVs" ? "Ver los IVs de este Pokémon" : text == "Esfuerzo" ? "Ver sus niveles de esfuerzo" : "Ver las estadísticas base de su especie",
         };
         Clickable(pill, action);
-        AutomationProperties.SetName(pill, text == "IVs" ? "Mostrar IVs" : "Mostrar estadísticas base");
+        AutomationProperties.SetName(pill, text == "IVs" ? "Mostrar IVs" : text == "Esfuerzo" ? "Mostrar niveles de esfuerzo" : "Mostrar estadísticas base");
         return pill;
     }
 
@@ -754,7 +765,7 @@ public partial class EvolutionPage : UserControl
             BorderBrush = chosen ? Brushes.White : current ? row.AccentBrush : mega ? Tint(MegaInk, 0x90) : (Brush)FindResource("LineBrush"),
             BorderThickness = new Thickness(chosen ? 3 : current ? 2 : 1), Child = content, Focusable = true,
             FocusVisualStyle = (Style)FindResource("KeyboardFocus"), Cursor = System.Windows.Input.Cursors.Hand,
-            ToolTip = "Ver sus habilidades arriba",
+            ToolTip = data!.IsLegends ? "Ver sus estadísticas arriba" : "Ver sus habilidades arriba",
         };
         Clickable(border, () => ChooseStage(row, stage, mega));
         AutomationProperties.SetName(border, current ? $"{stage.Name}, tu Pokémon" : stage.Name);

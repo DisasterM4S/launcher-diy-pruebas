@@ -78,7 +78,7 @@ internal sealed partial class BoxesPage : UserControl
         back.Click += (_, _) =>
         {
             if (writing) return;
-            if (pending.Count > 0 && !Dialog.Yes(this, title, "¿Salir sin guardar los cambios?", $"{Waiting()} con EVs que aún no están en tu partida.", "_Salir sin guardar", "_Seguir aquí", careful: true)) return;
+            if (pending.Count > 0 && !Dialog.Yes(this, title, "¿Salir sin guardar los cambios?", $"{Waiting()} con {Evs} que aún no están en tu partida.", "_Salir sin guardar", "_Seguir aquí", careful: true)) return;
             BackRequested?.Invoke();
         };
         body.Children.Add(Text($"Leyendo tu equipo y tus cajas de «{game}»…", 13.5, "MutedBrush", margin: new Thickness(4)));
@@ -413,7 +413,7 @@ internal sealed partial class BoxesPage : UserControl
             if (mon.Nature >= 0) all.Children.Add(Nature(mon.Nature));
             if (mon.Ability > 0) all.Children.Add(Ability(mon));
             all.Children.Add(Values(mon));
-            if (boxes.HasEvs) all.Children.Add(Efforts(mon));
+            all.Children.Add(Efforts(mon));
             if (mon.Moves.Count > 0) all.Children.Add(Moves(mon));
         }
         return Panel(new ScrollViewer { Content = all, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false, Margin = new Thickness(0, 0, -8, 0), Padding = new Thickness(0, 0, 8, 0) });

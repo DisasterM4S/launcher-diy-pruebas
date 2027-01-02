@@ -144,7 +144,7 @@ public partial class MainWindow
             Add("Mi partida", "Equipo, próximo líder, zonas, caídos y retos", () => RunFromSofa(row));
             Add("¿Qué Ball lanzo?", "La calculadora de captura", () => CatchFromSofa(row));
         }
-        if (row.Exists && SharedRuns.Supports(row.Entry.PlatformId) && !initialLoad.IsReadOnly)
+        if (row.Exists && SharedRuns.Supports(row.Entry) && !initialLoad.IsReadOnly)
         {
             if (InBothComputers(row))
             {

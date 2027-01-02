@@ -33,7 +33,8 @@ public partial class MainWindow
             using var limit = new CancellationTokenSource(1200);
             try
             {
-                live = platform.Id == "ds" ? await Task.Run(() => MelonSession.ReadCollection(row.FilePath, processId)).WaitAsync(limit.Token)
+                live = platform.Id == "switch" ? await Task.Run(() => EdenSession.ReadCollection(row.FilePath, processId)).WaitAsync(limit.Token)
+                    : platform.Id == "ds" ? await Task.Run(() => MelonSession.ReadCollection(row.FilePath, processId)).WaitAsync(limit.Token)
                     : await Task.Run(() => AzaharShowdownSession.ReadCollectionAsync(processId, limit.Token));
             }
             catch (OperationCanceledException) { }
@@ -45,18 +46,24 @@ public partial class MainWindow
         var options = new List<BreakWindow.Option>();
         if (HasEvolutions(row, platform))
             options.Add(new("Evoluciones y movimientos", "Tu equipo y tus cajas: cuándo evoluciona cada uno y qué movimientos aprende.", BreakWindow.Curve, () => OpenEvolutions(row, platform, over.Value, () => Task.FromResult(live))));
-        if (row.Game is { IsArceus: false })
+        if (row.Game is not null)
             options.Add(new("¿Qué Ball lanzo?", "Lo fácil que es capturar al que tienes delante con cada Poké Ball.", BreakWindow.Ball, () => OpenCatch(row, platform, null, over.Value.Window)));
         if (row.Game is not null && WildPlaces.Of(PokemonGames.Recognize(row.FilePath)) is not null)
-            options.Add(new("Rutas por capturar", "Las rutas, cuevas y ciudades que aún te dan captura en esta partida.", BreakWindow.Pin, () => OpenRoutes(row, platform, over.Value, live)));
+            options.Add(new(RoutesPage.TitleOf(row.FilePath), row.Game.IsArceus ? "Los lugares de cada mapa que aún te dan captura en esta partida." : "Las rutas, cuevas y ciudades que aún te dan captura en esta partida.", BreakWindow.Pin, () => OpenRoutes(row, platform, over.Value, live)));
         if (row.Game is not null && PokemonRandomizer.Reads(platform, row.FilePath))
-            options.Add(new("Ficha de Pokémon", "Tipos, estadísticas, habilidades y movimientos de cada especie.", BreakWindow.Sheet, () => OpenSheet(row, platform, over.Value)));
+            options.Add(new("Ficha de Pokémon", row.Game.IsArceus ? "Tipos, estadísticas y movimientos de cada especie." : "Tipos, estadísticas, habilidades y movimientos de cada especie.", BreakWindow.Sheet, () => OpenSheet(row, platform, over.Value)));
         if (row.Game is not null)
             options.Add(new("Tus cajas", "Todos tus Pokémon, y cuáles son de un tipo, tienen una naturaleza o buenos IVs.", BreakWindow.Box, () => OpenBoxes(row, platform, over.Value, live)));
+        if (row.Game is { IsArceus: true } && live is not null && EdenRules.TradesLeft(row.FilePath, live.Badges) is { } trades)
+            options.Add(new("Intercambio prodigioso", trades == 0 ? "No te quedan: ganas dos con cada hito de la historia." : $"Entrega a uno de los tuyos y recibe un Pokémon sorpresa. {(trades == 1 ? "Te queda 1." : $"Te quedan {trades}.")}", BreakWindow.Swap, () =>
+            {
+                if (trades > 0) EdenRules.AskTrade(processId);
+                GameBreak.Return();
+            }));
         if (row.HasPcRun)
             options.Add(new("Mi partida", "Tu equipo, tus medallas y las copias, de tu último guardado.", BreakWindow.Medal, () => OpenPcRun(row, over.Value)));
         if (row.Game is not null)
-            options.Add(new("Mi partida", row.Game.IsArceus ? "Tu equipo, tus horas y las copias, de tu último guardado." : "Medallas, zonas, caídos y próximos rivales, de tu último guardado.", BreakWindow.Medal, () => OpenRun(row, platform, over.Value)));
+            options.Add(new("Mi partida", row.Game.IsArceus ? "Hitos, lugares, caídos y el próximo rival, de tu último guardado." : "Medallas, zonas, caídos y próximos rivales, de tu último guardado.", BreakWindow.Medal, () => OpenRun(row, platform, over.Value)));
         options.Add(new("Todo Launcher DIY", "La biblioteca, el salón de runs y los ajustes. El juego te espera en pausa.", BreakWindow.Tiles, () => GameBreak.OpenLibrary(this)));
 
         var facts = platform.Name + (playTime.Total(row.Entry.Id) is >= 60 and var seconds ? $"  ·  {AzaharRun.Duration(seconds)} desde la app" : "");
@@ -66,7 +73,7 @@ public partial class MainWindow
     }
 
     private static bool HasEvolutions(GameRow row, Platform platform) =>
-        row.Exists && row.Game is not null && PokemonRandomizer.OutputExtension(platform, row.FilePath) is not null && (platform.Id == "3ds" || platform.Id == "ds" && PokemonGames.IsPlatinum(row.FilePath));
+        row.Exists && row.Game is not null && (platform.Id == "switch" ? row.Game.IsArceus : PokemonRandomizer.OutputExtension(platform, row.FilePath) is not null) && (platform.Id is "3ds" or "switch" || platform.Id == "ds" && PokemonGames.IsPlatinum(row.FilePath));
 
     // Live: the Pokémon of the game before it stopped, which may have more catches than its save.
     private void OpenRoutes(GameRow row, Platform platform, Host host, AzaharShowdownSession.Collection? live)

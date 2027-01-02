@@ -100,7 +100,7 @@ public sealed class AzaharWonderTrades
     public static ushort RandomHeldItem(Random? random = null) => HeldItems[(random ?? Random.Shared).Next(HeldItems.Length)];
 
     private static int Family(int species) =>
-        species is > 0 and <= 721 ? PKHeX.Core.EvolutionTree.Evolves6.GetBaseSpeciesForm((ushort)species, 0).Species : species;
+        species is > 0 and <= 721 ? PKHeX.Core.EvolutionTree.Evolves6.GetBaseSpeciesForm((ushort)species, 0).Species : RunStatistics.Base(species);
 
     // True when the species repeats one the player has or had: the family of a Pokémon in the party or the
     // boxes (Muertos included) or of one already received in a surprise trade.

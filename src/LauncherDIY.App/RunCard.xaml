@@ -26,7 +26,7 @@
                 <ItemsControl ItemsSource="{Binding Team}" ItemTemplate="{StaticResource TeamCard}" ItemsPanel="{StaticResource TeamPanel}" />
             </StackPanel>
             <StackPanel x:Name="MilestoneSection" Margin="0,16,0,0">
-                <TextBlock Text="Equipo de cada medalla" Style="{StaticResource RunHeading}" />
+                <TextBlock Text="{Binding StagesTitle}" Style="{StaticResource RunHeading}" />
                 <ItemsControl ItemsSource="{Binding Milestones}" ItemTemplate="{StaticResource MilestoneRow}"
                               ItemsPanel="{StaticResource MilestonePanel}" />
             </StackPanel>

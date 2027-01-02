@@ -6,7 +6,10 @@ namespace LauncherDIY.Arceus;
 // What is picked up, given, dropped and sold. Nothing of the story is touched: neither plates, nor recipes, nor charms.
 internal static class Things
 {
-    private const int RareCandy = 50, PokeBall = 1710;
+    private const int RareCandy = 50, PokeBall = 1710, UltraBall = 1712, JetBall = 1747, HyperPotion = 25;
+    internal const int Vial = 24;
+    // That of the village and those of the camps.
+    private static readonly ulong[] Shops = [0x149C0319263E1EB2, 0x0A4D011D71950B53];
     private const ulong Give = 0x6D35E2EAB45C0F6E, AddPokemon = 0x82E032DE25CE78E0;
     public const string Triggers = "bin/event/event_progress/trigger";
     private const string Data = "bin/pml/item/item.dat", Shop = "bin/appli/shop/bin/ha_shop_data.bin";
@@ -71,9 +74,12 @@ internal static class Things
     {
         var dice = new Dice(seed, "regalos");
         // Many of something is always of what there is a lot; the Poké Balls that are given to be able to go on stay.
-        (int Item, int Count)? Instead(int item, int count) => item == PokeBall || !Usual.Contains(item) ? null
-            : count > 10 ? (dice.Pick(Common), count) : dice.Chance(35) ? (dice.Pick(Common), Math.Max(count, 5)) : (dice.Pick(Good), count);
+        ChangeGifts(game, (item, count) => item == PokeBall || !Usual.Contains(item) ? null
+            : count > 10 ? (dice.Pick(Common), count) : dice.Chance(35) ? (dice.Pick(Common), Math.Max(count, 5)) : (dice.Pick(Good), count));
+    }
 
+    private static void ChangeGifts(OpenGame game, Func<int, int, (int Item, int Count)?> Instead)
+    {
         foreach (var file in game.List(Triggers))
         {
             FlatTable table;
@@ -131,7 +137,7 @@ internal static class Things
     public static void SellCandies(OpenGame game)
     {
         var rows = game.Open(Shop, "HaShopTable", change: true).List("Table");
-        foreach (var shop in new ulong[] { 0x149C0319263E1EB2, 0x0A4D011D71950B53 })
+        foreach (var shop in Shops)
         {
             int first = rows.FindIndex(row => row.Id("Field_00") == shop);
             foreach (var same in rows.Where(row => row.Id("Field_00") == shop && row["ItemID"] == RareCandy).ToList()) rows.Remove(same);
@@ -143,6 +149,65 @@ internal static class Things
         BinaryPrimitives.WriteInt32LittleEndian(Entry(data, RareCandy), 10);
         game.Put(Data, data);
     }
+
+    // Beside the Ultra Balls, and at the same time as them.
+    public static void SellJets(OpenGame game)
+    {
+        var rows = game.Open(Shop, "HaShopTable", change: true).List("Table");
+        foreach (var shop in Shops)
+        {
+            if (rows.Any(row => row.Id("Field_00") == shop && row["ItemID"] == JetBall)) continue;
+            // «Inventario de tiendas» may have changed it for something else.
+            int at = rows.FindIndex(row => row.Id("Field_00") == shop && row["ItemID"] == UltraBall);
+            var ball = rows[at < 0 ? rows.FindIndex(row => row.Id("Field_00") == shop) : at].Copy();
+            ball["ItemID"] = JetBall;
+            rows.Insert(at < 0 ? rows.FindLastIndex(row => row.Id("Field_00") == shop) + 1 : at + 1, ball);
+        }
+    }
+
+    // «Reglas de la Liga».
+    public static void StopSelling(OpenGame game, params int[] items)
+    {
+        var rows = game.Open(Shop, "HaShopTable", change: true).List("Table");
+        foreach (var row in rows.Where(row => items.Contains(row.Int("ItemID"))).ToList()) rows.Remove(row);
+    }
+
+    // The Max Potion is the Vial, that nobody sells or gives: a Hyper Potion comes instead. What it does to the whole team is done by Launcher DIY.
+    public static void MakeVials(OpenGame game)
+    {
+        StopSelling(game, Vial);
+        foreach (var area in game.Field("bin/field/resident/AreaSettings.bin", "AreaSettingsTable").List("Table").Where(area => Wilds.Areas.Contains(area.Text("Name"))))
+            foreach (var table in game.Field(area.Text("LandmarkItemSpawns"), "LandmarkItemSpawnTable", change: true).List("Table").Where(table => table.List("Field_03").Any(entry => entry["ItemId"] == Vial)))
+            {
+                foreach (var entry in table.List("Field_03").Where(entry => entry["ItemId"] == Vial)) entry["ItemId"] = HyperPotion;
+                table.SetList("Field_03", table.List("Field_03").GroupBy(entry => entry["ItemId"]).Select(same => same.First()).OrderBy(entry => entry["ItemId"]).ToList());
+            }
+        foreach (var row in game.Open("bin/pokemon/data/poke_drop_item.bin", "PokeDropItemArchive", change: true).List("Table"))
+            foreach (var field in new[] { "RegularItem", "RareItem" })
+                if (row[field] == Vial) row[field] = HyperPotion;
+        ChangeGifts(game, (item, count) => item == Vial ? (HyperPotion, count) : null);
+
+        foreach (var (folder, one, many, about) in Words)
+        {
+            void Say(string file, string text)
+            {
+                var path = $"bin/message/{folder}/common/{file}.dat";
+                var data = game.Bytes(path);
+                var lines = GameText.Read(data);
+                lines[Vial] = text;
+                game.Put(path, GameText.Write(data, lines));
+            }
+            Say("itemname", one);
+            Say("itemname_plural", many);
+            Say("iteminfo", about);
+        }
+    }
+
+    private static readonly (string Folder, string One, string Many, string About)[] Words =
+    [
+        ("Spanish", "Vial", "Viales", "Cura los PS, el estado y los PP de todo el equipo.\nSe rellena al pasar por Villa Jubileo o por un\ncampamento."),
+        ("English", "Vial", "Vials", "Heals the HP, the status and the PP of the whole\nteam. It is refilled in Jubilife Village and in the\ncamps."),
+    ];
 
     // With the first Pokémon.
     public static void StartWithCandies(OpenGame game)

@@ -84,8 +84,10 @@ public sealed class RunStatistics
         .OrderByDescending(tally => tally.Count).ThenBy(tally => tally.Name, StringComparer.CurrentCulture).ToList();
 
     private static readonly EvolutionTree Tree = EvolutionTree.GetEvolutionTree(EntityContext.Gen7);
+    // Those that Leyendas Pokémon: Arceus added.
+    private static EvolutionTree? TreeOf(int species) => species switch { >= 1 and <= 809 => Tree, >= 899 and <= 905 => EvolutionTree.Evolves8a, _ => null };
 
-    internal static int Base(int species) => species is < 1 or > 809 ? species : Tree.GetBaseSpeciesForm((ushort)species, 0).Species;
+    internal static int Base(int species) => TreeOf(species)?.GetBaseSpeciesForm((ushort)species, 0).Species ?? species;
 
-    internal static int Stage(int species) => species is < 1 or > 809 ? 0 : Tree.Reverse.GetPreEvolutions((ushort)species, 0).Count();
+    internal static int Stage(int species) => TreeOf(species)?.Reverse.GetPreEvolutions((ushort)species, 0).Count() ?? 0;
 }

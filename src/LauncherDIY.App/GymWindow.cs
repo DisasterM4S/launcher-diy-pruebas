@@ -20,8 +20,14 @@ internal sealed class GymWindow : Window
     private readonly Border place = new() { Width = Wide, Height = High, Padding = new Thickness(40, 28, 40, 28) };
     private bool leaving;
 
-    public GymWindow()
+    // Of the game over which it is.
+    private static bool hisui;
+    private static string Said(string words) => hisui ? AzaharGymRun.InHisui(words) : words;
+    private static TextBlock Text(string words, double size, string brush, FontWeight? weight = null, Thickness margin = default, TextAlignment align = TextAlignment.Left) => Pieces.Text(Said(words), size, brush, weight, margin, align);
+
+    public GymWindow(bool inHisui = false)
     {
+        hisui = inHisui;
         Title = "Medalla de gimnasio";
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
@@ -67,7 +73,7 @@ internal sealed class GymWindow : Window
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, () => first.Focus());
     }
 
-    private static Button Big(string words) => new() { Content = words, Style = (Style)Application.Current.FindResource("PrimaryButton"), FontSize = 20, MinHeight = 56, Padding = new Thickness(30, 10, 30, 12),
+    private static Button Big(string words) => new() { Content = Said(words), Style = (Style)Application.Current.FindResource("PrimaryButton"), FontSize = 20, MinHeight = 56, Padding = new Thickness(30, 10, 30, 12),
         HorizontalAlignment = HorizontalAlignment.Left, IsDefault = false };
 
     // --- The wheel ---
@@ -81,7 +87,7 @@ internal sealed class GymWindow : Window
 
     private Grid WheelPage(int number, IReadOnlyList<AzaharGymRun.Slice> slices)
     {
-        var wheel = new MedalWheel(number, slices);
+        var wheel = new MedalWheel(number, slices, Said("Medalla").ToUpperInvariant());
         var side = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(46, 0, 0, 0) };
         side.Children.Add(Text($"Medalla {number}", 19, "MutedBrush", FontWeights.SemiBold));
         side.Children.Add(Text("Ruleta de medallas", 38, "TextBrush", FontWeights.SemiBold, new Thickness(0, 2, 0, 12)));
@@ -353,12 +359,12 @@ internal sealed class GymWindow : Window
             Margin = new Thickness(0, 0, 0, 14),
             Children =
             {
-                Text($"Medalla {question.Number} · Cartas de medalla", 17, "MutedBrush", FontWeights.SemiBold),
+                Text(question.Heading ?? $"Medalla {question.Number} · Cartas de medalla", 17, "MutedBrush", FontWeights.SemiBold),
                 Text(question.Title, 32, "TextBrush", FontWeights.SemiBold, new Thickness(0, 1, 0, 3)), Text(question.Note, 17.5, "MutedBrush"),
             },
         });
         var keep = Big("_Elegir");
-        var back = new Button { Content = question.Step > 1 ? "_Volver" : "_Volver a las cartas", Style = (Style)Application.Current.FindResource("QuietButton"), FontSize = 20, MinHeight = 56, Padding = new Thickness(30, 10, 30, 12), Margin = new Thickness(14, 0, 0, 0), Background = Glass(0x1C) };
+        var back = new Button { Content = question.Leave ?? (question.Step > 1 ? "_Volver" : "_Volver a las cartas"), Style = (Style)Application.Current.FindResource("QuietButton"), FontSize = 20, MinHeight = 56, Padding = new Thickness(30, 10, 30, 12), Margin = new Thickness(14, 0, 0, 0), Background = Glass(0x1C) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0), Children = { keep, back } };
 
         var tone = question.Prize == GymPrize.DeathPick ? Cruel[0] : Kind[0];
@@ -426,16 +432,26 @@ internal sealed class GymWindow : Window
     // Somebody came back too early and nobody could take their place.
     public Task SentBack(IReadOnlyList<AzaharGymRun.Rest> gone)
     {
-        var done = new TaskCompletionSource();
         var many = gone.Count > 1;
+        return Tell("Descanso obligatorio", $"{string.Join(" y ", gone.Select(one => one.Name))} no puede{(many ? "n" : "")} luchar" + (gone.All(one => one.Dead) ? "" : " todavía"),
+            [many ? "Han vuelto a las cajas." : "Ha vuelto a las cajas.", .. gone.Select(one => one.Dead ? $"{one.Name} murió y no puede volver." : $"{one.Name} podrá volver " + (one.Until > 8 ? "cuando seas Campeón." : $"con la medalla {one.Until}."))],
+            [.. gone.Select(one => one.Species)]);
+    }
+
+    // Something that has happened, until the player has read it.
+    public Task Tell(string title, string words, IReadOnlyList<int> species) => Tell("", title, [words], species);
+
+    private Task Tell(string heading, string titled, IReadOnlyList<string> lines, IReadOnlyList<int> species)
+    {
+        var done = new TaskCompletionSource();
         var faces = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 14) };
-        foreach (var one in gone)
+        foreach (var one in species)
         {
-            var image = new Image { Source = EvolutionPage.Sprite(one.Species), Width = 128, Height = 128, Margin = new Thickness(6, 0, 6, 0) };
+            var image = new Image { Source = EvolutionPage.Sprite(one), Width = 128, Height = 128, Margin = new Thickness(6, 0, 6, 0) };
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
             faces.Children.Add(image);
         }
-        var title = Text($"{string.Join(" y ", gone.Select(one => one.Name))} no puede{(many ? "n" : "")} luchar" + (gone.All(one => one.Dead) ? "" : " todavía"), 34, "TextBrush", FontWeights.SemiBold, new Thickness(0, 2, 0, 8), TextAlignment.Center);
+        var title = Text(titled, 34, "TextBrush", FontWeights.SemiBold, new Thickness(0, 2, 0, 8), TextAlignment.Center);
         AutomationProperties.SetLiveSetting(title, AutomationLiveSetting.Assertive);
         var go = Big("_Seguir jugando");
         (go.HorizontalAlignment, go.Margin) = (HorizontalAlignment.Center, new Thickness(0, 26, 0, 0));
@@ -445,10 +461,10 @@ internal sealed class GymWindow : Window
             Sounds.Play(Sounds.Kind.Choose);
             done.TrySetResult();
         };
-        var page = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { faces, Text("Descanso obligatorio", 17, "MutedBrush", FontWeights.SemiBold, align: TextAlignment.Center), title,
-            Text(many ? "Han vuelto a las cajas." : "Ha vuelto a las cajas.", 20, "MutedBrush", align: TextAlignment.Center) } };
-        foreach (var one in gone)
-            page.Children.Add(Text(one.Dead ? $"{one.Name} murió y no puede volver." : $"{one.Name} podrá volver " + (one.Until > 8 ? "cuando seas Campeón." : $"con la medalla {one.Until}."), 20, "MutedBrush", align: TextAlignment.Center));
+        var page = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { faces } };
+        if (heading.Length > 0) page.Children.Add(Text(heading, 17, "MutedBrush", FontWeights.SemiBold, align: TextAlignment.Center));
+        page.Children.Add(title);
+        foreach (var line in lines) page.Children.Add(Text(line, 20, "MutedBrush", align: TextAlignment.Center));
         page.Children.Add(go);
         Shine(0.5, 0.4, "#34305C", "#1F203A", "#17182A");
         Turn(page, go);
@@ -581,7 +597,7 @@ internal sealed class GymWindow : Window
     private static string Resting(AzaharGymRun.Plan plan)
     {
         var alive = plan.Resting.Where(rest => !rest.Dead).ToList();
-        return alive.Count == 0 ? "" : "Ya descansan: " + string.Join(", ", alive.Select(rest => $"{rest.Name} ({(rest.Until > 8 ? "Campeón" : $"medalla {rest.Until}")})")) + ".";
+        return alive.Count == 0 ? "" : Said("Ya descansan: " + string.Join(", ", alive.Select(rest => $"{rest.Name} ({(rest.Until > 8 ? "Campeón" : $"medalla {rest.Until}")})")) + ".");
     }
 
     private static Button Card(AzaharGymRun.Candidate one)

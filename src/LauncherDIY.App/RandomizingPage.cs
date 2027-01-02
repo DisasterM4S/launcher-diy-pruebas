@@ -38,7 +38,7 @@ internal sealed class RandomizingPage : UserControl
         back.Click += (_, _) => BackRequested?.Invoke();
 
         // Sprites of the Pokémon known in the generation of the game, up to the sixth.
-        int known = look?.Platform switch { "Game Boy" => 151, "Game Boy Color" => 251, "Game Boy Advance" => 386, "Nintendo DS" => look.Region == "Teselia" ? 649 : 493, _ => 721 };
+        int known = look?.Platform switch { "Game Boy" => 151, "Game Boy Color" => 251, "Game Boy Advance" => 386, "Nintendo DS" => look.Region == "Teselia" ? 649 : 493, "Nintendo Switch" => 905, _ => 721 };
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         for (var i = 0; i < 3; i++) row.Children.Add(Reel(known));
         var machine = new Border { CornerRadius = new CornerRadius(20), Padding = new Thickness(14), Child = row, HorizontalAlignment = HorizontalAlignment.Center,

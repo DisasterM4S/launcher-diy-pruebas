@@ -123,7 +123,7 @@ internal sealed class HistoryPage : UserControl
         words.Children.Add(Text(run.Nombre, 16, "TextBrush", FontWeights.SemiBold));
         words.Children.Add(Text($"{run.Juego} · {run.Fecha.ToString("d 'de' MMMM 'de' yyyy", Spanish)}", 12, "MutedBrush"));
         var facts = new List<string>();
-        if (run.Huecos > 0) facts.Add($"{run.Medallas} de {run.Huecos} medallas");
+        if (run.Huecos > 0) facts.Add($"{run.Medallas} de {run.Huecos} {ArceusStory.Marks(run.Huecos, run.Juego.Contains("Arceus"))}");
         if (run.Segundos >= 60) facts.Add(AzaharRun.Duration(run.Segundos));
         if (run.Caidos > 0) facts.Add(run.Caidos == 1 ? "1 caído" : $"{run.Caidos} caídos");
         if (facts.Count > 0) words.Children.Add(Text(string.Join(" · ", facts), 13, "TextBrush", margin: new Thickness(0, 6, 0, 0)));

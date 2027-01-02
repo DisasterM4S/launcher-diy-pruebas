@@ -97,6 +97,11 @@ LEYENDAS POKÉMON: ARCEUS
 - Los salvajes del tutorial (Bidoof, Starly y Shinx) no cambian, porque la historia pide capturarlos.
 - La opción de los shiny (1 de cada 1024) solo sale si tienes la actualización 1.1.1.
 - Los mapas de hábitat de la Pokédex del juego siguen enseñando los sitios originales.
+- No hay medallas: la ruleta, las cartas, el equipo rotatorio y el límite de nivel cuentan ocho hitos de la historia, los
+  cinco señoriales y los combates del final.
+- El Nuzlocke cuenta cada lugar con nombre como una zona.
+- Las reglas las aplica Launcher DIY mientras andas: un Pokémon que no puede luchar sale del equipo al volver a caminar.
+- Los intercambios prodigiosos se piden en el menú de Select, con un mando: dos por hito.
 
 JUGAR UN RANDOMIZADO DE RUBÍ OMEGA O POKÉMON Y
 - Ábrelo SIEMPRE con "Jugar" desde Launcher DIY, no directamente desde Azahar: cargaría la partida de la última

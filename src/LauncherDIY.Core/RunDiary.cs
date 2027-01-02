@@ -169,14 +169,14 @@ public sealed class RunDiary
     {
         foreach (var pokemon in met.OrderBy(pokemon => pokemon.MetDate ?? DateOnly.MinValue).ThenBy(pokemon => pokemon.MetLevel))
         {
-            int place = pokemon.MetLocation;
+            int place = places.At(pokemon.MetLocation);
             if (!places.Names.ContainsKey(place)) continue;
             var key = next.First(KeyOf(pokemon));
             if (next.Fuera.Contains(key) || next.Regalos.ContainsValue(key)) continue;
             var known = next.Zonas.GetValueOrDefault(place);
             if (known is not null && (known.Clave == key || known.Mas.Contains(key))) continue;
             // The first of the right level in a plain Poké Ball: a starter or another gift, which spends nothing.
-            if (places.Gifts.Contains((place, pokemon.MetLevel)) && (pokemon.Format < 3 || pokemon.Ball == (byte)Ball.Poke) && next.Regalos.TryAdd($"{place}@{pokemon.MetLevel}", key)) continue;
+            if (places.Gifts.Contains((place, pokemon.MetLevel)) && (pokemon.Format < 3 || pokemon.Ball is (byte)Ball.Poke or (byte)Ball.LAPoke) && next.Regalos.TryAdd($"{place}@{pokemon.MetLevel}", key)) continue;
             next.Zonas[place] = known is null || known.Clave.Length == 0 ? new(key, pokemon.Species, []) : known with { Mas = [.. known.Mas, key] };
         }
     }

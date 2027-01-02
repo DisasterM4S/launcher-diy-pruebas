@@ -39,6 +39,9 @@ public static class ArceusRandomizer
         Step(Has(ArceusOption.Shops), () => Things.ChangeShops(game, seed));
         Step(Has(ArceusOption.MartRareCandies), () => Things.SellCandies(game));
         Step(Has(ArceusOption.StartingRareCandies), () => Things.StartWithCandies(game));
+        Step(Has(ArceusOption.QuickBalls), () => Things.SellJets(game));
+        Step(Has(ArceusOption.LeagueRules), () => Things.StopSelling(game, 23, 41));
+        Step(Has(ArceusOption.Vials), () => Things.MakeVials(game));
         Step(Has(ArceusOption.PoliticalNpcs), () => Neighbours.Talk(game, seed));
         return game.Changed();
     }

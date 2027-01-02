@@ -34,7 +34,19 @@ public static class AzaharDeadItems
         [(InventoryType.TMHMs, UnovaBagLength), (InventoryType.Medicine, 0x7D8), (InventoryType.Berries, 0x898), (InventoryType.Items, 0)];
 
     // Whose bag it is.
-    internal enum Bag { Hoenn, Kalos, Platinum, Unova }
+    internal enum Bag { Hoenn, Kalos, Platinum, Unova, Hisui }
+
+    // Leyendas Pokémon: Arceus: what the player carries, whose places are bought one by one, and behind it what waits in the trunk of the camps, where what is won goes.
+    internal const int HisuiCarried = 675, HisuiStored = 180, HisuiBagLength = (HisuiCarried + HisuiStored) * 4;
+    private static readonly (int Start, int Places)[] HisuiPockets = [(HisuiCarried * 4, HisuiStored), (0, HisuiCarried)];
+
+    // Where to look: the start of each part and how many places it has.
+    private static IEnumerable<(int Start, int Places)> Parts(Bag kind)
+    {
+        if (kind == Bag.Hisui) return HisuiPockets;
+        var (storage, pockets) = Of(kind);
+        return pockets.Select(pocket => (pocket.Offset, Places(kind, storage, pocket.Type)));
+    }
 
     private static (IItemStorage Storage, (InventoryType Type, int Offset)[] Pockets) Of(Bag kind) => kind switch
     {
@@ -81,12 +93,17 @@ public static class AzaharDeadItems
     // Adds one unit to the item's pocket and returns the changed entry offset, or -1 when it does not fit.
     internal static int AddToBag(Span<byte> bag, ushort item, Bag kind = Bag.Hoenn)
     {
-        var (storage, pockets) = Of(kind);
-        // What Platinum does not have, or has no place for, does not fit.
-        if (kind == Bag.Platinum && !pockets.Any(pocket => storage.GetItems(pocket.Type).Contains(item))) return -1;
-        var (type, start) = pockets.First(pocket => pocket.Type == InventoryType.Items ||
-            Goes(kind, storage, pocket.Type, item));
-        int slots = Places(kind, storage, type), most = kind == Bag.Platinum && type == InventoryType.TMHMs ? 99 : 999;
+        int start = HisuiPockets[0].Start, slots = HisuiPockets[0].Places, most = 999;
+        if (kind != Bag.Hisui)
+        {
+            var (storage, pockets) = Of(kind);
+            // What Platinum does not have, or has no place for, does not fit.
+            if (kind == Bag.Platinum && !pockets.Any(pocket => storage.GetItems(pocket.Type).Contains(item))) return -1;
+            (var type, start) = pockets.First(pocket => pocket.Type == InventoryType.Items ||
+                Goes(kind, storage, pocket.Type, item));
+            slots = Places(kind, storage, type);
+            if (kind == Bag.Platinum && type == InventoryType.TMHMs) most = 99;
+        }
         int free = -1;
         for (int index = 0; index < slots; index++)
         {
@@ -110,10 +127,9 @@ public static class AzaharDeadItems
     // Takes every unit of these items out of the bag. Those behind move up, as the game does, so that no gap is left among them.
     internal static void TakeFromBag(Span<byte> bag, IReadOnlySet<ushort> items, Bag kind = Bag.Hoenn)
     {
-        var (storage, pockets) = Of(kind);
-        foreach (var (type, start) in pockets)
+        foreach (var (start, places) in Parts(kind))
         {
-            var pocket = bag.Slice(start, Places(kind, storage, type) * 4);
+            var pocket = bag.Slice(start, places * 4);
             int kept = 0;
             for (int from = 0; from < pocket.Length; from += 4)
             {
@@ -129,10 +145,9 @@ public static class AzaharDeadItems
     // How many of an item the bag has.
     internal static int CountInBag(ReadOnlySpan<byte> bag, ushort item, Bag kind = Bag.Hoenn)
     {
-        var (storage, pockets) = Of(kind);
         int count = 0;
-        foreach (var (type, start) in pockets)
-            for (int index = 0; index < Places(kind, storage, type); index++)
+        foreach (var (start, places) in Parts(kind))
+            for (int index = 0; index < places; index++)
                 if (ReadUInt16LittleEndian(bag[(start + index * 4)..]) == item) count += ReadUInt16LittleEndian(bag[(start + index * 4 + 2)..]);
         return count;
     }

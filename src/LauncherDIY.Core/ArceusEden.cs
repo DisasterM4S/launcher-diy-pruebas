@@ -13,6 +13,9 @@ public static class ArceusEden
     // The Eden of the player. The app tells it, as it knows which one they have chosen.
     public static Func<string?> Emulator { get; set; } = () => null;
 
+    // Those of the library, to find the game of a variant that came from another computer.
+    public static Func<IEnumerable<string>> Games { get; set; } = () => [];
+
     public static EdenFolder Player() => Emulator() is { } path && EdenFolder.Is(path) && File.Exists(path) ? new(path)
         : throw new GameUnreadableException("Leyendas Pokémon: Arceus se randomiza con las claves y la actualización que tienes en Eden. Elige Eden como emulador de Nintendo Switch y vuelve a intentarlo.");
 
@@ -44,7 +47,7 @@ public static class ArceusEden
 
     // The game of a variant: where it was, or beside the variant if it has been moved with it.
     public static string? OriginalOf(string variant) => ArceusVariant.Read(variant) is { } made
-        ? new[] { made.Original, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(variant))!, Path.GetFileName(made.Original)) }.Concat(Beside(variant))
+        ? new[] { made.Original, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(variant))!, Path.GetFileName(made.Original)) }.Concat(Beside(variant)).Concat(Games().Where(file => !ArceusVariant.Is(file)))
             .FirstOrDefault(file => File.Exists(file) && new FileInfo(file).Length == made.Size)
         : null;
 
@@ -57,7 +60,7 @@ public static class ArceusEden
         if (!EdenFolder.Is(emulator) || !File.Exists(emulator)) throw new NotReadyException("Las versiones randomizadas de Leyendas Pokémon: Arceus se juegan con Eden. Elígelo como emulador de Nintendo Switch.");
         if (IsOpen()) throw new NotReadyException("Ya hay una versión randomizada abierta en Eden. Ciérrala antes de abrir otra.");
         var made = ArceusVariant.Read(variant) ?? throw new NotReadyException("Esta versión randomizada está dañada. Créala otra vez con su código.");
-        var game = OriginalOf(variant) ?? throw new NotReadyException($"No se encuentra el juego original de esta versión. Estaba en {made.Original}. Ponlo otra vez ahí, o junto a la versión randomizada.");
+        var game = OriginalOf(variant) ?? throw new NotReadyException($"No se encuentra el juego original de esta versión. Estaba en {made.Original}. Ponlo otra vez ahí, o junto a la versión randomizada, o añádelo a la biblioteca.");
         var own = new EdenFolder(emulator);
         using (var installed = new InstalledGame(game, own))
             if (installed.Version != made.Version)

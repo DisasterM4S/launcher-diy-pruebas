@@ -79,7 +79,8 @@ internal sealed class RivalView
     public RivalView(AzaharRun run, AzaharRivals all, HashSet<int> revealed)
     {
         var next = all.Next((byte)run.BadgeFlags, run.LeagueWon, run.Region);
-        Heading = next.Count == 1 ? "Próximo líder" : "Liga Pokémon";
+        bool hisui = run.Region == AzaharRivals.Region.Hisui;
+        Heading = hisui ? next is [{ Leader: false }] ? "El final de la historia" : "Próximo hito" : next.Count == 1 ? "Próximo líder" : "Liga Pokémon";
         var team = run.Team.Where(member => !member.Egg).Select(member => member.Level).ToList();
         Note = team.Count == 0 ? "" : team.Min() == team.Max() ? $"Tu equipo está al nivel {team.Max()}."
             : $"Tu equipo va del nivel {team.Min()} al {team.Max()}.";
@@ -92,10 +93,10 @@ internal sealed class RivalView
             var name = AzaharRivals.Name(rival.Number, run.Region);
             // "Reglas de la Liga": three levels over the rival in each room.
             var limit = !rival.Leader && run.LeagueRules ? Math.Min(100, rival.Strongest + 3) : cap;
-            var levels = rival.Weakest == rival.Strongest ? $"todos al nivel {rival.Strongest}"
+            var levels = rival.Weakest == rival.Strongest ? $"{(rival.Team.Count == 1 ? "" : "todos ")}al nivel {rival.Strongest}"
                 : $"del nivel {rival.Weakest} al {rival.Strongest}";
             return new Rival(rival, name, $"{name} · {AzaharRivals.Place(rival.Number, run.Region)}",
-                $"{(rival.Leader ? $"{rival.Number}.ª medalla · " : "")}{rival.Team.Count} Pokémon, {levels}" +
+                $"{(rival.Leader && !hisui ? $"{rival.Number}.ª medalla · " : "")}{rival.Team.Count} Pokémon, {levels}" +
                 (limit is { } value ? $" · Tu tope: {value}" : ""), revealed);
         }).ToList();
     }

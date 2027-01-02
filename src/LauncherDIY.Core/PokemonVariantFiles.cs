@@ -10,7 +10,7 @@ public static partial class PokemonVariantFiles
     private static readonly string[] OnlyVariants =
         ["Código.txt", "Megapiedras.txt", "Niveles.txt", "Viales.txt", "Liga.txt", "Prodigiosos.txt", "Gimnasios.txt"];
 
-    private static readonly string[] Others = ["Movimientos.txt", "Evoluciones.txt", "Prodigiosos.json", "Gimnasios.json", "Estadísticas.json", "Nuzlocke.json", RunDiary.FileName, "Retos.json", PatchedGame.NoteName];
+    private static readonly string[] Others = ["Movimientos.txt", "Evoluciones.txt", "Prodigiosos.json", "Gimnasios.json", "Estadísticas.json", "Nuzlocke.json", RunDiary.FileName, "Retos.json", "Reglas.json", PatchedGame.NoteName];
 
     // True only with proof that this app made the file: an original game must never be offered for deletion.
     public static bool IsVariant(GameEntry game) =>

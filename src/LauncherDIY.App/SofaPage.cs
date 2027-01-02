@@ -554,7 +554,7 @@ internal sealed class SofaPage : UserControl, IPadScreen
     public static string Facts(PokemonProgress progress)
     {
         var facts = new List<string>();
-        if (progress.BadgeSlots > 0) facts.Add($"{progress.Badges} de {progress.BadgeSlots} medallas");
+        if (progress.BadgeSlots > 0) facts.Add(progress.BadgesOfAll);
         if (progress.Seconds >= 60) facts.Add(AzaharRun.Duration(progress.Seconds));
         if (progress.Deaths > 0) facts.Add(progress.Deaths == 1 ? "1 caído" : $"{progress.Deaths} caídos");
         return string.Join("  ·  ", facts);

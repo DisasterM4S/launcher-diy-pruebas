@@ -20,6 +20,10 @@ public interface IGymScreen
     Task<IReadOnlyList<AzaharGymRun.Choice>> RotateAsync(AzaharGymRun.Plan plan, CancellationToken cancellation);
     // Who has been sent back to the boxes, until the player has read it.
     Task SentBackAsync(IReadOnlyList<AzaharGymRun.Rest> gone, CancellationToken cancellation);
+    // Something that has happened, until the player has read it.
+    Task TellAsync(string title, string words, IReadOnlyList<int> species, CancellationToken cancellation) => Task.CompletedTask;
+    // The same in a corner, without stopping anything.
+    void Notice(string title, string words) { }
     // In front of the game before it stops: a program that is stopped does not give its place away.
     Task CoverAsync();
     // The player goes back to the game. Resume: what makes it go on, between letting the buttons go and giving it the place.
@@ -77,7 +81,7 @@ internal sealed class GymWatch(GymGame game, AzaharGymRun run, IGymScreen screen
         (last, steps) = (null, 0);
     }
 
-    private static bool Walked(GymPlace before, GymPlace now) =>
+    internal static bool Walked(GymPlace before, GymPlace now) =>
         before.Zone == now.Zone && (before.X != now.X || before.Z != now.Z) && now.Trainer != 0 && before.Trainer == now.Trainer &&
         before.Medals == now.Medals && now.Played - before.Played is >= 0 and <= 5;
 
@@ -129,7 +133,7 @@ internal sealed class GymWatch(GymGame game, AzaharGymRun run, IGymScreen screen
                         else
                         {
                             run.Pass(spinning, now.Played);
-                            status.Report($"Medalla {spinning} · Has pasado de la ruleta.");
+                            status.Report(run.Words($"Medalla {spinning} · Has pasado de la ruleta."));
                         }
                         // The game may have gone on: it is read again.
                         continue;
@@ -145,7 +149,7 @@ internal sealed class GymWatch(GymGame game, AzaharGymRun run, IGymScreen screen
                         continue;
                     }
                     if (outcome.Revived is { } back) run.Forgive(back);
-                    status.Report($"Medalla {spinning} · {outcome.Title}. {outcome.Detail}");
+                    status.Report(run.Words($"Medalla {spinning} · {outcome.Title}. {outcome.Detail}"));
                     var next = run.NeedsCard(spinning) ? AzaharGymRun.Next.Cards
                         : run.NeedsRotation(spinning) && run.Prepare(spinning, now.Badges, false, after) is not null ? AzaharGymRun.Next.Team
                         : run.Pending(now.Badges) is int other && run.NeedsSpin(other) ? AzaharGymRun.Next.Medal : AzaharGymRun.Next.Game;
@@ -174,7 +178,7 @@ internal sealed class GymWatch(GymGame game, AzaharGymRun run, IGymScreen screen
                         else
                         {
                             run.Dealt(dealing, now.Played, null);
-                            status.Report($"Medalla {dealing} · {(cards.Count == 0 ? "No hay cartas que darte esta vez." : "Has dejado pasar las cartas.")}");
+                            status.Report(run.Words($"Medalla {dealing} · {(cards.Count == 0 ? "No hay cartas que darte esta vez." : "Has dejado pasar las cartas.")}"));
                         }
                         // The game may have gone on: it is read again.
                         continue;
@@ -189,7 +193,7 @@ internal sealed class GymWatch(GymGame game, AzaharGymRun run, IGymScreen screen
                     if (card.Gain.Revived is { } alive) run.Forgive(alive);
                     if (card.Gain.Other?.Revived is { } too) run.Forgive(too);
                     await game.SetCapsAsync(run, now, cancellation).ConfigureAwait(false);
-                    status.Report($"Medalla {dealing} · {card.Gain.Title}. {(card.Bad == GymPrize.Spared ? "Sin nada a cambio." : $"A cambio: {string.Join(" y, además: ", card.Prices.Select(price => price.Loss.Title))}.")}");
+                    status.Report(run.Words($"Medalla {dealing} · {card.Gain.Title}. {(card.Bad == GymPrize.Spared ? "Sin nada a cambio." : $"A cambio: {string.Join(" y, además: ", card.Prices.Select(price => price.Loss.Title))}.")}"));
                     continue;
                 }
 
@@ -210,7 +214,7 @@ internal sealed class GymWatch(GymGame game, AzaharGymRun run, IGymScreen screen
                         continue;
                     }
                     run.Rotated(alone, now.Played, []);
-                    status.Report($"Medalla {alone} · No tienes a nadie en las cajas para el equipo rotatorio: sigues con los mismos.");
+                    status.Report(run.Words($"Medalla {alone} · No tienes a nadie en las cajas para el equipo rotatorio: sigues con los mismos."));
                     continue;
                 }
                 var choices = await screen.RotateAsync(plan, cancellation).ConfigureAwait(false);

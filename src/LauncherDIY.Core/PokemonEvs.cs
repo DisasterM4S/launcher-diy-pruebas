@@ -8,11 +8,17 @@ public static class PokemonEvs
     // Evs: PS, Ataque, Defensa, At. Esp., Def. Esp. and Velocidad, as the IVs.
     public sealed record Change(PokemonBoxes.Mon Mon, IReadOnlyList<int> Evs);
 
+    // In place of a generation, for the effort levels of Leyendas Pokémon: Arceus: from 0 to 10, as the game shows them.
+    public const int Legends = 80;
+
     // Before the third generation they go up to 65535 and there is no limit for all of them. Later, more than 252 does nothing.
-    public static int Highest(int generation) => generation >= 3 ? 252 : ushort.MaxValue;
-    public static int? HighestTotal(int generation) => generation >= 3 ? 510 : null;
+    public static int Highest(int generation) => generation == Legends ? 10 : generation >= 3 ? 252 : ushort.MaxValue;
+    public static int? HighestTotal(int generation) => generation is >= 3 and not Legends ? 510 : null;
     // What makes a difference at level 100, or enough to notice it.
-    public static int Step(int generation) => generation >= 3 ? 4 : 2560;
+    public static int Step(int generation) => generation == Legends ? 1 : generation >= 3 ? 4 : 2560;
+
+    // The levels that it was born with, for its IVs, cannot be taken away.
+    public static int Least(PokemonBoxes.Mon mon, int stat, int generation) => generation == Legends ? ArceusStory.Effort(0, mon.Ivs[stat]) : 0;
 
     // The highest value that one can take with the others as they are. What the game already gave is never too much.
     public static int Most(PokemonBoxes.Mon mon, IReadOnlyList<int> now, int stat, int generation)
@@ -42,18 +48,26 @@ public static class PokemonEvs
     private static void Put(SaveFile save, Change change, Func<int, int, int[]?>? stats, bool changed)
     {
         var (mon, evs) = change;
-        var generation = save.Generation;
-        if (mon.Egg || mon.Box < -1 || evs.Count != 6 || Enumerable.Range(0, 6).Any(stat => evs[stat] < 0 || evs[stat] > Most(mon, evs, stat, generation)))
-            throw new InvalidDataException($"Esos EVs no valen para {mon.Name}.");
+        var generation = save is SAV8LA ? Legends : save.Generation;
+        if (mon.Egg || mon.Box < -1 || evs.Count != 6 || Enumerable.Range(0, 6).Any(stat => evs[stat] < Least(mon, stat, generation) || evs[stat] > Most(mon, evs, stat, generation)))
+            throw new InvalidDataException(generation == Legends ? $"Esos niveles de esfuerzo no valen para {mon.Name}." : $"Esos EVs no valen para {mon.Name}.");
         var team = mon.Box < 0;
         if (team ? mon.Seat >= save.PartyCount : mon.Box >= save.BoxCount || mon.Seat >= save.BoxSlotCount) throw Moved();
         var pokemon = team ? save.GetPartySlotAtIndex(mon.Seat) : save.GetBoxSlotAtIndex(mon.Box, mon.Seat);
         if (pokemon.Species != mon.Species || !pokemon.ChecksumValid || RunDiary.KeyOf(pokemon) != mon.Key || !PokemonBoxes.EvsOf(pokemon).SequenceEqual(mon.Evs)) throw Moved();
 
-        (pokemon.EV_HP, pokemon.EV_ATK, pokemon.EV_DEF, pokemon.EV_SPE) = (evs[0], evs[1], evs[2], evs[5]);
-        pokemon.EV_SPA = evs[3];
-        // Before the third generation it is the same one.
-        if (generation >= 3) pokemon.EV_SPD = evs[4];
+        if (pokemon is PA8 hisui)
+        {
+            byte Given(int stat) => (byte)(evs[stat] - Least(mon, stat, generation));
+            (hisui.GV_HP, hisui.GV_ATK, hisui.GV_DEF, hisui.GV_SPA, hisui.GV_SPD, hisui.GV_SPE) = (Given(0), Given(1), Given(2), Given(3), Given(4), Given(5));
+        }
+        else
+        {
+            (pokemon.EV_HP, pokemon.EV_ATK, pokemon.EV_DEF, pokemon.EV_SPE) = (evs[0], evs[1], evs[2], evs[5]);
+            pokemon.EV_SPA = evs[3];
+            // Before the third generation it is the same one.
+            if (generation >= 3) pokemon.EV_SPD = evs[4];
+        }
         if (!team)
         {
             // In the boxes there is nothing else: the game works out the stats when it is taken out.

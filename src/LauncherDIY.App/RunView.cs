@@ -40,7 +40,8 @@ internal sealed class RunView
         Game = look?.Title ?? "";
         Badges = Enumerable.Range(0, run.BadgeSlots).Select(badge => new Badge((run.BadgeFlags >> badge & 1) != 0, (freshBadges >> badge & 1) != 0)).ToList();
         Dead = run.Deaths.Select(death => death.Pokemon.Name).ToList();
-        BadgeText = run.BadgeSlots == 0 ? "" : $"{run.Badges} de {run.BadgeSlots} medallas";
+        StagesTitle = $"Equipo de cada {ArceusStory.Marks(1, run.Story)}";
+        BadgeText = run.BadgeSlots == 0 ? "" : $"{run.Badges} de {run.BadgeSlots} {ArceusStory.Marks(0, run.Story)}";
         var dead = run.Deaths.Select(death => death.Pokemon.Key).Where(key => key.Length > 0).ToHashSet();
         Team = run.Team.Select(member =>
         {
@@ -80,7 +81,7 @@ internal sealed class RunView
         }).ToList();
 
         var facts = new List<Fact>();
-        if (run.BadgeSlots > 0) facts.Add(new("Medallas", $"{run.Badges} de {run.BadgeSlots}", run.LevelCap is { } cap ? $"Tope de nivel: {cap}" : ""));
+        if (run.BadgeSlots > 0) facts.Add(new(run.Story ? "Hitos" : "Medallas", $"{run.Badges} de {run.BadgeSlots}", run.LevelCap is { } cap ? $"Tope de nivel: {cap}" : ""));
         if (run.Seconds > 0) facts.Add(new("Tiempo jugado", AzaharRun.Duration(run.Seconds), ""));
         if (caught > 0 || !run.PlacesFromSaves && run.Places.Count > 0) facts.Add(new("Capturas", caught.ToString(Spanish),
             lost switch { 0 => "No se te ha escapado ninguno", 1 => "1 oportunidad perdida", _ => $"{lost} oportunidades perdidas" }));
@@ -107,6 +108,7 @@ internal sealed class RunView
     public string Name { get; }
     public IReadOnlyList<string> Dead { get; }
     public string Game { get; }
+    public string StagesTitle { get; }
     public string BadgeText { get; }
     public string TeamHeading { get; }
     public string PlacesHeading { get; }

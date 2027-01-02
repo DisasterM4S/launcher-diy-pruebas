@@ -9,6 +9,8 @@ public sealed class AzaharRivals
 {
     public sealed record Member(ushort Species, byte Form, int Level, int Item, IReadOnlyList<int> Moves)
     {
+        internal EntityContext Context { get; init; } = EntityContext.Gen6;
+
         public string Name
         {
             get
@@ -16,7 +18,7 @@ public sealed class AzaharRivals
                 var name = SpeciesName.GetSpeciesName(Species, (int)LanguageID.Spanish);
                 if (Form == 0) return name;
                 var strings = GameInfo.GetStrings("es");
-                var forms = FormConverter.GetFormList(Species, strings.types, strings.forms, GameInfo.GenderSymbolUnicode, EntityContext.Gen6);
+                var forms = FormConverter.GetFormList(Species, strings.types, strings.forms, GameInfo.GenderSymbolUnicode, Context);
                 return Form < forms.Length && forms[Form].Length > 0 ? $"{name} ({forms[Form]})" : name;
             }
         }
@@ -61,7 +63,7 @@ public sealed class AzaharRivals
 
     public const int Count = 13;
 
-    public enum Region { Hoenn, Kalos, Sinnoh }
+    public enum Region { Hoenn, Kalos, Sinnoh, Hisui }
 
     private AzaharRivals(IReadOnlyList<Rival> all) => All = all;
 
@@ -87,6 +89,11 @@ public sealed class AzaharRivals
             ? new AzaharRivals(teams.Select((team, index) => new Rival(index + 1, team)).ToList()) : null;
     }
 
+    // Leyendas Pokémon: Arceus: who waits in each milestone of its story, and at its end.
+    internal static AzaharRivals? OfStory(IReadOnlyList<(IReadOnlyList<(int Species, int Form, int Level, int[] Moves)> Team, int Strongest)> story) =>
+        story.Count != ArceusStory.Names.Count + 1 || story.Any(one => one.Team.Count == 0) ? null
+            : new AzaharRivals([.. story.Select((one, index) => new Rival(index + 1, [.. one.Team.Select(member => new Member((ushort)member.Species, (byte)member.Form, member.Level, 0, member.Moves) { Context = EntityContext.Gen8a })]))]);
+
     // Platinum keeps the badges in the order of Diamond and Pearl, where Fantina's was the fifth: here, in the order they are won in.
     public static byte InOrder(byte badges) => (byte)(badges & 0b11100011 & ~0b10000 | (badges >> 4 & 1) << 2 | (badges & 0b1100) << 1);
 
@@ -101,11 +108,12 @@ public sealed class AzaharRivals
 
     private static (string Name, string Place)[] Leaders(Region region) => region switch { Region.Kalos => Kalos, Region.Sinnoh => Sinnoh, _ => Hoenn };
 
-    public static string Name(int number, Region region) => number <= 8 ? Leaders(region)[number - 1].Name
+    public static string Name(int number, Region region) => region == Region.Hisui ? number <= 8 ? ArceusStory.Name(number) : ArceusStory.League : number <= 8 ? Leaders(region)[number - 1].Name
         : (region switch { Region.Kalos => AzaharLeague.KalosNames, Region.Sinnoh => SinnohLeague, _ => AzaharLeague.Names })[number - 9];
 
     public static string Place(int number, Region region) => number switch
     {
+        _ when region == Region.Hisui => number <= 8 ? $"{number}.º hito" : "Templo de Sinnoh",
         <= 8 => Leaders(region)[number - 1].Place,
         13 => region == Region.Hoenn ? "Campeón" : "Campeona",
         _ => "Alto Mando",

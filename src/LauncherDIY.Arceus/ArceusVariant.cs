@@ -49,6 +49,19 @@ public sealed record ArceusVariant(string Title, string Original, long Size, uin
         }
     }
 
+    // What it changes of the game, by its path in it.
+    internal static Dictionary<string, byte[]> Files(string path)
+    {
+        using var zip = ZipFile.OpenRead(path);
+        return zip.Entries.Where(entry => entry.FullName.StartsWith(FilesFolder, StringComparison.Ordinal) && !entry.FullName.EndsWith('/')).ToDictionary(entry => entry.FullName[FilesFolder.Length..], entry =>
+        {
+            using var data = new MemoryStream();
+            using var stream = entry.Open();
+            stream.CopyTo(data);
+            return data.ToArray();
+        });
+    }
+
     public static void Create(string path, string original, EdenFolder eden, long seed, IReadOnlySet<ArceusOption> options, CancellationToken cancellation)
     {
         using var game = new InstalledGame(original, eden);

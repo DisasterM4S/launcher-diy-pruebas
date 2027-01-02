@@ -13,6 +13,10 @@ namespace LauncherDIY.App;
 // «Editar Pokémon de las cajas»: the EVs of each one, up and down, and all the changes to the save at once.
 internal sealed partial class BoxesPage
 {
+    private bool Levels => boxes.IsLegends;
+    private string Evs => Levels ? "niveles de esfuerzo" : "EVs";
+    private int LeastOf(PokemonBoxes.Mon mon, int stat) => PokemonEvs.Least(mon, stat, boxes.EvRules);
+
     private string Waiting() => pending.Count == 1 ? "Hay 1 Pokémon" : $"Hay {pending.Count} Pokémon";
 
     private void BuildBar()
@@ -45,7 +49,7 @@ internal sealed partial class BoxesPage
     {
         bar.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
         keep.IsEnabled = drop.IsEnabled = pending.Count > 0 && !writing;
-        told.Text = words ?? (pending.Count > 0 ? $"{Waiting()} con cambios sin guardar." : "Elige un Pokémon y mueve sus EVs. Antes de guardar se hace una copia de tu partida.");
+        told.Text = words ?? (pending.Count > 0 ? $"{Waiting()} con cambios sin guardar." : $"Elige un Pokémon y mueve sus {Evs}. Antes de guardar se hace una copia de tu partida.");
     }
 
     private void StartEditing()
@@ -93,7 +97,7 @@ internal sealed partial class BoxesPage
             side.IsEnabled = true;
         }
         if (wrong is null) Sounds.Play(Sounds.Kind.Choose);
-        ShowBar(wrong ?? (changes.Count == 1 ? $"Guardado: {changes[0].Mon.Name} ya tiene sus EVs nuevos." : $"Guardado: {changes.Count} Pokémon ya tienen sus EVs nuevos.") + " La copia de antes está en «Mi partida».");
+        ShowBar(wrong ?? (changes.Count == 1 ? $"Guardado: {changes[0].Mon.Name} ya tiene sus {Evs} nuevos." : $"Guardado: {changes.Count} Pokémon ya tienen sus {Evs} nuevos.") + " La copia de antes está en «Mi partida».");
         if (wrong is not null) keep.Focus();
         else (cells.GetValueOrDefault(chosen) ?? (UIElement)search).Focus();
     }
@@ -101,7 +105,7 @@ internal sealed partial class BoxesPage
     // What has to be known to work out the stats of those of the team, which are written in the save.
     private bool CanEdit(PokemonBoxes.Mon mon) => mon.Box >= 0 || mon.Box == -1 && (atlas is not null || made is null);
 
-    private string TotalWords(int[] values) => PokemonEvs.HighestTotal(boxes.Generation) is { } most ? $"EVs  ·  {values.Sum()} de {most}" : "EVs";
+    private string TotalWords(int[] values) => PokemonEvs.HighestTotal(boxes.EvRules) is { } most ? $"EVs  ·  {values.Sum()} de {most}" : Levels ? "Niveles de esfuerzo" : "EVs";
 
     // Only to be seen, with the way to change them.
     private StackPanel Efforts(PokemonBoxes.Mon mon)
@@ -110,7 +114,7 @@ internal sealed partial class BoxesPage
         var words = string.Join("  ·  ", boxes.IvStats.Where(stat => mon.Evs[stat] > 0).Select(stat => $"{StatName(stat)} {mon.Evs[stat]}"));
         all.Children.Add(Text(words.Length > 0 ? words : "Todavía no tiene.", 13, "TextBrush"));
         if (write is null || mon.Box < -1) return all;
-        var edit = SpeciesPage.Small("Editar EVs", false);
+        var edit = SpeciesPage.Small($"Editar {Evs}", false);
         (edit.HorizontalAlignment, edit.Margin, edit.Background) = (HorizontalAlignment.Left, new Thickness(0, 6, 0, 0), Glass(0x1C));
         edit.Click += (_, _) => StartEditing();
         all.Children.Add(edit);
@@ -122,13 +126,13 @@ internal sealed partial class BoxesPage
     // One colour for each: in its slider, in the bar of the total and in the cells.
     private static readonly SolidColorBrush[] Tones = [SpeciesPage.Frozen("#FF7B7B"), SpeciesPage.Frozen("#FFAC6B"), SpeciesPage.Frozen("#FFDD6E"), SpeciesPage.Frozen("#86B4FF"), SpeciesPage.Frozen("#8FE3A2"), SpeciesPage.Frozen("#FF9CCB")];
 
-    private EvBar BarOf(double height) => new(boxes.IvStats, PokemonEvs.HighestTotal(boxes.Generation) ?? PokemonEvs.Highest(boxes.Generation) * boxes.IvStats.Count) { Height = height };
+    private EvBar BarOf(double height) => new(boxes.IvStats, PokemonEvs.HighestTotal(boxes.EvRules) ?? PokemonEvs.Highest(boxes.EvRules) * boxes.IvStats.Count) { Height = height };
 
     // Under its name, how many it has and in what.
     private StackPanel CellEvs(PokemonBoxes.Mon mon, Grid top)
     {
         var mark = Text("●", 13, "MintBrush");
-        (mark.HorizontalAlignment, mark.VerticalAlignment, mark.Margin, mark.ToolTip) = (HorizontalAlignment.Left, VerticalAlignment.Top, new Thickness(4, 0, 0, 0), "Con EVs sin guardar");
+        (mark.HorizontalAlignment, mark.VerticalAlignment, mark.Margin, mark.ToolTip) = (HorizontalAlignment.Left, VerticalAlignment.Top, new Thickness(4, 0, 0, 0), $"Con {Evs} sin guardar");
         top.Children.Add(mark);
         var bar = BarOf(5);
         bar.Margin = new Thickness(6, 3, 6, 1);
@@ -139,7 +143,7 @@ internal sealed partial class BoxesPage
             var sum = boxes.IvStats.Sum(stat => values[stat]);
             mark.Visibility = pending.ContainsKey(mon.Id) ? Visibility.Visible : Visibility.Collapsed;
             bar.Show(values);
-            words.Text = sum == 0 ? "Sin EVs" : $"{sum.ToString("N0", Spanish)} EVs";
+            words.Text = Levels ? $"Esfuerzo {sum}" : sum == 0 ? "Sin EVs" : $"{sum.ToString("N0", Spanish)} EVs";
         }
         marks[mon.Id] = Draw;
         Draw();
@@ -178,13 +182,13 @@ internal sealed partial class BoxesPage
 
     private Border Editor(PokemonBoxes.Mon mon)
     {
-        var generation = boxes.Generation;
+        var generation = boxes.EvRules;
         var all = new StackPanel { Children = { Hero(mon) } };
         var panel = Panel(new ScrollViewer { Content = all, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false, Margin = new Thickness(0, 0, -8, 0), Padding = new Thickness(0, 0, 8, 0) });
         panel.Padding = new Thickness(14, 14, 14, 14);
         if (!CanEdit(mon))
         {
-            all.Children.Add(Text(readAtlas is null || started && !reading ? "Está en tu equipo y no se conocen sus estadísticas en este juego. Guárdalo en una caja para cambiar sus EVs." : "Leyendo las estadísticas de este juego…", 13.5, "MutedBrush", margin: new Thickness(4, 14, 4, 4)));
+            all.Children.Add(Text(readAtlas is null || started && !reading ? "Está en tu equipo y no se conocen sus estadísticas en este juego. Guárdalo en una caja para cambiar sus " + Evs + "." : "Leyendo las estadísticas de este juego…", 13.5, "MutedBrush", margin: new Thickness(4, 14, 4, 4)));
             return panel;
         }
         var values = EvsOf(mon).ToArray();
@@ -192,7 +196,7 @@ internal sealed partial class BoxesPage
 
         // How many there are to share out, as large as what one looks at all the time.
         var sum = Text("", 30, "TextBrush", FontWeights.Bold);
-        var of = Text(limit is null ? "EVs en total" : $"de {limit} EVs", 14, "MutedBrush", margin: new Thickness(8, 0, 0, 5));
+        var of = Text(limit is null ? $"{Evs} en total" : $"de {limit} EVs", 14, "MutedBrush", margin: new Thickness(8, 0, 0, 5));
         var left = Text("", 14, "MintBrush", FontWeights.SemiBold, new Thickness(0, 0, 0, 5));
         of.VerticalAlignment = left.VerticalAlignment = VerticalAlignment.Bottom;
         AutomationProperties.SetLiveSetting(left, AutomationLiveSetting.Polite);
@@ -212,7 +216,7 @@ internal sealed partial class BoxesPage
             {
                 slider.Value = values[stat];
                 if (box != writingIn) box.Text = values[stat].ToString(CultureInfo.InvariantCulture);
-                less.IsEnabled = values[stat] > 0;
+                less.IsEnabled = values[stat] > LeastOf(mon, stat);
                 more.IsEnabled = top.IsEnabled = values[stat] < PokemonEvs.Most(mon, values, stat, generation);
             }
             var total = boxes.IvStats.Sum(stat => values[stat]);
@@ -235,7 +239,7 @@ internal sealed partial class BoxesPage
         void Set(int stat, int value, TextBox? writingIn = null)
         {
             if (showing || writing) return;
-            values[stat] = Math.Clamp(value, 0, PokemonEvs.Most(mon, values, stat, generation));
+            values[stat] = Math.Clamp(value, LeastOf(mon, stat), PokemonEvs.Most(mon, values, stat, generation));
             // Before the third generation there is one Special for both.
             if (generation < 3 && stat == 3) values[4] = values[3];
             Changed(writingIn);
@@ -262,12 +266,12 @@ internal sealed partial class BoxesPage
             var top = Press("Máx", "Al máximo", 44, 12.5, () => int.MaxValue);
             top.Margin = new Thickness(6, 0, 0, 0);
             var slider = new Slider { Style = (Style)Application.Current.FindResource("ThickSlider"), Foreground = Tones[stat], Maximum = Math.Max(PokemonEvs.Highest(generation), mon.Evs[stat]), SmallChange = step, LargeChange = step * 4, TickFrequency = step, IsSnapToTickEnabled = true, IsMoveToPointEnabled = true, Margin = new Thickness(4, 0, 10, 0) };
-            AutomationProperties.SetName(slider, $"EVs de {name}");
+            AutomationProperties.SetName(slider, $"{Evs} de {name}");
             slider.ValueChanged += (_, e) => Set(stat, (int)Math.Round(e.NewValue));
             var box = new TextBox { Width = generation >= 3 ? 48 : 64, Height = 32, MaxLength = generation >= 3 ? 3 : 5, FontSize = 16, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Padding = new Thickness(0), Margin = new Thickness(3, 0, 3, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
             box.SetResourceReference(ForegroundProperty, "TextBrush");
             box.SetResourceReference(System.Windows.Controls.Primitives.TextBoxBase.CaretBrushProperty, "TextBrush");
-            AutomationProperties.SetName(box, $"Número de EVs de {name}");
+            AutomationProperties.SetName(box, $"Número de {Evs} de {name}");
             box.PreviewTextInput += (_, e) => e.Handled = !e.Text.All(char.IsAsciiDigit);
             box.TextChanged += (_, _) => Set(stat, int.TryParse(box.Text, NumberStyles.None, CultureInfo.InvariantCulture, out var typed) ? typed : 0, box);
             box.GotKeyboardFocus += (_, _) => box.SelectAll();
@@ -290,9 +294,9 @@ internal sealed partial class BoxesPage
         }
         firstSlider = rows[0].Slider;
 
-        var zero = SpeciesPage.Small("Todo a 0", false);
+        var zero = SpeciesPage.Small(Levels ? "Al mínimo" : "Todo a 0", false);
         var before = SpeciesPage.Small("Como estaba", false);
-        zero.Click += (_, _) => { Array.Clear(values); Changed(); };
+        zero.Click += (_, _) => { foreach (var stat in boxes.IvStats) values[stat] = LeastOf(mon, stat); if (generation < 3) values[4] = values[3]; Changed(); };
         before.Click += (_, _) => { mon.Evs.ToArray().CopyTo(values, 0); Changed(); };
         (zero.Margin, before.Margin, zero.Background, before.Background) = (new Thickness(0, 0, 6, 0), new Thickness(0), Glass(0x16), Glass(0x16));
         all.Children.Add(new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(4, 8, 4, 0), Children = { zero, before } });

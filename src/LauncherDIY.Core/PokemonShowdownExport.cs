@@ -9,7 +9,7 @@ public static class PokemonShowdownExport
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
     internal const int PartyRecordSize = 260;
 
-    public static string WriteCheckpoint(string directory, string checkpoint, IReadOnlyList<byte[]> records, bool boundless = false)
+    public static string WriteCheckpoint(string directory, string checkpoint, IReadOnlyList<byte[]> records, bool boundless = false, bool hisui = false)
     {
         if (records.Count is < 1 or > 6)
             throw new InvalidDataException("El equipo debe tener entre uno y seis Pokémon.");
@@ -18,8 +18,8 @@ public static class PokemonShowdownExport
         if (Directory.Exists(target))
             return target;
 
-        var team = records.Select(record => ReadPokemon(record, boundless)).ToArray();
-        var sets = team.Where(pokemon => !pokemon.IsEgg).Select(pokemon => boundless ? BoundlessText(pokemon) : ShowdownText(pokemon));
+        var team = records.Select(record => ReadPokemon(record, boundless, hisui)).ToArray();
+        var sets = team.Where(pokemon => !pokemon.IsEgg).Select(pokemon => boundless ? BoundlessText(pokemon) : hisui ? HisuiText(pokemon) : ShowdownText(pokemon));
         var details = new
         {
             hito = checkpoint,
@@ -85,12 +85,12 @@ public static class PokemonShowdownExport
 
     internal static PK6 ReadPokemon(byte[] record) => ReadPokemon(record, false);
 
-    private static PK6 ReadPokemon(byte[] record, bool boundless)
+    private static PK6 ReadPokemon(byte[] record, bool boundless, bool hisui = false)
     {
         if (record.Length != PartyRecordSize)
             throw new InvalidDataException("El registro de equipo PK6 está incompleto.");
         var pokemon = new PK6(record.ToArray());
-        if (!pokemon.ChecksumValid || pokemon.Species == 0 || pokemon.Species > (boundless ? BoundlessNumbers.LastSpecies : 721) ||
+        if (!pokemon.ChecksumValid || pokemon.Species == 0 || pokemon.Species > (boundless ? BoundlessNumbers.LastSpecies : hisui ? 905 : 721) ||
             pokemon.Stat_Level is 0 or > 100)
             throw new InvalidDataException("El registro del Pokémon aún no está listo.");
         return pokemon;
@@ -108,7 +108,20 @@ public static class PokemonShowdownExport
     }
 
     // PKHeX does not know the species, the abilities and the items that Boundless brings from later games.
-    private static string BoundlessText(PK6 pokemon)
+    private static string BoundlessText(PK6 pokemon) => Text(pokemon, BoundlessNumbers.AbilityName(BoundlessNumbers.AbilityOf(pokemon), "en"));
+
+    // There are no abilities there, and its effort levels give more than the 510 points that Showdown takes.
+    private static string HisuiText(PK6 pokemon)
+    {
+        int total = pokemon.EV_HP + pokemon.EV_ATK + pokemon.EV_DEF + pokemon.EV_SPA + pokemon.EV_SPD + pokemon.EV_SPE;
+        pokemon = pokemon.Clone();
+        int Fit(int points) => (total > 508 ? points * 508 / total : points) / 4 * 4;
+        (pokemon.EV_HP, pokemon.EV_ATK, pokemon.EV_DEF, pokemon.EV_SPA, pokemon.EV_SPD, pokemon.EV_SPE) =
+            (Fit(pokemon.EV_HP), Fit(pokemon.EV_ATK), Fit(pokemon.EV_DEF), Fit(pokemon.EV_SPA), Fit(pokemon.EV_SPD), Fit(pokemon.EV_SPE));
+        return Text(pokemon, null);
+    }
+
+    private static string Text(PK6 pokemon, string? ability)
     {
         var strings = GameInfo.GetStrings("en");
         var species = strings.Species[pokemon.Species];
@@ -116,7 +129,8 @@ public static class PokemonShowdownExport
         var text = new StringBuilder(pokemon.IsNicknamed ? $"{pokemon.Nickname} ({species})" : species);
         if (pokemon.Gender < 2) text.Append(pokemon.Gender == 0 ? " (M)" : " (F)");
         if (pokemon.HeldItem > 0) text.Append(" @ ").Append(BoundlessNumbers.ItemName(pokemon.HeldItem, "en"));
-        text.Append("\nAbility: ").Append(BoundlessNumbers.AbilityName(BoundlessNumbers.AbilityOf(pokemon), "en")).Append("\nLevel: ").Append(pokemon.Stat_Level);
+        if (ability is not null) text.Append("\nAbility: ").Append(ability);
+        text.Append("\nLevel: ").Append(pokemon.Stat_Level);
         if (pokemon.IsShiny) text.Append("\nShiny: Yes");
         text.Append("\nFriendship: ").Append(pokemon.CurrentFriendship);
         string[] stats = ["HP", "Atk", "Def", "SpA", "SpD", "Spe"];

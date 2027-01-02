@@ -124,7 +124,7 @@ internal sealed class SharedWindow : Window
             all.Children.Add(notice);
         }
         var list = new StackPanel();
-        if (games.Count == 0) list.Children.Add(Text("Aún no hay juegos de Game Boy, GBA, DS o 3DS en la biblioteca. Los que marques en el otro PC aparecerán solos.", 13, "MutedBrush"));
+        if (games.Count == 0) list.Children.Add(Text("Aún no hay juegos de Game Boy, GBA, DS o 3DS, ni Leyendas Pokémon: Arceus, en la biblioteca. Los que marques en el otro PC aparecerán solos.", 13, "MutedBrush"));
         foreach (var game in games)
         {
             var name = GameRow.Title(game);
@@ -195,7 +195,7 @@ internal sealed class SharedWindow : Window
 // Both computers have played on their own: the player says which run goes on.
 internal sealed class ChooseRunWindow : Window
 {
-    public ChooseRunWindow(string game, SharedRuns.Sent mine, IReadOnlyList<SharedRuns.Sent> others)
+    public ChooseRunWindow(string game, SharedRuns.Sent mine, IReadOnlyList<SharedRuns.Sent> others, bool story)
     {
         Title = "Hay dos partidas distintas";
         (Width, SizeToContent, ResizeMode, ShowInTaskbar, WindowStartupLocation) = (660, SizeToContent.Height, ResizeMode.NoResize, false, WindowStartupLocation.CenterOwner);
@@ -214,7 +214,7 @@ internal sealed class ChooseRunWindow : Window
             var body = new StackPanel();
             body.Children.Add(Text(own ? "Este PC" : run.Nombre, 16, "TextBrush", FontWeights.SemiBold));
             body.Children.Add(Text($"Guardada {MainWindow.When(run.Guardado)}" + (run.Guardado == newest ? " · la más reciente" : ""), 12.5, "MutedBrush"));
-            var facts = new[] { run.Equipado.Count == 0 ? "" : run.Medallas == 1 ? "1 medalla" : $"{run.Medallas} medallas", run.Segundos >= 60 ? AzaharRun.Duration(run.Segundos) : "" }.Where(part => part.Length > 0);
+            var facts = new[] { run.Equipado.Count == 0 ? "" : $"{run.Medallas} {ArceusStory.Marks(run.Medallas, story)}", run.Segundos >= 60 ? AzaharRun.Duration(run.Segundos) : "" }.Where(part => part.Length > 0);
             body.Children.Add(Text(string.Join(" · ", facts), 13.5, "TextBrush", FontWeights.SemiBold, new Thickness(0, 6, 0, 0)));
             var team = new WrapPanel { Margin = new Thickness(-4, 4, 0, 8), MinHeight = 48 };
             foreach (var member in run.Equipado)

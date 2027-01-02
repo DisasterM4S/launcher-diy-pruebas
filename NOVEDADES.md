@@ -4,6 +4,15 @@ Lo que ha traído cada versión, de la más nueva a la más antigua. Es la misma
 
 Algunas versiones solo salieron en pruebas: lo que traían viene también en la siguiente. Para descargar la última, ve a la [página principal](README.md).
 
+## 0.3.132
+
+- **Nuevo:** Leyendas Pokémon: Arceus ya tiene Nuzlocke asistido, muerte permanente, límite de nivel, Viales, equipo rotatorio, ruleta, cartas e intercambios prodigiosos. En lugar de medallas cuentan ocho hitos de la historia: los cinco señoriales y los combates del final.
+- **Nuevo:** También en Arceus: reglas del final, Aero Ball en las tiendas, texto rápido, aviso de guardado y exportar el equipo para Pokémon Showdown. Para las opciones nuevas hay que crear una versión nueva y abrirla desde Launcher DIY.
+- **Nuevo:** Arceus tiene ahora «Evoluciones y movimientos», «¿Dónde sale?», «Ficha de Pokémon», «Zonas por capturar», «¿Qué Ball lanzo?», «Equipo en directo» y los próximos rivales.
+- **Nuevo:** En «Tus cajas» puedes cambiar los niveles de esfuerzo de tus Pokémon de Arceus. Antes de guardar se hace una copia de la partida.
+- **Nuevo:** «Seguir en otro PC» también lleva tus randomizados de Arceus. El otro PC necesita tener el juego original.
+- **Arreglado:** Con el juego en una pantalla y Launcher DIY en otra, el menú de Select, la ruleta, las cartas y el aviso para salir podían aparecer fuera de la pantalla o demasiado grandes. Ahora salen siempre sobre el juego.
+
 ## 0.3.131
 
 - **Nuevo:** Leyendas Pokémon: Arceus también tiene la opción de los shiny: salen 1 de cada 1024 veces en lugar de 1 de cada 4096. Necesita la actualización 1.1.1 del juego, y hay que crear una versión nueva.

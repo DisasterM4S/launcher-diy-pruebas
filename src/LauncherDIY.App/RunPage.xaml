@@ -36,7 +36,7 @@
                                 Foreground="White" IsEnabled="False" ToolTip="Guarda cómo acabó esta run en el salón, para compararla con las demás." />
                         <Button x:Name="ShareButton" Content="_Compartir" Click="OpenShareMenu" Margin="8,0,0,0"
                                 Style="{StaticResource PrimaryButton}" Background="{DynamicResource RunAccentBrush}"
-                                ToolTip="Una imagen con tu equipo, tus medallas y tus caídos.">
+                                ToolTip="Una imagen con tu equipo, tu avance y tus caídos.">
                             <Button.ContextMenu>
                                 <ContextMenu Placement="Bottom" Style="{StaticResource DarkMenu}">
                                     <MenuItem x:Name="CopyItem" Header="_Copiar imagen" Click="CopyPicture" />
@@ -87,7 +87,7 @@
                                   ItemsPanel="{StaticResource TeamPanel}" />
                 </StackPanel>
                 <StackPanel x:Name="MilestoneSection" Margin="0,16,0,0">
-                    <TextBlock Text="Equipo de cada medalla" Style="{StaticResource RunHeading}" AutomationProperties.HeadingLevel="Level2" />
+                    <TextBlock x:Name="StagesTitle" Text="Equipo de cada medalla" Style="{StaticResource RunHeading}" AutomationProperties.HeadingLevel="Level2" />
                     <ItemsControl ItemsSource="{Binding Milestones}" ItemTemplate="{StaticResource MilestoneRow}" Focusable="False"
                                   ItemsPanel="{StaticResource MilestonePanel}" />
                 </StackPanel>
@@ -191,7 +191,7 @@
                     <StackPanel>
                         <TextBlock Text="Tu aventura empieza aquí" FontSize="22" FontWeight="SemiBold" Foreground="White" TextAlignment="Center" />
                         <TextBlock x:Name="EmptyWords" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" Foreground="{DynamicResource TextBrush}"
-                                   Text="Juega y guarda dentro del juego: aquí verás tu equipo, tus medallas y las horas jugadas." />
+                                   Text="Juega y guarda dentro del juego: aquí verás tu equipo, tu avance y las horas jugadas." />
                         <TextBlock x:Name="EmptyNote" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource MutedBrush}"
                                    Text="Tus capturas de cada zona se apuntan solas al guardar, menos en los juegos de Game Boy, Oro y Plata, que no las recuerdan." />
                         <Button x:Name="StartButton" Content="▶  _Empezar a jugar" Click="StartPlaying" HorizontalAlignment="Center"

@@ -182,7 +182,8 @@ internal sealed class SofaCatch : SofaPanel
     private readonly Image sprite = new() { Width = 104, Height = 104, Margin = new Thickness(-8, -8, 14, -8), Visibility = Visibility.Collapsed };
     private ushort species;
     private int level, health = 100, state, turn = 1, at;
-    private bool dark, water, owned;
+    private bool dark, water, owned, behind, alpha, high, outbreak, baited;
+    private int mood;
 
     public SofaCatch(CatchOdds odds, int startLevel, Brush accent) : base(0.8)
     {
@@ -203,10 +204,21 @@ internal sealed class SofaCatch : SofaPanel
         Add("Pokémon", () => species == 0 ? "Elegir…" : NameOf(species), _ => SpeciesRequested?.Invoke());
         Add("Vida", () => health < 1 ? "1 PS" : $"{health} %", by => health = Math.Clamp(health + by * 5, 0, 100));
         Add("Nivel", () => $"{level}", by => level = Math.Clamp(level + by, 1, 100));
-        Add("Estado", () => new[] { "Ninguno", "Dormido o congelado", "Paralizado, quemado…" }[state], by => state = (state + by + 3) % 3);
-        if (odds.Generation >= 3) Add("Turno", () => turn > 30 ? "Más de 30" : turn < 2 ? "El primero" : $"{turn}", by => turn = Math.Clamp(turn + by, 1, 31));
-        if (odds.Generation >= 4) Add("De noche o en cueva", () => Yes(dark), _ => dark = !dark);
-        if (odds.Generation >= 3)
+        if (odds.IsHisui)
+        {
+            var moods = new[] { "Tranquilo", "Receloso", "Te ha visto", "Comiendo", "Con un pastel", "Dormido", "Aturdido" };
+            Add("Problema de estado", () => Yes(state > 0), _ => state = 1 - state);
+            Add("Qué hace", () => moods[mood], by => mood = (mood + by + moods.Length) % moods.Length);
+            Add("Por la espalda", () => Yes(behind), _ => behind = !behind);
+            Add("Es alfa", () => Yes(alpha), _ => alpha = !alpha);
+            Add("Vuela muy alto", () => Yes(high), _ => high = !high);
+            Add("Aparición masiva", () => Yes(outbreak), _ => outbreak = !outbreak);
+            Add("Ha comido una Baya Frambu", () => Yes(baited), _ => baited = !baited);
+        }
+        else Add("Estado", () => new[] { "Ninguno", "Dormido o congelado", "Paralizado, quemado…" }[state], by => state = (state + by + 3) % 3);
+        if (odds.Generation is >= 3 and < 8) Add("Turno", () => turn > 30 ? "Más de 30" : turn < 2 ? "El primero" : $"{turn}", by => turn = Math.Clamp(turn + by, 1, 31));
+        if (odds.Generation is >= 4 and < 8) Add("De noche o en cueva", () => Yes(dark), _ => dark = !dark);
+        if (odds.Generation is >= 3 and < 8)
         {
             Add(odds.Generation == 3 ? "Buceando" : "En el agua o pescando", () => Yes(water), _ => water = !water);
             Add("Ya lo tengo", () => Yes(owned), _ => owned = !owned);
@@ -282,7 +294,7 @@ internal sealed class SofaCatch : SofaPanel
             results.Children.Add(Text("Elige el Pokémon que tienes delante y te digo qué Ball lanzar.", 15, "MutedBrush"));
             return;
         }
-        var chances = odds.Of(new(species, level, health / 100.0, (CatchState)state, turn, dark, water, owned));
+        var chances = odds.Of(new(species, level, health / 100.0, (CatchState)state, turn, dark, water, owned) { Mood = (CatchMood)mood, Behind = behind, Alpha = alpha, High = high, Outbreak = outbreak, Baited = baited });
         var (best, carried) = CatchWindow.Best(chances);
         results.Children.Add(CatchWindow.Advice(odds, best, carried));
         // Those at hand first: from the sofa, the rest would only be in the way.
@@ -314,7 +326,7 @@ internal sealed class SofaSummary : SofaPanel
             }
             all.Children.Add(line);
         }
-        if (summary.NewBadges > 0) Add($"🏅  {(summary.NewBadges == 1 ? "Medalla nueva" : $"{summary.NewBadges} medallas nuevas")}: ya son {summary.Badges} de {summary.BadgeSlots}");
+        if (summary.NewBadges > 0) Add($"🏅  {(GameLook.Of(row.FilePath)?.IsArceus == true ? summary.NewBadges == 1 ? "Hito nuevo" : $"{summary.NewBadges} hitos nuevos" : summary.NewBadges == 1 ? "Medalla nueva" : $"{summary.NewBadges} medallas nuevas")}: ya son {summary.Badges} de {summary.BadgeSlots}");
         if (summary.Joined.Count > 0)
         {
             Add("Se han unido al equipo");

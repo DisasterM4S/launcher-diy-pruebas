@@ -47,7 +47,7 @@ public partial class MainWindow
     {
         var platform = Current.Platform;
         var edit = !initialLoad.IsReadOnly;
-        var shares = row.Exists && SharedRuns.Supports(row.Entry.PlatformId);
+        var shares = row.Exists && SharedRuns.Supports(row.Entry);
         var both = shares && shared.Active && shared.IdOf(row.Entry.Id) is not null;
         var reads = row is { Exists: true, Game: not null } && PokemonRandomizer.Reads(platform, row.FilePath);
         var variant = row.Exists && File.Exists(PokemonRandomizationCode.SidecarPath(row.FilePath));
@@ -65,8 +65,8 @@ public partial class MainWindow
             [
                 If(!beside && On(EvolutionButton), "E_voluciones y movimientos", OpenEvolutions),
                 If(On(RunButton) && row.Game is not null, "_Tus cajas", (_, _) => OpenBoxes(row, platform)),
-                If(On(RunButton) && row.Game is { IsArceus: false }, "_Editar Pokémon de las cajas", (_, _) => OpenBoxes(row, platform, editing: true)),
-                If(On(RunButton) && row.Game is { IsArceus: false }, "¿Qué _Ball lanzo?", (_, _) => OpenCatch(row, platform, null)),
+                If(On(RunButton) && row.Game is not null, "_Editar Pokémon de las cajas", (_, _) => OpenBoxes(row, platform, editing: true)),
+                If(On(RunButton) && row.Game is not null, "¿Qué _Ball lanzo?", (_, _) => OpenCatch(row, platform, null)),
                 If(row is { Exists: true, Game: not null } && LiveTeam.Supports(row.FilePath), "E_quipo en directo", (_, _) => OpenLive(row, platform)),
                 If(reads, "¿_Dónde sale?", (_, _) => OpenWhere(row, platform)),
                 If(reads, "_Ficha de Pokémon", (_, _) => OpenSheet(row, platform)),

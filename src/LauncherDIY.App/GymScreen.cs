@@ -7,7 +7,7 @@ using LauncherDIY.Core;
 namespace LauncherDIY.App;
 
 // Between the session that follows the game and GymWindow: pauses Azahar (melonDS stops whole, MelonGame), shows the window over it and gives it back the keyboard and the controller.
-internal sealed class GymScreen(int processId, string executable) : IGymScreen
+internal sealed class GymScreen(int processId, string executable, bool hisui = false) : IGymScreen
 {
     private readonly Dispatcher screen = Application.Current.Dispatcher;
     private GymWindow? window;
@@ -43,7 +43,7 @@ internal sealed class GymScreen(int processId, string executable) : IGymScreen
     private async Task<T> Ask<T>(Func<GymWindow, Task<T>> what, CancellationToken cancellation) => await await screen.InvokeAsync(async () =>
     {
         if (game == IntPtr.Zero && Process.GetProcessById(processId) is { } emulator) game = emulator.MainWindowHandle;
-        window ??= new GymWindow();
+        window ??= new GymWindow(hisui);
         window.ShowOver(game);
         return await what(window).WaitAsync(cancellation);
     });
@@ -69,6 +69,14 @@ internal sealed class GymScreen(int processId, string executable) : IGymScreen
         await one.SentBack(gone);
         return true;
     }, cancellation);
+
+    public Task TellAsync(string title, string words, IReadOnlyList<int> species, CancellationToken cancellation) => Ask(async one =>
+    {
+        await one.Tell(title, words, species);
+        return true;
+    }, cancellation);
+
+    public void Notice(string title, string words) => screen.BeginInvoke(() => SaveReminderWindow.ShowNotice(title, words));
 
     public Task CoverAsync() => Ask(_ => Task.FromResult(true), CancellationToken.None);
 

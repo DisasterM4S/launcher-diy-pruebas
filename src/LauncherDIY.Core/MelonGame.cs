@@ -201,25 +201,76 @@ internal sealed class MelonMemory : IDisposable
     internal static extern bool WriteProcessMemory(IntPtr process, nint address, ref readonly byte data, nint length, out nint written);
 }
 
-// A game that is followed there, whichever it is.
-internal abstract class MelonPlay(int processId, string romPath, IGymScreen screen, MelonMemory memory) : GymGame(romPath, screen)
+// A game whose memory is read and written from outside, and that waits with its whole emulator stopped.
+internal abstract class FrozenGame(int processId, string romPath, IGymScreen screen) : GymGame(romPath, screen)
 {
     private readonly AzaharMoveReminder? moves = AzaharMoveReminder.Load(romPath);
     private GameFreeze? freeze;
+    public int ProcessId => processId;
 
-    private protected MelonMemory Memory => memory;
     protected AzaharEvolutions? Species { get; } = AzaharEvolutions.Load(romPath);
     public bool Permadeath { get; } = Has(romPath, "muertos");
     public override int[]? Caps { get; } = Has(romPath, "tope") ? AzaharLevelCaps.Load(romPath) : null;
 
-    // Changed on its own by a rule: the statistics and the diary keep it as the same one.
-    public event Action<uint, uint>? Renamed;
-
-    private static bool Has(string romPath, string word)
+    protected static bool Has(string romPath, string word)
     {
         var path = AzaharGymRun.SidecarPath(romPath);
         return File.Exists(path) && File.ReadLines(path).Any(line => line.Trim() == word);
     }
+
+    private protected AzaharGymSave? Rules(MelonSave? raw) => raw?.ForRules(Species, moves, Permadeath);
+
+    // What Showdown needs: badges, times in the Hall of Fame and the team. Also inside a building or in the middle of a conversation.
+    internal abstract (uint Trainer, byte Badges, int HallCount, List<PKHeX.Core.PK6>? Team)? Progress();
+    // The badges, one bit each, in the order in which they are won.
+    internal virtual byte InOrder(byte badges) => badges;
+
+    // For the statistics. Seconds that the game says it has been played, or null when there is none.
+    internal virtual int? Played() => null;
+    // The ones in the box of the dead.
+    internal virtual List<PKHeX.Core.PK6> Dead() => [];
+    // The name of where the player is, as the game shows it when one arrives.
+    internal virtual string? PlaceName() => null;
+    // Changed on its own by a rule: the statistics and the diary keep it as the same one.
+    public event Action<uint, uint>? Renamed;
+    protected void Rename(uint before, uint after) => Renamed?.Invoke(before, after);
+
+    // Somebody is walking and everything can be read.
+    protected abstract bool Ready();
+
+    // The whole emulator stops, with the window already in front: a program that is stopped does not give its place away.
+    public override async Task<bool> PauseAsync(CancellationToken cancellation)
+    {
+        await Screen.CoverAsync().ConfigureAwait(false);
+        // It may stop while the game is in the middle of something: then it goes on for an instant.
+        for (int tries = 0; tries < 10; tries++)
+        {
+            if ((freeze = await GameFreeze.TryAsync(processId).ConfigureAwait(false)) is null) return false;
+            if (Ready()) return true;
+            Thaw();
+            await Task.Delay(40, cancellation).ConfigureAwait(false);
+        }
+        return false;
+    }
+
+    private void Thaw()
+    {
+        freeze?.Dispose();
+        freeze = null;
+    }
+
+    public override async Task<bool> ResumeAsync(bool paused)
+    {
+        try { await Screen.CloseAsync(Thaw).ConfigureAwait(false); }
+        finally { Thaw(); }
+        return true;
+    }
+}
+
+// A game that is followed there, whichever it is.
+internal abstract class MelonPlay(int processId, string romPath, IGymScreen screen, MelonMemory memory) : FrozenGame(processId, romPath, screen)
+{
+    private protected MelonMemory Memory => memory;
 
     private protected sealed record Place(int Zone, float X, float Z, uint Trainer, byte Medals, int Played, uint Save) : GymPlace(Zone, X, Z, Trainer, Medals, Played);
 
@@ -233,12 +284,7 @@ internal abstract class MelonPlay(int processId, string romPath, IGymScreen scre
     private protected abstract List<PKHeX.Core.PK6>? Team(byte[] party);
     private protected abstract uint CapAddress(uint save);
     private protected virtual void Written(uint save) { }
-    // What Showdown needs: badges, times in the Hall of Fame and the team. Also inside a building or in the middle of a conversation.
-    internal abstract (uint Trainer, byte Badges, int HallCount, List<PKHeX.Core.PK6>? Team)? Progress();
-    // The badges, one bit each, in the order in which they are won.
-    internal virtual byte InOrder(byte badges) => badges;
-
-    private AzaharGymSave? Rules(MelonSave? raw) => raw?.ForRules(Species, moves, Permadeath);
+    protected override bool Ready() => Where() is { } now && Rules(Raw(now.Save)) is not null;
 
     public override Task<GymPlace?> WhereAsync(CancellationToken cancellation) => Task.FromResult<GymPlace?>(Where());
 
@@ -266,7 +312,7 @@ internal abstract class MelonPlay(int processId, string romPath, IGymScreen scre
             if (Raw(save) is not { } written) return false;
             if (written.Same(wanted))
             {
-                foreach (var (was, now) in wanted.Renamed) Renamed?.Invoke(was, now);
+                foreach (var (was, now) in wanted.Renamed) Rename(was, now);
                 return true;
             }
             raw = written;
@@ -285,34 +331,6 @@ internal abstract class MelonPlay(int processId, string romPath, IGymScreen scre
     }
 
     public override string StillPaused => "melonDS sigue parado. Ciérralo y vuelve a abrir el juego.";
-
-    // The whole emulator stops, with the window already in front: a program that is stopped does not give its place away.
-    public override async Task<bool> PauseAsync(CancellationToken cancellation)
-    {
-        await Screen.CoverAsync().ConfigureAwait(false);
-        // It may stop while the game is in the middle of something: then it goes on for an instant.
-        for (int tries = 0; tries < 10; tries++)
-        {
-            if ((freeze = await GameFreeze.TryAsync(processId).ConfigureAwait(false)) is null) return false;
-            if (Where() is { } now && Rules(Raw(now.Save)) is not null) return true;
-            Thaw();
-            await Task.Delay(40, cancellation).ConfigureAwait(false);
-        }
-        return false;
-    }
-
-    private void Thaw()
-    {
-        freeze?.Dispose();
-        freeze = null;
-    }
-
-    public override async Task<bool> ResumeAsync(bool paused)
-    {
-        try { await Screen.CloseAsync(Thaw).ConfigureAwait(false); }
-        finally { Thaw(); }
-        return true;
-    }
 }
 
 internal sealed class MelonGame(int processId, string romPath, IGymScreen screen, MelonMemory memory) : MelonPlay(processId, romPath, screen, memory)
@@ -368,7 +386,7 @@ internal sealed class MelonGame(int processId, string romPath, IGymScreen screen
     }
 
     // Seconds that the game says it has been played, or null when there is none.
-    internal int? Played()
+    internal override int? Played()
     {
         uint save = Memory.Pointer(SaveData);
         return save != 0 && Memory.Pointer(FieldSystem) != 0 && Memory.Read(save + Body + MelonGymSave.TrainerOffset, MelonGymSave.TrainerLength) is { } trainer && MelonGymSave.Id(trainer) > 0
@@ -376,7 +394,7 @@ internal sealed class MelonGame(int processId, string romPath, IGymScreen screen
     }
 
     // The ones in the last box, when it is that of the dead.
-    internal List<PKHeX.Core.PK6> Dead()
+    internal override List<PKHeX.Core.PK6> Dead()
     {
         uint save = Memory.Pointer(SaveData);
         return save != 0 && MelonGymSave.From((offset, length) => Memory.Read(save + Body + (uint)offset, length))?.Everybody() is { } all
@@ -384,7 +402,7 @@ internal sealed class MelonGame(int processId, string romPath, IGymScreen screen
     }
 
     // The name of where the player is, as the game shows it when one arrives.
-    internal string? PlaceName()
+    internal override string? PlaceName()
     {
         uint field = Memory.Pointer(FieldSystem), location = field == 0 ? 0 : Memory.Pointer(field + 0x1C);
         if (location == 0 || Memory.Read(location, 4) is not { } map || ReadUInt32LittleEndian(map) >= MapCount) return null;
@@ -439,7 +457,7 @@ internal sealed class MelonGame(int processId, string romPath, IGymScreen screen
 }
 
 // The team that began the battle against each leader and the last one of each League that the player wins, for Showdown.
-internal sealed class MelonShowdown(string romPath, MelonPlay game, IProgress<string> status)
+internal sealed class MelonShowdown(string romPath, FrozenGame game, IProgress<string> status)
 {
     private readonly Queue<(string Checkpoint, byte[][] Team)> pending = new();
     private (uint Trainer, byte Badges, int HallCount)? previous;
@@ -463,7 +481,7 @@ internal sealed class MelonShowdown(string romPath, MelonPlay game, IProgress<st
         {
             try
             {
-                var exported = PokemonShowdownExport.WriteCheckpoint(AzaharShowdownSession.ExportDirectory(romPath), item.Checkpoint, item.Team, game is MelonUnovaGame);
+                var exported = PokemonShowdownExport.WriteCheckpoint(AzaharShowdownSession.ExportDirectory(romPath), item.Checkpoint, item.Team, game is MelonUnovaGame, game is EdenGame);
                 pending.Dequeue();
                 status.Report($"Equipo guardado para Showdown · {exported}");
                 told = false;
@@ -493,16 +511,16 @@ internal sealed class MelonStats
 {
     private static readonly TimeSpan Every = TimeSpan.FromSeconds(3.5);
     private readonly AzaharStats stats;
-    private readonly MelonGame game;
+    private readonly FrozenGame game;
     private readonly IProgress<string> status;
     private readonly Stopwatch second = new(), look = new();
     private int? played;
     private bool begun;
 
-    private MelonStats(AzaharStats stats, MelonGame game, IProgress<string> status) => (this.stats, this.game, this.status) = (stats, game, status);
+    private MelonStats(AzaharStats stats, FrozenGame game, IProgress<string> status) => (this.stats, this.game, this.status) = (stats, game, status);
 
     // Damaged statistics are left as they are.
-    public static MelonStats? Open(string romPath, MelonGame game, IProgress<string> status)
+    public static MelonStats? Open(string romPath, FrozenGame game, IProgress<string> status)
     {
         try
         {

@@ -26,7 +26,17 @@ internal abstract class MelonSave
 
     // --- What each game does its own way ---
 
+    protected virtual int Stored => StoredSize;
     protected abstract int BoxCount { get; }
+    // How many the player can open.
+    protected virtual int Open => BoxCount;
+    protected virtual bool Empty(ReadOnlySpan<byte> record) => Vacant(record);
+    // As the game leaves the place of somebody who is gone.
+    protected virtual void Leave(Span<byte> record)
+    {
+        if (record.Length == Stored) Nobody.WriteEncryptedDataStored(record);
+        else Nobody.WriteEncryptedDataParty(record);
+    }
     protected abstract int PartySize { get; }
     protected abstract uint Money { get; set; }
     protected abstract PKM Nobody { get; }
@@ -67,8 +77,8 @@ internal abstract class MelonSave
         for (int place = 0; place < BoxCount * AzaharDeadItems.Slots; place++)
         {
             var target = boxes.AsSpan(place * AzaharDeadItems.RecordSize, AzaharDeadItems.RecordSize);
-            var record = Boxes.AsSpan(place * StoredSize, StoredSize);
-            if (Vacant(record)) AzaharGymSave.Blank.AsSpan(0, AzaharDeadItems.RecordSize).CopyTo(target);
+            var record = Boxes.AsSpan(place * Stored, Stored);
+            if (Empty(record)) AzaharGymSave.Blank.AsSpan(0, AzaharDeadItems.RecordSize).CopyTo(target);
             else if (OpenRecord(record) is { } pokemon) Translate(pokemon).WriteEncryptedDataStored(target);
             // A bad egg: it takes its place and nobody touches it.
             else target.Fill(0xFF);
@@ -76,7 +86,7 @@ internal abstract class MelonSave
         var layout = new byte[AzaharGymSave.LayoutLength];
         for (int box = 0; box < BoxCount; box++)
             Encoding.Unicode.GetBytes(Name(box)).CopyTo(layout, box * AzaharGymSave.BoxNameSize);
-        layout[AzaharGymSave.UnlockedOffset] = (byte)BoxCount;
+        layout[AzaharGymSave.UnlockedOffset] = (byte)Open;
         return Rules([.. team.Select(Record)], boxes, layout, species, moves, permadeath);
     }
 
@@ -102,7 +112,7 @@ internal abstract class MelonSave
             all.Add((member, ""));
         }
         for (int place = 0; place < BoxCount * AzaharDeadItems.Slots; place++)
-            if (OpenRecord(Boxes.AsSpan(place * StoredSize, StoredSize)) is { } stored) all.Add((stored, name(place / AzaharDeadItems.Slots)));
+            if (OpenRecord(Boxes.AsSpan(place * Stored, Stored)) is { } stored) all.Add((stored, name(place / AzaharDeadItems.Slots)));
         return all;
     }
 
@@ -160,7 +170,7 @@ internal abstract class MelonSave
         var sources = new List<Source>();
         for (int slot = 0; slot < before.Party.Count; slot++) sources.Add(new(slot, -1, before.Member(slot), OpenRecord(Party.AsSpan(8 + slot * PartySize, PartySize))!));
         for (int place = 0; place < BoxCount * AzaharDeadItems.Slots; place++)
-            if (OpenRecord(Boxes.AsSpan(place * StoredSize, StoredSize)) is { } stored) sources.Add(new(-1, place, new PK6(Stored(before, place).ToArray()), stored));
+            if (OpenRecord(Boxes.AsSpan(place * Stored, Stored)) is { } stored) sources.Add(new(-1, place, new PK6(Boxed(before, place).ToArray()), stored));
         // The same one that was there, if it is still there; otherwise, wherever it was.
         Source? Of(PK6 pokemon, int slot, int place) => sources.Where(one => one.Was.EncryptionConstant == pokemon.EncryptionConstant && one.Was.Species == pokemon.Species && one.Was.EXP == pokemon.EXP)
             .OrderByDescending(one => one.Slot == slot && one.Place == place).FirstOrDefault()
@@ -169,10 +179,10 @@ internal abstract class MelonSave
 
         for (int place = 0; place < BoxCount * AzaharDeadItems.Slots; place++)
         {
-            var record = Stored(after, place);
-            if (record.SequenceEqual(Stored(before, place))) continue;
-            var target = result.Boxes.AsSpan(place * StoredSize, StoredSize);
-            if (Gone(record)) Nobody.WriteEncryptedDataStored(target);
+            var record = Boxed(after, place);
+            if (record.SequenceEqual(Boxed(before, place))) continue;
+            var target = result.Boxes.AsSpan(place * Stored, Stored);
+            if (Gone(record)) result.Leave(target);
             else
             {
                 var wanted = new PK6(record.ToArray());
@@ -192,7 +202,7 @@ internal abstract class MelonSave
             var target = result.Party.AsSpan(8 + slot * PartySize, PartySize);
             if (slot >= after.Party.Count)
             {
-                Nobody.WriteEncryptedDataParty(target);
+                result.Leave(target);
                 continue;
             }
             if (slot < before.Party.Count && after.Party[slot].AsSpan().SequenceEqual(before.Party[slot])) continue;
@@ -213,7 +223,7 @@ internal abstract class MelonSave
         return result;
     }
 
-    private static Span<byte> Stored(AzaharGymSave save, int place) => save.Boxes.AsSpan(place * AzaharDeadItems.RecordSize, AzaharDeadItems.RecordSize);
+    private static Span<byte> Boxed(AzaharGymSave save, int place) => save.Boxes.AsSpan(place * AzaharDeadItems.RecordSize, AzaharDeadItems.RecordSize);
 
     private static bool Gone(ReadOnlySpan<byte> record) => record.SequenceEqual(AzaharGymSave.Blank.AsSpan(0, AzaharDeadItems.RecordSize));
 

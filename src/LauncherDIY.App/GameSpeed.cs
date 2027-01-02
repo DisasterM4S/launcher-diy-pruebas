@@ -126,19 +126,23 @@ internal static class GameSpeed
             away.Tick += (_, _) => { away.Stop(); Hide(); };
         }
 
-        public void Tell(IntPtr game, string text)
+        public void Tell(IntPtr game, string text) => OverGame.InPixels(() =>
         {
             words.Text = text;
             Show();
             UpdateLayout();
             if (GetWindowRect(game, out var place))
             {
-                var scale = VisualTreeHelper.GetDpi(this);
-                SetWindowPos(new WindowInteropHelper(this).Handle, -1, (place.Left + place.Right - (int)(ActualWidth * scale.DpiScaleX)) / 2, place.Top + (place.Bottom - place.Top) / 8, 0, 0, 0x11);
+                var window = new WindowInteropHelper(this).Handle;
+                // First to its screen, which may have another scale.
+                SetWindowPos(window, -1, (place.Left + place.Right) / 2, (place.Top + place.Bottom) / 2, 0, 0, 0x11);
+                UpdateLayout();
+                GetWindowRect(window, out var own);
+                SetWindowPos(window, -1, (place.Left + place.Right - (own.Right - own.Left)) / 2, place.Top + (place.Bottom - place.Top) / 8, 0, 0, 0x11);
             }
             away.Stop();
             away.Start();
-        }
+        });
     }
 
     [StructLayout(LayoutKind.Sequential)]

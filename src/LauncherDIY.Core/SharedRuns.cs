@@ -201,7 +201,9 @@ public sealed partial class SharedRuns
 
     // ---- The games ----
 
-    public static bool Supports(string platformId) => platformId is "gb" or "gbc" or "gba" or "ds" or "dsi" or "3ds";
+    // Of Nintendo Switch, only the game whose save is known.
+    public static bool Supports(GameEntry game) => OfThese(game.PlatformId) && (game.PlatformId != "switch" || PokemonGames.IsArceus(game.FilePath));
+    private static bool OfThese(string platformId) => platformId is "gb" or "gbc" or "gba" or "ds" or "dsi" or "3ds" or "switch";
 
     public string? IdOf(Guid game) => Now.Juegos.FirstOrDefault(link => link.Value.Juego == game).Key;
 
@@ -210,7 +212,7 @@ public sealed partial class SharedRuns
     // Puts the game in the shared folder. Without taking more room in the disk when it can.
     public string Share(GameEntry game, IReadOnlyList<Carrier> carriers, IProgress<double>? progress = null, CancellationToken cancellation = default)
     {
-        if (!Supports(game.PlatformId)) throw new IOException("Con esta consola aún no se puede: su emulador guarda las partidas a su manera.");
+        if (!Supports(game)) throw new IOException("Con esta consola aún no se puede: su emulador guarda las partidas a su manera.");
         if (!Reachable) throw new IOException("No encuentro la carpeta compartida.");
         var id = Identify(game.FilePath, cancellation);
         var folder = Folder(id);
@@ -250,7 +252,7 @@ public sealed partial class SharedRuns
     }
 
     private SharedGame? ReadGame(string id) =>
-        Read<SharedGame>(Path.Combine(Folder(id), GameFile)) is { Formato: > 0 and <= CurrentFormat, Archivo.Length: > 0, Entrada: not null } game && Supports(game.Consola) ? game : null;
+        Read<SharedGame>(Path.Combine(Folder(id), GameFile)) is { Formato: > 0 and <= CurrentFormat, Archivo.Length: > 0, Entrada: not null } game && OfThese(game.Consola) ? game : null;
 
     // The games that another computer shares and that are not here yet. False when the game itself is still on its way.
     public sealed record Waiting(string Id, SharedGame Game);

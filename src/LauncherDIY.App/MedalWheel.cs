@@ -22,7 +22,7 @@ internal sealed class MedalWheel : Grid
 
     public IReadOnlyList<AzaharGymRun.Slice> Slices { get; }
 
-    public MedalWheel(int number, IReadOnlyList<AzaharGymRun.Slice> slices)
+    public MedalWheel(int number, IReadOnlyList<AzaharGymRun.Slice> slices, string called = "MEDALLA")
     {
         Slices = slices;
         (Width, Height, VerticalAlignment) = (Size, Size + 26, VerticalAlignment.Center);
@@ -63,7 +63,7 @@ internal sealed class MedalWheel : Grid
             VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
             Children =
             {
-                new TextBlock { Text = "MEDALLA", FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0xBE, 0xC1, 0xD5)), HorizontalAlignment = HorizontalAlignment.Center },
+                new TextBlock { Text = called, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0xBE, 0xC1, 0xD5)), HorizontalAlignment = HorizontalAlignment.Center },
                 new TextBlock { Text = $"{number}", FontSize = 34, LineHeight = 36, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(GymLook.Star), HorizontalAlignment = HorizontalAlignment.Center },
             },
         });

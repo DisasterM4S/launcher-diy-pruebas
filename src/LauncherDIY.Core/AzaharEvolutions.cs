@@ -23,6 +23,9 @@ public sealed class AzaharEvolutions
     // Only when it is read from any game (SpeciesAtlas): the numbers of the items and the places are those of each generation.
     private int generation;
     private bool sinnoh;
+    private bool Hisui => generation == 8;
+    // Leyendas Pokémon: Arceus: without abilities, and the player chooses when they evolve.
+    public bool IsLegends => Hisui;
     // The numbers of its species are changed when it is read; those of the abilities and the items stay as in the game.
     private bool boundless;
 
@@ -225,9 +228,26 @@ public sealed class AzaharEvolutions
             "LEVEL_FEMALE_ONLY" or "LEVEL_FEMALE_ESPURR" => $"{level}, solo hembras",
             "LEVEL_WITH_DARK" => $"{level}, con un Pokémon de tipo Siniestro en el equipo",
             "LEVEL_UPSIDE_DOWN" => $"{level}, con la consola boca abajo",
-            "LEVEL_RAIN" => $"{level}, con lluvia o niebla",
+            "LEVEL_RAIN" => $"{level}, con lluvia{(Hisui ? "" : " o niebla")}",
             "LEVEL_DAY" => $"{level} (de día)",
             "LEVEL_NIGHT" => $"{level} (de noche)",
+            // Only in Leyendas Pokémon: Arceus, where nobody evolves by itself: the player chooses when.
+            "HAPPINESS" when Hisui => "Mucha amistad",
+            "HAPPINESS_DAY" when Hisui => "Mucha amistad (de día)",
+            "HAPPINESS_NIGHT" when Hisui => "Mucha amistad (de noche)",
+            "LEVEL_WITH_MOVE" when Hisui => $"Sabiendo {MoveName(edge.Extra)}",
+            "LEVEL_WITH_OTHER" when Hisui => $"Con {SpeciesName(edge.Extra)} en el equipo",
+            "LEVEL_ELECTRIFIED_AREA" when Hisui => "En la Ladera Corona",
+            "LEVEL_MOSS_ROCK" when Hisui => "Cerca de una roca musgo",
+            "LEVEL_ICY_ROCK" when Hisui => "Cerca de una roca helada",
+            "HAPPINESS_MOVE_TYPE" => $"Mucha amistad y un movimiento de tipo {(edge.Extra < strings.Types.Count ? strings.Types[edge.Extra] : "Hada")}",
+            "STONE_DAY" => $"Usar {ItemName(edge.Extra)} (de día)",
+            "STONE_NIGHT" => $"Usar {ItemName(edge.Extra)} (de noche)",
+            "STONE_FULL_MOON" => $"Usar {ItemName(edge.Extra)} con luna llena",
+            "AGILE_STYLE" => $"Usar {edge.Extra} veces Barrera Psíquica (estilo rápido)",
+            "STRONG_STYLE" => $"Usar {edge.Extra} veces Mil Púas Tóxicas (estilo fuerte)",
+            "RECOIL_MALE_ONLY" => "Perder 294 PS por el retroceso de sus movimientos sin debilitarse, solo machos",
+            "RECOIL_FEMALE_ONLY" => "Perder 294 PS por el retroceso de sus movimientos sin debilitarse, solo hembras",
             "STONE" => $"Usar {ItemName(edge.Extra)}",
             "STONE_MALE_ONLY" => $"Usar {ItemName(edge.Extra)}, solo machos",
             "STONE_FEMALE_ONLY" => $"Usar {ItemName(edge.Extra)}, solo hembras",
@@ -253,7 +273,7 @@ public sealed class AzaharEvolutions
     private string ItemName(int item)
     {
         if (boundless) return BoundlessNumbers.ItemName(item);
-        items ??= generation > 0 ? strings.GetItemStrings((EntityContext)generation) : strings.Item;
+        items ??= generation > 0 ? strings.GetItemStrings(Hisui ? EntityContext.Gen8a : (EntityContext)generation) : strings.Item;
         return item > 0 && item < items.Count && items[item].Length > 0 ? items[item] : $"objeto {item}";
     }
 

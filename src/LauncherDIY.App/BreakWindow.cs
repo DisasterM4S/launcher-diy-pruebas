@@ -20,7 +20,7 @@ internal sealed class BreakWindow : Window
     // The drawing is a line in a square of 16.
     public sealed record Option(string Title, string Detail, string Icon, Action Open);
 
-    public const string Curve = "M1,13 L6,8 L9,11 L15,3 M10,3 H15 V8", Ball = "M8,1 A7,7 0 1 1 7.99,1 Z M1,8 H5.4 M10.6,8 H15 M8,5.4 A2.6,2.6 0 1 1 7.99,5.4 Z",
+    public const string Swap = "M1,5 H13 M10,2 L13,5 L10,8 M15,11 H3 M6,8 L3,11 L6,14", Curve = "M1,13 L6,8 L9,11 L15,3 M10,3 H15 V8", Ball = "M8,1 A7,7 0 1 1 7.99,1 Z M1,8 H5.4 M10.6,8 H15 M8,5.4 A2.6,2.6 0 1 1 7.99,5.4 Z",
         Pin = "M8,15 C8,15 2.5,9.8 2.5,6.4 A5.5,5.5 0 1 1 13.5,6.4 C13.5,9.8 8,15 8,15 Z M8,4.4 A2,2 0 1 1 7.99,4.4 Z", Sheet = "M3,1.5 H13 V14.5 H3 Z M5.6,5 H10.4 M5.6,8 H10.4 M5.6,11 H8.4",
         Medal = "M4,1 H12 L10.4,5.6 H5.6 Z M8,5.8 A4.6,4.6 0 1 1 7.99,5.8 Z", Box = "M1.5,5 L8,1.5 L14.5,5 V11.5 L8,15 L1.5,11.5 Z M1.5,5 L8,8.5 L14.5,5 M8,8.5 V15", Tiles = "M1.5,1.5 H6.5 V6.5 H1.5 Z M9.5,1.5 H14.5 V6.5 H9.5 Z M1.5,9.5 H6.5 V14.5 H1.5 Z M9.5,9.5 H14.5 V14.5 H9.5 Z";
 
