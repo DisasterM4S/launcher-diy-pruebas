@@ -22,6 +22,9 @@ public sealed record GameLook(
     public int[] Icons { get; init; } = [];
     public string Disc { get; init; } = "gris";
 
+    // Leyendas Pokémon: Arceus has no Gym Badges, no EVs and no routes, and its Poké Balls are thrown in another way.
+    public bool IsArceus => Region == "Hisui";
+
     // What floats around its legend.
     public Scene Scene => Legend[..Legend.LastIndexOf('-')] switch
     {
@@ -97,11 +100,15 @@ public sealed record GameLook(
     private static readonly GameLook UltraSun = Ctr("Pokémon Ultrasol", "necrozma-melena-crepuscular-60", "#FFC870", Alola, "Alola", "Necrozma, Solgaleo, los Tapus y los Ultraentes", Trials) with { Icons = AlolaIcons, Disc = "dorado" };
     private static readonly GameLook UltraMoon = Ctr("Pokémon Ultraluna", "necrozma-alas-del-alba-120", "#8FD2FF", Alola, "Alola", "Necrozma, Lunala, los Tapus y los Ultraentes", Trials) with { Icons = AlolaIcons, Disc = "celeste" };
 
+    // Its first ones come from three regions, and there are no Gyms: the ones who lead are those of the clans.
+    private static readonly GameLook Arceus = new("Leyendas Pokémon: Arceus", "Hisui", "Nintendo Switch", "arceus-1", "#E9D58A", ["Rowlet", "Cyndaquil", "Oshawott"],
+        "Arceus, Dialga, Palkia y Giratina", "los líderes de los clanes") { Icons = [722, 155, 493], Disc = "dorado" };
+
     // Shared codes store the game by its position here: add new ones at the end.
     private static readonly GameLook[] All =
     [
         Red, Blue, Yellow, Gold, Silver, Crystal, Ruby, Sapphire, Emerald, FireRed, LeafGreen, Diamond, Pearl, Platinum,
-        HeartGold, SoulSilver, Black, White, Black2, White2, X, Y, OmegaRuby, AlphaSapphire, Sun, Moon, UltraSun, UltraMoon,
+        HeartGold, SoulSilver, Black, White, Black2, White2, X, Y, OmegaRuby, AlphaSapphire, Sun, Moon, UltraSun, UltraMoon, Arceus,
     ];
 
     // 0: not recognised.
@@ -169,7 +176,7 @@ public sealed record GameLook(
         "Diamond" => Diamond, "Pearl" => Pearl, "Platinum" => Platinum, "HeartGold" => HeartGold, "SoulSilver" => SoulSilver,
         "Black" => Black, "White" => White, "Black2" => Black2, "White2" => White2,
         "X" => X, "Y" => Y, "OmegaRuby" => OmegaRuby, "AlphaSapphire" => AlphaSapphire,
-        "Sun" => Sun, "Moon" => Moon, "UltraSun" => UltraSun, "UltraMoon" => UltraMoon,
+        "Sun" => Sun, "Moon" => Moon, "UltraSun" => UltraSun, "UltraMoon" => UltraMoon, "Arceus" => Arceus,
         _ => null,
     };
 }

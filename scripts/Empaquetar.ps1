@@ -55,7 +55,8 @@ $latin = [Text.Encoding]::GetEncoding(28591)
 $secrets = @($env:USERNAME, $env:COMPUTERNAME) + $Privado | Where-Object { $_ } | ForEach-Object { $_; $latin.GetString([Text.Encoding]::Unicode.GetBytes($_)) }
 function Test-Clean([string]$Name, [byte[]]$Bytes) {
     if ($games -contains [IO.Path]::GetExtension($Name).ToLowerInvariant()) { throw "No se puede repartir un juego ni una partida: $Name" }
-    $text = $latin.GetString($Bytes)
+    # Thealexbarney es el autor de LibHac, no alguien de este PC.
+    $text = $latin.GetString($Bytes).Replace('Thealexbarney', '')
     foreach ($secret in $secrets) {
         if ($text.IndexOf($secret, [StringComparison]::Ordinal) -ge 0) { throw "Hay datos de este PC dentro de $Name." }
     }

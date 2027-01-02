@@ -61,6 +61,7 @@ public partial class PokemonRandomizerPage : UserControl
     private readonly HashSet<PokemonOption> available;
     private readonly string lastPath;
     private readonly PokemonOption[] last;
+    private readonly bool arceus;
     private bool updating;
 
     // What was chosen, and the file for the variant.
@@ -79,6 +80,7 @@ public partial class PokemonRandomizerPage : UserControl
         InitializeComponent();
         Theme.KeepNight(Resources);
         var look = GameLook.Of(romPath);
+        arceus = look?.IsArceus == true;
         PrepareCode(romPath, look);
         if (look is not null)
             ApplyLook(look);
@@ -166,8 +168,10 @@ public partial class PokemonRandomizerPage : UserControl
 
     private void Register((PokemonOption Option, string Label, string Description)[] list)
     {
-        foreach (var (option, label, description) in list)
+        foreach (var one in list)
         {
+            var option = one.Option;
+            var (label, description) = arceus && InArceus.TryGetValue(option, out var own) ? own : (one.Label, one.Description);
             if (!available.Contains(option))
             {
                 if (OnlyIn.ContainsKey(option) || builtIn.ContainsKey(option)) elsewhere[option] = (label, Fold($"{label} {description}"));

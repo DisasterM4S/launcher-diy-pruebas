@@ -102,7 +102,7 @@ internal sealed class HomePage : UserControl
         {
             panels.Children.Add(activity);
             panels.Children.Add(Challenges(playing, view, data.Last));
-            panels.Children.Add(Places(playing, view, run, data.Last));
+            if (playing.Game?.IsArceus != true) panels.Children.Add(Places(playing, view, run, data.Last));
         }
         overview = null;
         if (panels.Children.Count > 0)

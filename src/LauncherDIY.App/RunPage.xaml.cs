@@ -19,6 +19,7 @@ public partial class RunPage : UserControl
     private readonly HashSet<int> revealed = [];
     private Task<AzaharRivals?>? rivals;
     private readonly string romPath;
+    private readonly bool badges;
     private readonly string name;
     private readonly string? emulator;
     private readonly string saveStore;
@@ -44,12 +45,19 @@ public partial class RunPage : UserControl
         this.engine = engine;
         this.platform = platform;
         this.romPath = romPath;
+        badges = PokemonGames.Recognize(romPath) != "Arceus";
+        if (!badges) CopyHint.Text = "Launcher DIY guarda una cada vez que guardas dentro del juego. Conserva las 30 últimas.";
         this.name = name;
         this.emulator = emulator;
         this.saveStore = saveStore;
         this.copyStore = copyStore;
         this.hall = hall;
         look = GameLook.Of(romPath);
+        if (look?.IsArceus == true)
+        {
+            CatchButton.Visibility = EmptyNote.Visibility = Visibility.Collapsed;
+            EmptyWords.Text = "Juega y guarda dentro del juego: aquí verás tu equipo y las horas jugadas.";
+        }
         changedTypes = RunChallenges.ChangesTypes(romPath);
         AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler(OpenNotes));
         RunView.Paint(Resources, look);
@@ -198,7 +206,7 @@ public partial class RunPage : UserControl
             else if (AzaharRun.HasRivals(romPath)) await ShowRivals(run);
             StatusText.Text = run.Unreadable.Count > 0
                 ? $"No se pudo leer {string.Join(" ni ", run.Unreadable)}. Pulsa Actualizar para intentarlo de nuevo."
-                : run.IsEmpty ? ""
+                : run.IsEmpty ? run.SavedAt is null ? "" : "Tu último guardado aún no tiene equipo. Lo verás aquí cuando elijas a tu primer Pokémon."
                 : run.SavedAt is null ? "No se ha encontrado un guardado de este juego: faltan el equipo y las cajas de ahora."
                 : "El equipo y las cajas son los de tu último guardado dentro del juego.";
         }
@@ -384,7 +392,7 @@ public partial class RunPage : UserControl
             var now = copies.CurrentFingerprint();
             var all = copies.List();
             var current = all.FirstOrDefault(copy => copy.Huella == now);
-            return all.Select(copy => new CopyView(copy, copy == current)).ToList();
+            return all.Select(copy => new CopyView(copy, copy == current, badges)).ToList();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -443,7 +451,7 @@ public partial class RunPage : UserControl
         }
         var undone = AzaharSaveCopies.Undone(copyRows.Count == 0 || view is null ? [] : view.Dead, row.Copy.Caidos);
         if (!Dialog.Yes(window, "Copias de la partida", $"¿Volver a la partida del {row.Title}?",
-            "También vuelven a ese momento los encuentros, las estadísticas y los equipos de cada medalla. " +
+            (badges ? "También vuelven a ese momento los encuentros, las estadísticas y los equipos de cada medalla. " : "") +
             "Tu partida de ahora se guarda como otra copia, por si te arrepientes." +
             (undone.Count > 0 ? $"\n\nDeshace la muerte de {string.Join(", ", undone)}. Quedará anotado en «Mi partida»." : ""), "_Volver a ella", careful: true)) return false;
         try

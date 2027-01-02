@@ -21,10 +21,10 @@ public static class SafetyCopy
     private const string ParkedFolder = "Por recolocar", InfoEntry = "copia.json", Library = "biblioteca.json", HallFile = "Salón de runs.json", TimeFile = "Tiempo de juego.json",
         SummaryNote = "Resumen de la partida.txt";
     // Folders named after the key of a game.
-    private static readonly string[] Keyed = [SaveFolder, "Copias de la partida", "Copias antes de una derrota", AzaharSaves.StatesFolder];
+    private static readonly string[] Keyed = [SaveFolder, ArceusEden.SavesFolder, "Copias de la partida", "Copias antes de una derrota", AzaharSaves.StatesFolder];
     // The state of a run: one left from another moment would not match the save that is put back.
     private static readonly string[] RunNotes = ["Estadísticas.json", "Nuzlocke.json", "Prodigiosos.json", "Gimnasios.json", RunDiary.FileName, "Retos.json"];
-    private static readonly string[] Skipped = [ProfileSync.Folder, "Actualizacion", "Registros", Folder, AutoCopy.FileName, SharedRuns.FileName, SharedRuns.GamesFolder, AzaharSaves.StatesFolder, GameArchive.Folder];
+    private static readonly string[] Skipped = [ProfileSync.Folder, ArceusEden.FolderName, "Actualizacion", "Registros", Folder, AutoCopy.FileName, SharedRuns.FileName, SharedRuns.GamesFolder, AzaharSaves.StatesFolder, GameArchive.Folder];
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     public static void Create(string target, string dataRoot, LibraryState state, Func<string, string?> emulatorOf, string appVersion, IProgress<double>? progress = null,
@@ -45,6 +45,7 @@ public static class SafetyCopy
             games.Add(new(game.Id, game.PlatformId, game.FilePath, game.Name, new FileInfo(game.FilePath).Length, key, game.PlatformId == PcGame.PlatformId ? PcGame.RawTitle(game.FilePath) : null));
             var root = $"juegos/{game.Id}/";
             if (game.PlatformId == "3ds") ownSaves.Add(Path.Combine(store, key, "data"));
+            if (game.PlatformId == "switch") ownSaves.Add(Path.Combine(dataRoot, ArceusEden.SavesFolder, key, "user"));
             files.AddRange(PartsOf(game.PlatformId, game.FilePath, emulatorOf(game.PlatformId), store).Select(part => (part.Source, root + part.Entry)));
         }
         if (Directory.Exists(dataRoot))
@@ -274,9 +275,9 @@ public static class SafetyCopy
         foreach (var folder in Keyed)
         {
             var from = Path.Combine(root, folder, old);
-            if (!Directory.Exists(from) || folder == SaveFolder && !saveToo) continue;
+            if (!Directory.Exists(from) || folder is SaveFolder or ArceusEden.SavesFolder && !saveToo) continue;
             CopyInto(from, Path.Combine(root, folder, key));
-            if (folder == SaveFolder) File.WriteAllText(Path.Combine(root, folder, key, "rom.txt"), romPath + Environment.NewLine);
+            if (folder is SaveFolder or ArceusEden.SavesFolder) File.WriteAllText(Path.Combine(root, folder, key, "rom.txt"), romPath + Environment.NewLine);
             Directory.Delete(from, true);
             any = true;
         }

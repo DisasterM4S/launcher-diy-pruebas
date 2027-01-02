@@ -15,6 +15,7 @@ public static partial class PokemonSaves
     // The same for any game of the consoles whose emulator keeps one save per game. Null for the others.
     public static string? AnySaveFile(Platform platform, string romPath, string? emulator, string store3ds)
     {
+        if (platform.Id == "switch") return PokemonGames.Recognize(romPath) == "Arceus" ? ArceusEden.SaveFile(romPath, emulator) : null;
         if (platform.Id is not ("gb" or "gbc" or "gba" or "ds" or "dsi" or "3ds")) return null;
         if (SsLinkApp.Is(emulator)) return SsLinkApp.SaveFile(romPath);
         if (platform.Id == "3ds") return AzaharSaves.SaveFile(emulator, romPath, store3ds);

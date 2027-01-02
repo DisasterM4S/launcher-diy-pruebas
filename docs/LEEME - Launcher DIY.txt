@@ -75,7 +75,8 @@ MIENTRAS JUEGAS, LAUNCHER DIY SIGUE EN MARCHA
   cierra de verdad, y todo lo de arriba deja de funcionar hasta que vuelvas a abrir el juego con "Jugar".
 
 RANDOMIZAR UN POKÉMON
-1. Elige el juego y pulsa "Randomizar". Funciona con los juegos principales de Game Boy a Nintendo 3DS.
+1. Elige el juego y pulsa "Randomizar". Funciona con los juegos principales de Game Boy a Nintendo 3DS
+   y con Leyendas Pokémon: Arceus, de Nintendo Switch.
 2. Marca las opciones que quieras, o empieza por "Recomendado Nuzlocke". Cada una explica qué hace, y al final
    de cada lista ves las que solo existen en otros juegos.
 3. Pulsa "Randomizar" y elige dónde guardarlo. Se crea un juego nuevo y el original no cambia.
@@ -85,6 +86,16 @@ RANDOMIZAR UN POKÉMON
 - En la biblioteca, pulsa el contador de variantes del juego para abrir su grupo. Puedes cambiar la agrupación en el
   menú de orden.
 - Los que tienen más opciones son Pokémon Rubí Omega (USA, Rev 2) y Pokémon Y (USA).
+
+LEYENDAS POKÉMON: ARCEUS
+- Necesita que el juego ya te funcione en Eden. Está probado con la actualización 1.1.1 instalada.
+- Actualiza el juego en Eden antes de randomizar. Si lo haces después, hay que crear la versión otra vez, con el mismo
+  código, y empieza con una partida nueva.
+- El randomizado es un archivo pequeño: usa tu juego, así que no lo borres ni lo muevas.
+- Ábrelo siempre con "Jugar" desde Launcher DIY. Cada randomizado tiene su propia partida, y la de tu Arceus normal
+  no se toca.
+- Los salvajes del tutorial (Bidoof, Starly y Shinx) no cambian, porque la historia pide capturarlos.
+- Los mapas de hábitat de la Pokédex del juego siguen enseñando los sitios originales.
 
 JUGAR UN RANDOMIZADO DE RUBÍ OMEGA O POKÉMON Y
 - Ábrelo SIEMPRE con "Jugar" desde Launcher DIY, no directamente desde Azahar: cargaría la partida de la última

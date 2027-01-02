@@ -14,7 +14,7 @@ public sealed record PokemonProgress(IReadOnlyList<PokemonProgress.Member> Team,
         public string Label => Level > 0 ? $"{Name}, nivel {Level}" : Name;
     }
 
-    private const int LargestSave = 0x100000;
+    private const int LargestSave = 0x200000;
 
     public int Badges => BitOperations.PopCount((uint)BadgeFlags);
 

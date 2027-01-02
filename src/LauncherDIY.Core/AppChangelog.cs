@@ -17,6 +17,11 @@ public static class AppChangelog
 
     public static IReadOnlyList<Entry> Entries { get; } =
     [
+        V("0.3.130",
+            New("Randomizador de Leyendas Pokémon: Arceus, de Nintendo Switch: iniciales, salvajes (también los alfa y las apariciones masivas), entrenadores, tipos, movimientos, evoluciones, objetos, tiendas, curva de nivel y mucho más. Cada opción explica qué hace en este juego."),
+            New("Necesitas que Arceus ya te funcione en Eden. El randomizado es un archivo pequeño que usa tu juego, tiene su propia partida y no toca la del Arceus normal. Ábrelo siempre con «Jugar»."),
+            New("La ficha, «Mi partida» y «Tus cajas» leen la partida de Arceus, y se hace una copia cada vez que guardas jugando desde Launcher DIY."),
+            Changed("En el Arceus randomizado, los primeros Bidoof, Starly y Shinx no cambian porque la historia pide capturarlos, y los mapas de hábitat de la Pokédex del juego enseñan los sitios originales.")),
         V("0.3.129",
             New("Las fichas de Pokémon Z y Pokémon Añil explican cómo activar su propio Modo Random. En Pokémon Z hay que pasarse el juego una vez, y la ficha te dice si ya lo tienes desbloqueado.")),
         V("0.3.128",

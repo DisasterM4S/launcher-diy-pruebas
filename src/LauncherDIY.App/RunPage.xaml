@@ -149,7 +149,7 @@
                 </StackPanel>
                 <StackPanel x:Name="CopySection" Margin="0,16,0,8" Visibility="Collapsed">
                     <TextBlock x:Name="CopyHeading" Style="{StaticResource RunHeading}" Margin="4,0,0,2" AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Margin="4,0,4,6" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource MutedBrush}"
+                    <TextBlock x:Name="CopyHint" Margin="4,0,4,6" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource MutedBrush}"
                                Text="Launcher DIY guarda una cada vez que guardas dentro del juego. Conserva las 30 últimas y la última de cada medalla." />
                     <ItemsControl x:Name="CopyList" Focusable="False" ItemsPanel="{StaticResource MilestonePanel}">
                         <ItemsControl.ItemTemplate>
@@ -190,9 +190,9 @@
                 <Border Grid.Row="1" CornerRadius="14" Background="#B8141628" Padding="26,16" MaxWidth="600" Margin="0,10,0,0">
                     <StackPanel>
                         <TextBlock Text="Tu aventura empieza aquí" FontSize="22" FontWeight="SemiBold" Foreground="White" TextAlignment="Center" />
-                        <TextBlock TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" Foreground="{DynamicResource TextBrush}"
+                        <TextBlock x:Name="EmptyWords" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" Foreground="{DynamicResource TextBrush}"
                                    Text="Juega y guarda dentro del juego: aquí verás tu equipo, tus medallas y las horas jugadas." />
-                        <TextBlock TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource MutedBrush}"
+                        <TextBlock x:Name="EmptyNote" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource MutedBrush}"
                                    Text="Tus capturas de cada zona se apuntan solas al guardar, menos en los juegos de Game Boy, Oro y Plata, que no las recuerdan." />
                         <Button x:Name="StartButton" Content="▶  _Empezar a jugar" Click="StartPlaying" HorizontalAlignment="Center"
                                 Style="{StaticResource PrimaryButton}" Background="{DynamicResource RunAccentBrush}" FontSize="15"

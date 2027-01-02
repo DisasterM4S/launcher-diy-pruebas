@@ -45,7 +45,7 @@ public partial class MainWindow
         var options = new List<BreakWindow.Option>();
         if (HasEvolutions(row, platform))
             options.Add(new("Evoluciones y movimientos", "Tu equipo y tus cajas: cuándo evoluciona cada uno y qué movimientos aprende.", BreakWindow.Curve, () => OpenEvolutions(row, platform, over.Value, () => Task.FromResult(live))));
-        if (row.Game is not null)
+        if (row.Game is { IsArceus: false })
             options.Add(new("¿Qué Ball lanzo?", "Lo fácil que es capturar al que tienes delante con cada Poké Ball.", BreakWindow.Ball, () => OpenCatch(row, platform, null, over.Value.Window)));
         if (row.Game is not null && WildPlaces.Of(PokemonGames.Recognize(row.FilePath)) is not null)
             options.Add(new("Rutas por capturar", "Las rutas, cuevas y ciudades que aún te dan captura en esta partida.", BreakWindow.Pin, () => OpenRoutes(row, platform, over.Value, live)));
@@ -56,7 +56,7 @@ public partial class MainWindow
         if (row.HasPcRun)
             options.Add(new("Mi partida", "Tu equipo, tus medallas y las copias, de tu último guardado.", BreakWindow.Medal, () => OpenPcRun(row, over.Value)));
         if (row.Game is not null)
-            options.Add(new("Mi partida", "Medallas, zonas, caídos y próximos rivales, de tu último guardado.", BreakWindow.Medal, () => OpenRun(row, platform, over.Value)));
+            options.Add(new("Mi partida", row.Game.IsArceus ? "Tu equipo, tus horas y las copias, de tu último guardado." : "Medallas, zonas, caídos y próximos rivales, de tu último guardado.", BreakWindow.Medal, () => OpenRun(row, platform, over.Value)));
         options.Add(new("Todo Launcher DIY", "La biblioteca, el salón de runs y los ajustes. El juego te espera en pausa.", BreakWindow.Tiles, () => GameBreak.OpenLibrary(this)));
 
         var facts = platform.Name + (playTime.Total(row.Entry.Id) is >= 60 and var seconds ? $"  ·  {AzaharRun.Duration(seconds)} desde la app" : "");

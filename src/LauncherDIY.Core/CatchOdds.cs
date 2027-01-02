@@ -64,10 +64,10 @@ public sealed class CatchOdds
     public bool ChangedTypes { get; }
     public bool BagKnown { get; }
 
-    // Null when the game is not a Pokémon one. Without a save, or with one that cannot be read, only the bag is missing.
+    // Null when the game is not a Pokémon one, or is caught without fighting. Without a save, or with one that cannot be read, only the bag is missing.
     public static CatchOdds? Open(string romPath, string? saveFile)
     {
-        if (PokemonGames.Recognize(romPath) is not { } game) return null;
+        if (PokemonGames.Recognize(romPath) is not { } game || game == "Arceus") return null;
         var options = PokemonRandomizationCode.OfVariant(romPath)?.Options;
         bool easier = options?.Contains(PokemonOption.EasierCatching) == true, types = RunChallenges.ChangesTypes(romPath);
         try

@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using LauncherDIY.Arceus;
 
 namespace LauncherDIY.Core;
 
@@ -68,7 +69,7 @@ public static class PokemonGames
     // Whether a variant can have been made from this game, being both the same by their header.
     public static bool CanComeFrom(string variantPath, string romPath) => HackOfVariant(variantPath) == HackOf(romPath);
 
-    // Null: not one of the main Pokémon games up to the seventh generation, or not readable. Nor one with a patch that makes it another game.
+    // Null: not one of the main Pokémon games up to the seventh generation or Leyendas Pokémon: Arceus, or not readable. Nor one with a patch that makes it another game.
     public static string? Recognize(string? romPath) => romPath is null || PatchedGame.Of(romPath) is { Same: false } && !IsRenegade(romPath) ? null : ByHeader(romPath);
 
     // What the file says that it is. That of a hack goes on being that of the game it is built over.
@@ -119,6 +120,10 @@ public static class PokemonGames
                         : title.StartsWith("POKEMON_SLV", StringComparison.Ordinal) ? "Silver"
                         : title.StartsWith("PM_CRYSTAL", StringComparison.Ordinal) ? "Crystal"
                         : null;
+                case ".nsp" or ".xci":
+                    return SwitchTitle.IsArceus(romPath) ? "Arceus" : null;
+                case ArceusVariant.Extension:
+                    return ArceusVariant.Read(romPath) is not null ? "Arceus" : null;
                 default:
                     return null;
             }

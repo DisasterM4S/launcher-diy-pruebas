@@ -11,6 +11,9 @@ Launcher DIY es un proyecto personal de fans. Se apoya en el trabajo de estas pe
 | Adaptador del randomizador y clases de ZX modificadas para Boundless Black 2 | Launcher DIY, sobre UPR ZX | GPL-3.0 o posterior | [RandomizadorPokemon](https://github.com/DisasterM4S/launcher-diy/tree/main/src/LauncherDIY.App/RandomizadorPokemon) |
 | Azahar 2127.1.1, sin cambios | Equipo de Azahar y, antes, Citra | GPL, con las licencias de sus bibliotecas | [azahar-unified-source-2127.1.1.tar.xz](https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-unified-source-2127.1.1.tar.xz) |
 | PKHeX.Core 26.12.2 | Kaphotics y colaboradores | GPL-3.0 o posterior | [26.12.02](https://github.com/kwsch/PKHeX/tree/26.12.02) |
+| Descripciones de las tablas de Leyendas Pokémon: Arceus, de pkNX | Kaphotics y colaboradores | GPL-3.0 o posterior | [pkNX](https://github.com/kwsch/pkNX) |
+| LibHac 0.19.0 | Alex Barney y colaboradores | MIT | [LibHac](https://github.com/Thealexbarney/LibHac) |
+| KrakenDecoder, basado en oozextract | Aliphaticus | MIT | [oozextract](https://github.com/lvlvllvlvllvlvl/oozextract) |
 | WPF-UI 4.3.0 | Leszek Pomianowski y colaboradores | MIT | [wpfui](https://github.com/lepoco/wpfui) |
 | .NET 10 | .NET Foundation y colaboradores | MIT y, en los binarios para Windows, la de Microsoft | [dotnet](https://github.com/dotnet/dotnet) |
 | Java 8u514 (Eclipse Temurin) | OpenJDK, Eclipse Adoptium y colaboradores | GPL-2.0 con excepción Classpath | [jdk8u514-b01](https://github.com/adoptium/jdk8u/tree/jdk8u514-b01) |

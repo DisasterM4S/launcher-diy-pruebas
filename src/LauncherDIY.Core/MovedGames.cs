@@ -15,7 +15,7 @@ public static class MovedGames
         var key = AzaharSaves.Key(romPath);
         if (key == oldKey) return false;
         // A run already started with the new key is never written over: the older one stays where it was.
-        var started = AzaharSaves.FindSave(emulator, romPath, Path.Combine(dataRoot, SafetyCopy.SaveFolder)) is not null;
+        var started = AzaharSaves.FindSave(emulator, romPath, Path.Combine(dataRoot, SafetyCopy.SaveFolder)) is not null || ArceusEden.HasSave(key);
         var moved = SafetyCopy.Rekey(dataRoot, oldKey, key, romPath, saveToo: !started);
         if (!started) moved |= AzaharSaves.ChangeOwner(emulator, romPath, oldKey);
         foreach (var name in new[] { "Salón de runs.json", "Pokédex personal.json", CardAlbum.FileName })

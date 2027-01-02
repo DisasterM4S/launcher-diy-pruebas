@@ -9,7 +9,7 @@ public partial class PokemonRandomizerPage
 {
     private static readonly Category[] Categories =
     [
-        new("Encuentros", SymbolRegular.LeafThree24, "#7AC74C", "Qué Pokémon salen: iniciales, salvajes, entrenadores, fijos e intercambios.",
+        new("Encuentros", SymbolRegular.LeafThree24, "#7AC74C", "Qué Pokémon salen: iniciales, salvajes, entrenadores, fijos y, si los hay, intercambios.",
             [Starters, WildEncounters, Trainers, StaticPokemon, Trades]),
         new("Pokémon", SymbolRegular.AnimalRabbit24, "#F95587", "Tipos, estadísticas, habilidades y evoluciones de cada especie.",
             [Types, ShuffleStats, Abilities, Evolutions, LevelEvolutions, EasierEvolutions]),
@@ -61,13 +61,13 @@ public partial class PokemonRandomizerPage
     };
 
     // The games that have each option, for those that are not in all of them.
-    private const string Full = "X, Y, Rubí Omega, Zafiro Alfa, Platino (USA) y Boundless Black 2", Most = "X, Y, Rubí Omega, Zafiro Alfa, Diamante, Perla, Platino, HeartGold, Negro, Blanco, Negro 2 y Blanco 2 (USA) y Boundless Black 2", Machines = "X, Y, Rubí Omega, Zafiro Alfa, Diamante, Perla, Platino y HeartGold (USA)", Teams = "los juegos de Game Boy Advance, Nintendo DS y Nintendo 3DS";
+    private const string Full = "X, Y, Rubí Omega, Zafiro Alfa, Platino (USA) y Boundless Black 2", Most = "X, Y, Rubí Omega, Zafiro Alfa, Diamante, Perla, Platino, HeartGold, Negro, Blanco, Negro 2 y Blanco 2 (USA) y Boundless Black 2", Machines = "X, Y, Rubí Omega, Zafiro Alfa, Diamante, Perla, Platino y HeartGold (USA)", Teams = "los juegos de Game Boy Advance, Nintendo DS y Nintendo 3DS y Leyendas Pokémon: Arceus";
     private static readonly Dictionary<PokemonOption, string> OnlyIn = new()
     {
-        [Permadeath] = "Esmeralda, " + Most, [LevelCap] = "ediciones verificadas, de Game Boy a Nintendo 3DS", [StartingRareCandies] = "ediciones verificadas, de Game Boy a Nintendo 3DS",
+        [Permadeath] = "Esmeralda, " + Most, [LevelCap] = "ediciones verificadas, de Game Boy a Nintendo 3DS", [StartingRareCandies] = "ediciones verificadas, de Game Boy a Nintendo 3DS, y Leyendas Pokémon: Arceus",
         [WildMegaStones] = "los juegos de Nintendo 3DS con megaevoluciones y Boundless Black 2", [BothBikes] = "Rubí Omega y Zafiro Alfa", [TrainerRandomMoves] = Teams, [BossTeams] = Teams,
-        [GiftItems] = Most, [HeartScales] = Most, [MartRareCandies] = Most, [ShinyRate] = Most, [Vials] = Most, [LeagueRules] = Most, [FieldHms] = "ediciones verificadas, de Game Boy a Nintendo 3DS (Alola no tiene MO)", [ForgetHms] = Machines, [FastEggs] = Most,
-        [WonderTrades] = Most, [PoliticalNpcs] = Most, [NuzlockeAssist] = Most, [NuzlockeDuplicates] = Most, [HealingAfterOpponent] = Most, [FixedBattleStyle] = Most, [ShowdownExport] = Full,
+        [GiftItems] = "Leyendas Pokémon: Arceus, " + Most, [HeartScales] = Most, [MartRareCandies] = "Leyendas Pokémon: Arceus, " + Most, [ShinyRate] = Most, [Vials] = Most, [LeagueRules] = Most, [FieldHms] = "ediciones verificadas, de Game Boy a Nintendo 3DS (Alola no tiene MO)", [ForgetHms] = Machines, [FastEggs] = Most,
+        [WonderTrades] = Most, [PoliticalNpcs] = "Leyendas Pokémon: Arceus, " + Most, [NuzlockeAssist] = Most, [NuzlockeDuplicates] = Most, [HealingAfterOpponent] = Most, [FixedBattleStyle] = Most, [ShowdownExport] = Full,
         [SaveReminder] = Full, [RotatingTeam] = Full, [GymWheel] = Full, [MedalCards] = Full, [QuickBalls] = Most, [SsLink] = "Pokémon Y (USA)",
         [EvioliteNoEvolution] = "los juegos que tienen Mineral Evolutivo, de Pokémon Negro y Blanco a Ultrasol y Ultraluna",
     };

@@ -413,7 +413,7 @@ internal sealed partial class BoxesPage : UserControl
             if (mon.Nature >= 0) all.Children.Add(Nature(mon.Nature));
             if (mon.Ability > 0) all.Children.Add(Ability(mon));
             all.Children.Add(Values(mon));
-            all.Children.Add(Efforts(mon));
+            if (boxes.HasEvs) all.Children.Add(Efforts(mon));
             if (mon.Moves.Count > 0) all.Children.Add(Moves(mon));
         }
         return Panel(new ScrollViewer { Content = all, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false, Margin = new Thickness(0, 0, -8, 0), Padding = new Thickness(0, 0, 8, 0) });

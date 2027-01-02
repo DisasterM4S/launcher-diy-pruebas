@@ -37,6 +37,7 @@ public partial class MainWindow : Window
         coverImages = new CoverImages(coversPath);
         initialLoad = store.Load();
         state = initialLoad.State;
+        ArceusEden.Emulator = () => GetEngineExecutable(PlatformCatalog.Get("switch"));
         StartTheme();
         TextSize.Start(DataRoot);
         InitializeComponent();
@@ -400,7 +401,7 @@ public partial class MainWindow : Window
             () => Task.Run(() => PokemonBoxes.Read(row.FilePath, PokemonSaves.FindSave(platform, row.FilePath, emulator, Path.Combine(DataRoot, "Partidas 3DS")), row.Made is not null, live)),
             reads ? Atlas : null,
             // Over the game there is nothing to change: it would write its own save again.
-            host.Window == this ? Write : null, editing);
+            host.Window == this && row.Game?.IsArceus != true ? Write : null, editing);
         async Task<string?> Write(IReadOnlyList<PokemonEvs.Change> changes, SpeciesAtlas? atlas)
         {
             if (PokemonSaves.EmulatorOpen(platform, emulator)) return $"Cierra antes {PokemonSaves.EmulatorName(platform, emulator)}: si sigue abierto, escribiría encima de los cambios.";

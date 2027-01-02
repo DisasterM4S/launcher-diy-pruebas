@@ -94,6 +94,7 @@ public sealed class AzaharRun
         var stem = Path.Combine(Path.GetDirectoryName(romPath)!, Path.GetFileNameWithoutExtension(romPath));
         var graves = new Dictionary<uint, Member>();
         double savedSeconds = 0;
+        if (PokemonGames.Recognize(romPath) == "Arceus") run.BadgeSlots = 0;
         if (saveFile is not null && File.Exists(saveFile))
         {
             // A ROM that cannot be identified (moved, for example) may still be one of 3DS: its save tells.
@@ -269,7 +270,8 @@ public sealed class AzaharRun
     // The rest of the Pokémon games: team, badges, boxes and time. A save that is still blank is just no run yet.
     private double ReadOther(string saveFile, string? game)
     {
-        if (PokemonProgress.Open(saveFile, game) is not { } sav || PokemonProgress.Of(sav) is null)
+        // In Leyendas Pokémon: Arceus the player saves long before having a team.
+        if (PokemonProgress.Open(saveFile, game) is not { } sav || sav is not SAV8LA && PokemonProgress.Of(sav) is null)
         {
             if (Blank(saveFile)) return 0;
             throw new InvalidDataException("El guardado no se entiende.");

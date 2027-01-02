@@ -221,7 +221,7 @@ public partial class MainWindow
             Motion.Cascade(DetailsBadges);
             Motion.Cascade(DetailsTeam);
         }
-        DetailsHint.Text = !row.Exists || look is null && !row.HasPcRun || progress is not null ? "" : "Cuando guardes dentro del juego, aquí verás tu equipo, tus medallas y las horas jugadas.";
+        DetailsHint.Text = !row.Exists || look is null && !row.HasPcRun || progress is not null ? "" : look?.IsArceus == true ? "Cuando guardes dentro del juego, aquí verás tu equipo y las horas jugadas." : "Cuando guardes dentro del juego, aquí verás tu equipo, tus medallas y las horas jugadas.";
         DetailsHint.Visibility = DetailsHint.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 

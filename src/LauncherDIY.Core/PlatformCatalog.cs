@@ -1,3 +1,5 @@
+using LauncherDIY.Arceus;
+
 namespace LauncherDIY.Core;
 
 public sealed record Platform(
@@ -52,7 +54,7 @@ public static class PlatformCatalog
         new("wii-u", "Wii U", "2012", "#80F0BB", "Cemu", [".wua", ".wux", ".wud", ".rpx"], "-g",
             "Si añades un archivo .rpx, conserva la carpeta completa del juego.",
             new("https://cemu.info/")),
-        new("switch", "Nintendo Switch", "2017", "#FF9C79", "Eden", [".xci", ".nsp", ".nro"], "-g",
+        new("switch", "Nintendo Switch", "2017", "#FF9C79", "Eden", [".xci", ".nsp", ".nro", ArceusVariant.Extension], "-g",
             "Algunos juegos piden completar antes la configuración de sistema dentro del emulador.",
             new("https://eden-emu.dev/")),
         new("switch-2", "Nintendo Switch 2", "2025", "#FF8394", "Eglantine", [".xci", ".nsp", ".nup"], "-g",

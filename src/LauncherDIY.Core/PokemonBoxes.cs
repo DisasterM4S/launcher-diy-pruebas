@@ -1,3 +1,4 @@
+using LauncherDIY.Arceus;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
@@ -59,7 +60,10 @@ public sealed class PokemonBoxes
     public bool KnowsTypes { get; private init; }
 
     public bool HasNatures => Generation >= 3;
-    public bool HasAbilities => Generation >= 3;
+    // In Leyendas Pokémon: Arceus there are no abilities and no EVs, although its save has a place for them.
+    public bool IsLegends { get; private init; }
+    public bool HasAbilities => Generation >= 3 && !IsLegends;
+    public bool HasEvs => !IsLegends;
     public bool HasItems => Generation >= 2;
     public int HighestIv => Generation >= 3 ? 31 : 15;
     // The stats that have an IV of their own: before the third generation there is one Special.
@@ -75,6 +79,7 @@ public sealed class PokemonBoxes
         {
             if (live is { Pokemon.Count: > 0 }) return Of(live, PokemonGames.IsPlatinum(romPath), PokemonGames.Recognize(romPath) is "X" or "Y", Fallen(romPath), changed);
             if (saveFile is null || !File.Exists(saveFile) || AzaharRun.OpenAny(romPath, saveFile) is not { } save) return null;
+            if (save is SAV8LA) return OfLegends(save, Fallen(romPath), File.GetLastWriteTime(saveFile), ArceusVariant.Types(romPath)) is { All.Count: > 0 } those ? those : null;
             return Of(save, Fallen(romPath), File.GetLastWriteTime(saveFile), changed) is { All.Count: > 0 } found ? found : null;
         }
         // A damaged save can fail anywhere inside the reader.
@@ -102,6 +107,17 @@ public sealed class PokemonBoxes
     internal static PokemonBoxes Of(AzaharShowdownSession.Collection live, bool platinum, bool kalos, IReadOnlySet<string> fallen, bool changed) =>
         Of(live.Pokemon.Select(one => ((PKM)one.Pokemon, one.Place, -2, 0)).Concat(live.Dead.Select(one => ((PKM)one, RunDiary.DeadBoxName, -2, 0))),
             platinum ? 4 : 6, platinum ? PersonalTable.Pt : kalos ? PersonalTable.XY : PersonalTable.AO, fallen, null, changed);
+
+    // Its randomized copies say themselves which types they have.
+    internal static PokemonBoxes OfLegends(SaveFile save, IReadOnlySet<string> fallen, DateTime savedAt, IReadOnlyDictionary<(int Species, int Form), int[]>? types)
+    {
+        var all = Of(save, fallen, savedAt, false);
+        return new()
+        {
+            Generation = all.Generation, Places = all.Places, SavedAt = savedAt, KnowsTypes = true, IsLegends = true,
+            All = all.All.Select(mon => mon with { Ability = 0, Types = types is not null && types.TryGetValue((mon.Species, mon.Form), out var own) ? own : mon.Types }).ToList(),
+        };
+    }
 
     internal static PokemonBoxes Of(SaveFile save, IReadOnlySet<string> fallen, DateTime savedAt, bool changed)
     {

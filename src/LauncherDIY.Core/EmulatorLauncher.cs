@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using LauncherDIY.Arceus;
 
 namespace LauncherDIY.Core;
 
@@ -50,7 +51,8 @@ public static class EmulatorLauncher
 
         if (platform.LaunchOption is { } option)
             start.ArgumentList.Add(option);
-        start.ArgumentList.Add(game.FilePath);
+        // That of a variant of Switch is the original: its changes are already in the Eden that opens it.
+        start.ArgumentList.Add(ArceusVariant.Is(game.FilePath) ? ArceusEden.OriginalOf(game.FilePath) ?? game.FilePath : game.FilePath);
         return start;
     }
 

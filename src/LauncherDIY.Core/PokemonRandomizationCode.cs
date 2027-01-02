@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
+using LauncherDIY.Arceus;
 
 namespace LauncherDIY.Core;
 
@@ -93,6 +94,10 @@ public sealed record PokemonRandomizationCode(byte Revision, byte Game, uint Rom
     {
         try
         {
+            // What changes in this game depends on its update.
+            if (SwitchTitle.IsArceus(romPath))
+                using (var game = new InstalledGame(romPath, ArceusEden.Player()))
+                    return Math.Max(1u, BinaryPrimitives.ReadUInt32BigEndian(SHA256.HashData(Encoding.ASCII.GetBytes($"{SwitchTitle.Folder} {game.Version}"))) >> 8);
             using var file = File.OpenRead(romPath);
             var header = new byte[0x200];
             if (file.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) < header.Length) return 0;

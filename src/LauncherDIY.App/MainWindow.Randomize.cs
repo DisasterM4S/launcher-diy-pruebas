@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using LauncherDIY.Arceus;
 using LauncherDIY.Core;
 using Microsoft.Win32;
 
@@ -123,6 +124,10 @@ public partial class MainWindow
             AddVariant(platform, row.Entry.Id, destination, options);
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (GameUnreadableException error)
+        {
+            ShowStatus(error.Message, true);
+        }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
         {
             ShowStatus($"No se pudo guardar la variante. {error.Message}", true);
@@ -178,7 +183,7 @@ public partial class MainWindow
         {
             var problem = !string.Equals(Path.GetExtension(picker.FileName), extension, StringComparison.OrdinalIgnoreCase) ? $"La variante debe acabar en {extension}"
                 : Path.Exists(picker.FileName) ? "Ya hay un archivo o carpeta con ese nombre"
-                : PokemonRandomizer.MissingSpace(source, picker.FileName) is > 0 and var missing ? $"Falta espacio en esa unidad: hay que liberar {Math.Max(1, missing / 1_000_000):N0} MB"
+                : (platform.Id == "switch" ? PokemonRandomizer.MissingSpace(ArceusVariant.MaximumSize, picker.FileName) : PokemonRandomizer.MissingSpace(source, picker.FileName)) is > 0 and var missing ? $"Falta espacio en esa unidad: hay que liberar {Math.Max(1, missing / 1_000_000):N0} MB"
                 : null;
             if (problem is null) return;
             args.Cancel = true;

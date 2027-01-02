@@ -14,7 +14,7 @@ public static partial class PokemonVariantFiles
 
     // True only with proof that this app made the file: an original game must never be offered for deletion.
     public static bool IsVariant(GameEntry game) =>
-        game.ExportShowdown || game.NuzlockeAssist || game.NuzlockeDuplicates || game.SaveReminder || game.BothBikes ||
+        LauncherDIY.Arceus.ArceusVariant.Is(game.FilePath) || game.ExportShowdown || game.NuzlockeAssist || game.NuzlockeDuplicates || game.SaveReminder || game.BothBikes ||
         VariantName().IsMatch(Path.GetFileNameWithoutExtension(game.FilePath)) ||
         OnlyVariants.Any(note => File.Exists(Stem(game.FilePath) + note));
 

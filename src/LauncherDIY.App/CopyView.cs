@@ -11,12 +11,12 @@ internal sealed class CopyView
 
     private static readonly CultureInfo Spanish = new("es-ES");
 
-    public CopyView(AzaharSaveCopies.Copy copy, bool current)
+    public CopyView(AzaharSaveCopies.Copy copy, bool current, bool badges = true)
     {
         Copy = copy;
         Current = current;
         Title = When(copy.Guardado);
-        Detail = $"{copy.Medallas} {(copy.Medallas == 1 ? "medalla" : "medallas")} · {AzaharRun.Duration(copy.Segundos)}" +
+        Detail = (badges ? $"{copy.Medallas} {(copy.Medallas == 1 ? "medalla" : "medallas")} · " : "") + $"{AzaharRun.Duration(copy.Segundos)}" +
             copy.Caidos.Count switch { 0 => "", 1 => " · 1 caído", var dead => $" · {dead} caídos" };
         Mark = current ? "Tu partida de ahora" : copy.AntesDeVolver ? $"La que tenías al volver atrás ({When(copy.Hecha)})" : "";
         Team = copy.Equipo.Select(member => new Member(member.Nombre, $"Nv. {member.Nivel}", EvolutionPage.Sprite(member.Especie))).ToList();
